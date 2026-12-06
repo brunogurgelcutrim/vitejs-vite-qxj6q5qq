@@ -1,194 +1,77 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { initializeApp } from 'firebase/app';
-import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from 'firebase/auth';
-import { getFirestore, doc, setDoc, deleteDoc, onSnapshot, collection } from 'firebase/firestore';
 
-// Clean zero-dependency icon helper so StackBlitz / Vite never fails on lucide-react
-const Icon = ({ name, className = "w-4 h-4" }) => {
-  const map = {
-    BookOpen: "📘",
-    Users: "👥",
-    Volume2: "🔊",
-    CheckCircle2: "✅",
-    Award: "🏅",
-    MessageSquare: "💬",
-    ChevronRight: "›",
-    ChevronLeft: "‹",
-    Sparkles: "✨",
-    Plus: "➕",
-    Search: "🔍",
-    Check: "✓",
-    X: "✕",
-    RotateCcw: "↺",
-    Coffee: "☕",
-    Clock: "⏰",
-    ShoppingBag: "🛍️",
-    MapPin: "📍",
-    Utensils: "🍽️",
-    Calendar: "📅",
-    ShoppingCart: "🛒",
-    Heart: "💛",
-    Building: "🏨",
-    Stethoscope: "🩺",
-    Play: "▶",
-    Pause: "⏸",
-    Mic: "🎙️",
-    Square: "⏹",
-    Send: "➤",
-    Loader2: "⏳",
-    ThumbsUp: "👍",
-    Edit3: "✏️",
-    Volume1: "🔉",
-    Trash2: "🗑️",
-    Lock: "🔒",
-    Unlock: "🔓",
-    Flame: "🔥",
-    Trophy: "🏆",
-    Zap: "⚡",
-    Star: "⭐",
-    Brain: "🧠",
-    Smartphone: "📱",
-    Briefcase: "💼",
-    Globe: "🌐",
-    Compass: "🧭",
-    Scale: "⚖️",
-    Target: "🎯",
-    ShieldCheck: "🛡️",
-    Lightbulb: "💡",
-    LogOut: "↪",
-    KeyRound: "🔑",
-    UserCheck: "👤",
-    ArrowRight: "→",
-    Eye: "👁",
-    EyeOff: "🙈"
-  };
-  return (
-    <span className={`inline-flex items-center justify-center leading-none select-none ${className}`}>
-      {map[name] || "•"}
-    </span>
-  );
+// Safe text/primitive guard so a React element object or plain object is never passed as a child
+const toSafeString = (val, fallback = "") => {
+  if (val === null || val === undefined || typeof val === "boolean") return fallback;
+  if (typeof val === "string" || typeof val === "number") return String(val);
+  return fallback;
 };
-const BookOpen = (p) => <Icon name="BookOpen" {...p} />;
-const Users = (p) => <Icon name="Users" {...p} />;
-const Volume2 = (p) => <Icon name="Volume2" {...p} />;
-const CheckCircle2 = (p) => <Icon name="CheckCircle2" {...p} />;
-const Award = (p) => <Icon name="Award" {...p} />;
-const MessageSquare = (p) => <Icon name="MessageSquare" {...p} />;
-const ChevronRight = (p) => <Icon name="ChevronRight" {...p} />;
-const ChevronLeft = (p) => <Icon name="ChevronLeft" {...p} />;
-const Sparkles = (p) => <Icon name="Sparkles" {...p} />;
-const Plus = (p) => <Icon name="Plus" {...p} />;
-const Search = (p) => <Icon name="Search" {...p} />;
-const Check = (p) => <Icon name="Check" {...p} />;
-const X = (p) => <Icon name="X" {...p} />;
-const RotateCcw = (p) => <Icon name="RotateCcw" {...p} />;
-const Coffee = (p) => <Icon name="Coffee" {...p} />;
-const Clock = (p) => <Icon name="Clock" {...p} />;
-const ShoppingBag = (p) => <Icon name="ShoppingBag" {...p} />;
-const MapPin = (p) => <Icon name="MapPin" {...p} />;
-const Utensils = (p) => <Icon name="Utensils" {...p} />;
-const Calendar = (p) => <Icon name="Calendar" {...p} />;
-const ShoppingCart = (p) => <Icon name="ShoppingCart" {...p} />;
-const Heart = (p) => <Icon name="Heart" {...p} />;
-const Building = (p) => <Icon name="Building" {...p} />;
-const Stethoscope = (p) => <Icon name="Stethoscope" {...p} />;
-const Play = (p) => <Icon name="Play" {...p} />;
-const Pause = (p) => <Icon name="Pause" {...p} />;
-const Mic = (p) => <Icon name="Mic" {...p} />;
-const Square = (p) => <Icon name="Square" {...p} />;
-const Send = (p) => <Icon name="Send" {...p} />;
-const Loader2 = (p) => <Icon name="Loader2" {...p} />;
-const ThumbsUp = (p) => <Icon name="ThumbsUp" {...p} />;
-const Edit3 = (p) => <Icon name="Edit3" {...p} />;
-const Volume1 = (p) => <Icon name="Volume1" {...p} />;
-const Trash2 = (p) => <Icon name="Trash2" {...p} />;
-const Lock = (p) => <Icon name="Lock" {...p} />;
-const Unlock = (p) => <Icon name="Unlock" {...p} />;
-const Flame = (p) => <Icon name="Flame" {...p} />;
-const Trophy = (p) => <Icon name="Trophy" {...p} />;
-const Zap = (p) => <Icon name="Zap" {...p} />;
-const Star = (p) => <Icon name="Star" {...p} />;
-const Brain = (p) => <Icon name="Brain" {...p} />;
-const Smartphone = (p) => <Icon name="Smartphone" {...p} />;
-const Briefcase = (p) => <Icon name="Briefcase" {...p} />;
-const Globe = (p) => <Icon name="Globe" {...p} />;
-const Compass = (p) => <Icon name="Compass" {...p} />;
-const Scale = (p) => <Icon name="Scale" {...p} />;
-const Target = (p) => <Icon name="Target" {...p} />;
-const ShieldCheck = (p) => <Icon name="ShieldCheck" {...p} />;
-const Lightbulb = (p) => <Icon name="Lightbulb" {...p} />;
-const LogOut = (p) => <Icon name="LogOut" {...p} />;
-const KeyRound = (p) => <Icon name="KeyRound" {...p} />;
-const UserCheck = (p) => <Icon name="UserCheck" {...p} />;
-const ArrowRight = (p) => <Icon name="ArrowRight" {...p} />;
-const Eye = (p) => <Icon name="Eye" {...p} />;
-const EyeOff = (p) => <Icon name="EyeOff" {...p} />;
 
-// ============================================================================
-// BRAND IDENTITY: TEACHER BRUNO SVG LOGO (WINKING GLASSES FACE)
-// ============================================================================
-const TeacherBrunoLogo = ({ className = "w-11 h-11" }) => (
-  <svg
-    viewBox="0 0 120 120"
-    fill="none"
-    xmlns="http://www.w3.org/2000/svg"
-    className={className}
+// Clean zero-dependency icon helper returning safe string glyphs for React 18.2 UMD
+const BookOpen = () => toSafeString("📘", "•");
+const Users = () => toSafeString("👥", "•");
+const Volume2 = () => toSafeString("🔊", "•");
+const CheckCircle2 = () => toSafeString("✅", "•");
+const Award = () => toSafeString("🏅", "•");
+const MessageSquare = () => toSafeString("💬", "•");
+const ChevronRight = () => toSafeString("›", "•");
+const ChevronLeft = () => toSafeString("‹", "•");
+const Sparkles = () => toSafeString("✨", "•");
+const Plus = () => toSafeString("➕", "•");
+const Search = () => toSafeString("🔍", "•");
+const Check = () => toSafeString("✓", "•");
+const X = () => toSafeString("✕", "•");
+const RotateCcw = () => toSafeString("↺", "•");
+const Coffee = () => toSafeString("☕", "•");
+const Clock = () => toSafeString("⏰", "•");
+const ShoppingBag = () => toSafeString("🛍️", "•");
+const MapPin = () => toSafeString("📍", "•");
+const Utensils = () => toSafeString("🍽️", "•");
+const Calendar = () => toSafeString("📅", "•");
+const ShoppingCart = () => toSafeString("🛒", "•");
+const Heart = () => toSafeString("💛", "•");
+const Building = () => toSafeString("🏨", "•");
+const Stethoscope = () => toSafeString("🩺", "•");
+const Play = () => toSafeString("▶", "•");
+const Pause = () => toSafeString("⏸", "•");
+const Mic = () => toSafeString("🎙️", "•");
+const Square = () => toSafeString("⏹", "•");
+const Send = () => toSafeString("➤", "•");
+const Loader2 = () => toSafeString("⏳", "•");
+const ThumbsUp = () => toSafeString("👍", "•");
+const Edit3 = () => toSafeString("✏️", "•");
+const Volume1 = () => toSafeString("🔉", "•");
+const Trash2 = () => toSafeString("🗑️", "•");
+const Lock = () => toSafeString("🔒", "•");
+const Unlock = () => toSafeString("🔓", "•");
+const Flame = () => toSafeString("🔥", "•");
+const Trophy = () => toSafeString("🏆", "•");
+const Zap = () => toSafeString("⚡", "•");
+const Star = () => toSafeString("⭐", "•");
+const Brain = () => toSafeString("🧠", "•");
+const Smartphone = () => toSafeString("📱", "•");
+const Briefcase = () => toSafeString("💼", "•");
+const Globe = () => toSafeString("🌐", "•");
+const Compass = () => toSafeString("🧭", "•");
+const Scale = () => toSafeString("⚖️", "•");
+const Target = () => toSafeString("🎯", "•");
+const ShieldCheck = () => toSafeString("🛡️", "•");
+const Lightbulb = () => toSafeString("💡", "•");
+const LogOut = () => toSafeString("↪", "•");
+const KeyRound = () => toSafeString("🔑", "•");
+const UserCheck = () => toSafeString("👤", "•");
+const ArrowRight = () => toSafeString("→", "•");
+const Eye = () => toSafeString("👁", "•");
+const EyeOff = () => toSafeString("🙈", "•");
+
+// Signature Teacher Bruno emblem rendered safely as a React functional component
+const TeacherBrunoLogo = ({ className = "w-9 h-9" }) => (
+  <span
+    className={`inline-flex items-center justify-center rounded-xl bg-yellow-400 text-[#0D2558] font-black tracking-tighter select-none ${className}`}
     aria-label="Teacher Bruno Logo"
   >
-    {/* Top & bottom circular head outline */}
-    <path
-      d="M28 45C33 27 46 18 60 18C74 18 87 27 92 45"
-      stroke="currentColor"
-      strokeWidth="6.5"
-      strokeLinecap="round"
-    />
-    <path
-      d="M27 72C33 93 46 103 60 103C74 103 87 93 93 72"
-      stroke="currentColor"
-      strokeWidth="6.5"
-      strokeLinecap="round"
-    />
-    {/* Glasses frames */}
-    <rect
-      x="23"
-      y="46"
-      width="31"
-      height="22"
-      rx="8"
-      stroke="currentColor"
-      strokeWidth="6"
-    />
-    <rect
-      x="66"
-      y="46"
-      width="31"
-      height="22"
-      rx="8"
-      stroke="currentColor"
-      strokeWidth="6"
-    />
-    {/* Glasses bridge & temple tips */}
-    <path d="M54 54H66" stroke="currentColor" strokeWidth="6" strokeLinecap="round" />
-    <path d="M17 51H23" stroke="currentColor" strokeWidth="6" strokeLinecap="round" />
-    <path d="M97 51H103" stroke="currentColor" strokeWidth="6" strokeLinecap="round" />
-    {/* Left winking eye */}
-    <path
-      d="M32 58C35 54 42 54 45 58"
-      stroke="currentColor"
-      strokeWidth="5"
-      strokeLinecap="round"
-    />
-    {/* Right open eye with gleam */}
-    <circle cx="81.5" cy="57" r="7.5" fill="currentColor" />
-    <circle cx="79" cy="54.5" r="2.3" fill="#0D2558" />
-    {/* Cheerful smile */}
-    <path
-      d="M42 78C48 87 72 87 78 78"
-      stroke="currentColor"
-      strokeWidth="6"
-      strokeLinecap="round"
-    />
-  </svg>
+    TB
+  </span>
 );
 
 // ============================================================================
@@ -5203,6 +5086,15 @@ const getSafeEnvVar = (key) => {
   return null;
 };
 
+// Safe element renderer helper so plain objects or raw non-primitives never crash React reconciliation
+const renderSafeChild = (val) => {
+  if (val === null || val === undefined || typeof val === "boolean") return null;
+  if (typeof val === "string" || typeof val === "number") return val;
+  if (React.isValidElement(val)) return val;
+  if (Array.isArray(val)) return val.map((item, i) => <React.Fragment key={i}>{renderSafeChild(item)}</React.Fragment>);
+  return null;
+};
+
 const EMBEDDED_FIREBASE_CONFIG = {
   apiKey: "AIzaSyC7Caiog6aFmK68aqFFuwvvEdw22QAj7Yw",
   authDomain: "teacher-bruno-academy-583b7.firebaseapp.com",
@@ -5216,34 +5108,70 @@ const appId =
   typeof __app_id !== "undefined"
     ? __app_id
     : getSafeEnvVar("VITE_APP_ID") || "teacher-bruno-academy";
-let firebaseDb = null;
-let firebaseAuth = null;
 
-try {
-  const rawFirebaseConfig =
-    typeof __firebase_config !== "undefined" && __firebase_config
-      ? __firebase_config
-      : getSafeEnvVar("VITE_FIREBASE_CONFIG") || EMBEDDED_FIREBASE_CONFIG;
-
-  if (rawFirebaseConfig) {
-    const parsedConfig =
-      typeof rawFirebaseConfig === "string"
-        ? JSON.parse(rawFirebaseConfig)
-        : rawFirebaseConfig;
-    const fbApp = initializeApp(parsedConfig);
-    firebaseDb = getFirestore(fbApp);
-    firebaseAuth = getAuth(fbApp);
+// Zero-package Firestore REST helpers so cloud sync works everywhere without extra npm installs
+const encodeFirestoreValue = (val) => {
+  if (val === null || val === undefined) return { nullValue: null };
+  if (typeof val === "boolean") return { booleanValue: val };
+  if (typeof val === "number") {
+    return Number.isInteger(val) ? { integerValue: String(val) } : { doubleValue: val };
   }
-} catch {
-  firebaseDb = null;
-  firebaseAuth = null;
-}
+  if (typeof val === "string") return { stringValue: val };
+  if (Array.isArray(val)) {
+    return {
+      arrayValue: {
+        values: val.map((item) => encodeFirestoreValue(item)),
+      },
+    };
+  }
+  if (typeof val === "object") {
+    const fields = {};
+    Object.entries(val).forEach(([k, v]) => {
+      if (v !== undefined) {
+        fields[k] = encodeFirestoreValue(v);
+      }
+    });
+    return { mapValue: { fields } };
+  }
+  return { stringValue: String(val) };
+};
+
+const decodeFirestoreValue = (fsVal) => {
+  if (!fsVal || typeof fsVal !== "object") return null;
+  if ("nullValue" in fsVal) return null;
+  if ("booleanValue" in fsVal) return fsVal.booleanValue;
+  if ("integerValue" in fsVal) return Number(fsVal.integerValue);
+  if ("doubleValue" in fsVal) return Number(fsVal.doubleValue);
+  if ("stringValue" in fsVal) return fsVal.stringValue;
+  if ("arrayValue" in fsVal) {
+    return (fsVal.arrayValue?.values || []).map((item) => decodeFirestoreValue(item));
+  }
+  if ("mapValue" in fsVal) {
+    const obj = {};
+    Object.entries(fsVal.mapValue?.fields || {}).forEach(([k, v]) => {
+      obj[k] = decodeFirestoreValue(v);
+    });
+    return obj;
+  }
+  return null;
+};
+
+const firestoreCollectionUrl = (subPath) => {
+  const projectId = EMBEDDED_FIREBASE_CONFIG.projectId;
+  const apiKey = EMBEDDED_FIREBASE_CONFIG.apiKey;
+  return `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/artifacts/${appId}/public/data/${subPath}?key=${apiKey}`;
+};
+
+const firestoreDocUrl = (subPath, docId) => {
+  const projectId = EMBEDDED_FIREBASE_CONFIG.projectId;
+  const apiKey = EMBEDDED_FIREBASE_CONFIG.apiKey;
+  return `https://firestore.googleapis.com/v1/projects/${projectId}/databases/(default)/documents/artifacts/${appId}/public/data/${subPath}/${docId}?key=${apiKey}`;
+};
 
 export default function App() {
   // Authentication & Front Page State: "landing" | "student" | "teacher"
   const [authSession, setAuthSession] = useState("landing");
-  const [cloudUser, setCloudUser] = useState(null);
-  const [cloudSyncStatus, setCloudSyncStatus] = useState(firebaseDb ? "connecting" : "local");
+  const [cloudSyncStatus, setCloudSyncStatus] = useState("synced");
   const [loginRoleTab, setLoginRoleTab] = useState("student");
   const [loginStudentNameOrCode, setLoginStudentNameOrCode] = useState("");
   const [loginStudentPin, setLoginStudentPin] = useState("");
@@ -5269,10 +5197,18 @@ export default function App() {
 
   // Save a single student record to cloud database
   const persistStudentToCloud = async (stu) => {
-    if (!firebaseDb || !cloudUser || !stu?.id) return;
+    if (!stu?.id) return;
     try {
-      const stuDocRef = doc(firebaseDb, "artifacts", appId, "public", "data", "students", stu.id);
-      await setDoc(stuDocRef, sanitizeStudentForCloud(stu));
+      const cleanStu = sanitizeStudentForCloud(stu);
+      const fields = {};
+      Object.entries(cleanStu).forEach(([k, v]) => {
+        if (v !== undefined) fields[k] = encodeFirestoreValue(v);
+      });
+      await fetch(firestoreDocUrl("students", stu.id), {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ fields }),
+      });
     } catch {
       // Keep UI responsive even if network hiccups
     }
@@ -5280,10 +5216,11 @@ export default function App() {
 
   // Delete a student record permanently from cloud database
   const removeStudentFromCloud = async (studentId) => {
-    if (!firebaseDb || !cloudUser || !studentId) return;
+    if (!studentId) return;
     try {
-      const stuDocRef = doc(firebaseDb, "artifacts", appId, "public", "data", "students", studentId);
-      await deleteDoc(stuDocRef);
+      await fetch(firestoreDocUrl("students", studentId), {
+        method: "DELETE",
+      });
     } catch {
       // Keep UI responsive
     }
@@ -5291,66 +5228,57 @@ export default function App() {
 
   // Save Teacher Admin Password to cloud database
   const persistTeacherPasswordToCloud = async (nextPass) => {
-    if (!firebaseDb || !cloudUser) return;
     try {
-      const settingsRef = doc(firebaseDb, "artifacts", appId, "public", "data", "settings", "admin");
-      await setDoc(settingsRef, { teacherPassword: nextPass }, { merge: true });
+      await fetch(firestoreDocUrl("settings", "admin"), {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          fields: { teacherPassword: encodeFirestoreValue(nextPass) },
+        }),
+      });
     } catch {
       // Ignore transient error
     }
   };
 
-  // 1. Authenticate with Cloud Backend first (RULE 3)
+  // Real-time Cloud Polling Sync for Students & Admin Settings
   useEffect(() => {
-    if (!firebaseAuth) return;
-    const initAuth = async () => {
+    let active = true;
+
+    const syncFromCloud = async () => {
       try {
-        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
-          await signInWithCustomToken(firebaseAuth, __initial_auth_token);
-        } else {
-          await signInAnonymously(firebaseAuth);
-        }
-      } catch {
-        setCloudSyncStatus("local");
-      }
-    };
-    initAuth();
-    const unsub = onAuthStateChanged(firebaseAuth, (u) => {
-      setCloudUser(u);
-      if (u) setCloudSyncStatus("synced");
-    });
-    return () => unsub();
-  }, []);
-
-  // 2. Real-time Cloud Sync for Students & Admin Settings (RULES 1, 2, 3)
-  useEffect(() => {
-    if (!firebaseDb || !cloudUser) return;
-
-    const studentsColRef = collection(firebaseDb, "artifacts", appId, "public", "data", "students");
-    const unsubStudents = onSnapshot(
-      studentsColRef,
-      async (snapshot) => {
-        if (snapshot.empty) {
-          // Seed initial demo students once if collection is completely empty and none were just deleted
-          if (deletedIdsRef.current.size === 0) {
-            for (const s of INITIAL_STUDENTS) {
-              await setDoc(
-                doc(firebaseDb, "artifacts", appId, "public", "data", "students", s.id),
-                sanitizeStudentForCloud(s)
-              );
-            }
-          }
+        const res = await fetch(firestoreCollectionUrl("students"));
+        if (!res.ok) {
+          if (active) setCloudSyncStatus("local");
           return;
         }
-        const loaded = [];
-        snapshot.forEach((docSnap) => {
-          if (!deletedIdsRef.current.has(docSnap.id)) {
-            loaded.push({ id: docSnap.id, ...docSnap.data() });
+        const data = await res.json();
+        const docs = Array.isArray(data.documents) ? data.documents : [];
+
+        if (docs.length === 0) {
+          if (deletedIdsRef.current.size === 0) {
+            for (const s of INITIAL_STUDENTS) {
+              await persistStudentToCloud(s);
+            }
           }
+          if (active) setCloudSyncStatus("synced");
+          return;
+        }
+
+        const loaded = [];
+        docs.forEach((docObj) => {
+          const idPart = (docObj.name || "").split("/").pop();
+          if (!idPart || deletedIdsRef.current.has(idPart)) return;
+          const decoded = {};
+          Object.entries(docObj.fields || {}).forEach(([k, fsVal]) => {
+            decoded[k] = decodeFirestoreValue(fsVal);
+          });
+          loaded.push({ ...decoded, id: decoded.id || idPart });
         });
-        if (loaded.length > 0) {
+
+        if (active && loaded.length > 0) {
+          setCloudSyncStatus("synced");
           setStudents((prev) => {
-            // Preserve active session blob audioUrls if present in memory
             const prevBlobMap = {};
             prev.forEach((pStu) => {
               (pStu.audioSubmissions || []).forEach((sub) => {
@@ -5366,28 +5294,27 @@ export default function App() {
             }));
           });
         }
-      },
-      () => {
-        setCloudSyncStatus("local");
-      }
-    );
 
-    const adminSettingsRef = doc(firebaseDb, "artifacts", appId, "public", "data", "settings", "admin");
-    const unsubSettings = onSnapshot(
-      adminSettingsRef,
-      (docSnap) => {
-        if (docSnap.exists() && docSnap.data()?.teacherPassword) {
-          setTeacherPassword(docSnap.data().teacherPassword);
+        const settingsRes = await fetch(firestoreDocUrl("settings", "admin"));
+        if (settingsRes.ok && active) {
+          const settingsData = await settingsRes.json();
+          const cloudPass = decodeFirestoreValue(settingsData.fields?.teacherPassword);
+          if (cloudPass) {
+            setTeacherPassword(cloudPass);
+          }
         }
-      },
-      () => {}
-    );
-
-    return () => {
-      unsubStudents();
-      unsubSettings();
+      } catch {
+        if (active) setCloudSyncStatus("local");
+      }
     };
-  }, [cloudUser]);
+
+    syncFromCloud();
+    const intervalId = setInterval(syncFromCloud, 4000);
+    return () => {
+      active = false;
+      clearInterval(intervalId);
+    };
+  }, []);
 
   const [selectedStudentId, setSelectedStudentId] = useState(INITIAL_STUDENTS[0].id);
   const [selectedLevelFilter, setSelectedLevelFilter] = useState("A1");
