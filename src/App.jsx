@@ -194,7 +194,7 @@ const TeacherBrunoLogo = ({ className = "w-11 h-11" }) => (
 // ============================================================================
 // GEMINI API HELPERS: NATURAL HUMAN TTS & AUDIO SPEAKING EVALUATION
 // ============================================================================
-const apiKey = import.meta.env.VITE_GEMINI_API_KEY || "";
+const apiKey = "";
 const TTS_VOICES = [
   { id: "Aoede", label: "Aoede (Warm Female)", gender: "Female" },
   { id: "Kore", label: "Kore (Calm Female)", gender: "Female" },
@@ -5189,16 +5189,47 @@ const SpeakingRecorderCard = ({
 // ============================================================================
 // MAIN APPLICATION COMPONENT
 // ============================================================================
-const appId = typeof __app_id !== "undefined" ? __app_id : "teacher-bruno-academy";
+const getSafeEnvVar = (key) => {
+  try {
+    if (typeof window !== "undefined" && window.__ENV__ && window.__ENV__[key]) {
+      return window.__ENV__[key];
+    }
+    if (typeof globalThis !== "undefined" && globalThis.process?.env?.[key]) {
+      return globalThis.process.env[key];
+    }
+  } catch {
+    // Ignore environment lookup errors in restricted sandboxes
+  }
+  return null;
+};
+
+const EMBEDDED_FIREBASE_CONFIG = {
+  apiKey: "AIzaSyC7Caiog6aFmK68aqFFuwvvEdw22QAj7Yw",
+  authDomain: "teacher-bruno-academy-583b7.firebaseapp.com",
+  projectId: "teacher-bruno-academy-583b7",
+  storageBucket: "teacher-bruno-academy-583b7.firebasestorage.app",
+  messagingSenderId: "876222560017",
+  appId: "1:876222560017:web:cf5ca09de9dc51d7663eb0"
+};
+
+const appId =
+  typeof __app_id !== "undefined"
+    ? __app_id
+    : getSafeEnvVar("VITE_APP_ID") || "teacher-bruno-academy";
 let firebaseDb = null;
 let firebaseAuth = null;
 
 try {
-  if (typeof __firebase_config !== "undefined" && __firebase_config) {
+  const rawFirebaseConfig =
+    typeof __firebase_config !== "undefined" && __firebase_config
+      ? __firebase_config
+      : getSafeEnvVar("VITE_FIREBASE_CONFIG") || EMBEDDED_FIREBASE_CONFIG;
+
+  if (rawFirebaseConfig) {
     const parsedConfig =
-      typeof __firebase_config === "string"
-        ? JSON.parse(__firebase_config)
-        : __firebase_config;
+      typeof rawFirebaseConfig === "string"
+        ? JSON.parse(rawFirebaseConfig)
+        : rawFirebaseConfig;
     const fbApp = initializeApp(parsedConfig);
     firebaseDb = getFirestore(fbApp);
     firebaseAuth = getAuth(fbApp);
