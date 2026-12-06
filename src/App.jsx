@@ -77,7 +77,30 @@ const TeacherBrunoLogo = ({ className = "w-9 h-9" }) => (
 // ============================================================================
 // GEMINI API HELPERS: NATURAL HUMAN TTS & AUDIO SPEAKING EVALUATION
 // ============================================================================
-const apiKey = "";
+const resolveGeminiApiKey = () => {
+  try {
+    if (typeof window !== "undefined") {
+      if (window.__GEMINI_API_KEY__) return String(window.__GEMINI_API_KEY__);
+      if (window.__ENV__ && window.__ENV__.VITE_GEMINI_API_KEY) {
+        return String(window.__ENV__.VITE_GEMINI_API_KEY);
+      }
+    }
+    if (typeof globalThis !== "undefined") {
+      if (globalThis.__GEMINI_API_KEY__) return String(globalThis.__GEMINI_API_KEY__);
+      if (globalThis.process?.env?.VITE_GEMINI_API_KEY) {
+        return String(globalThis.process.env.VITE_GEMINI_API_KEY);
+      }
+      if (globalThis.process?.env?.GEMINI_API_KEY) {
+        return String(globalThis.process.env.GEMINI_API_KEY);
+      }
+    }
+  } catch {
+    // Ignore restricted environment access
+  }
+  return "";
+};
+
+const apiKey = resolveGeminiApiKey();
 const TTS_VOICES = [
   { id: "Aoede", label: "Aoede (Warm Female)", gender: "Female" },
   { id: "Kore", label: "Kore (Calm Female)", gender: "Female" },
@@ -119,11 +142,16 @@ const pcm16ToWavBlob = (base64Pcm, sampleRate = 24000) => {
 };
 
 const fetchGeminiTtsUrl = async (text, voiceName = "Aoede", slow = false) => {
+  const activeApiKey = resolveGeminiApiKey() || apiKey;
+  if (!activeApiKey) {
+    throw new Error("Missing Gemini API key (VITE_GEMINI_API_KEY)");
+  }
+
   const promptText = slow
     ? `Speak clearly, warmly, and at a gentle, slightly slower English learner pace with natural human intonation and pauses between sentences:\n\n${text}`
     : `Speak warmly, naturally, and clearly like a friendly native English conversation partner:\n\n${text}`;
 
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${encodeURIComponent(activeApiKey)}`;
   const payload = {
     contents: [{ parts: [{ text: promptText }] }],
     generationConfig: {
@@ -186,8 +214,13 @@ const evaluateStudentAudioWithGemini = async ({
   evaluationContext,
   studentName,
 }) => {
+  const activeApiKey = resolveGeminiApiKey() || apiKey;
+  if (!activeApiKey) {
+    throw new Error("Missing Gemini API key (VITE_GEMINI_API_KEY)");
+  }
+
   const base64Audio = await blobToBase64(audioBlob);
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${apiKey}`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(activeApiKey)}`;
 
   const systemInstruction = `You are a supportive, encouraging English Conversation Coach assisting Teacher Bruno.
 Listen carefully to the student's audio recording and grade it fairly according to their CEFR level (${lessonLevel}).
