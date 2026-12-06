@@ -77,21 +77,45 @@ const TeacherBrunoLogo = ({ className = "w-9 h-9" }) => (
 // ============================================================================
 // GEMINI API HELPERS: NATURAL HUMAN TTS & AUDIO SPEAKING EVALUATION
 // ============================================================================
+let runtimeSavedGeminiKey = "";
+
+const getViteEnvGeminiKey = () => {
+  try {
+    // Check Vite's import.meta.env first when bundled by Vite/Vercel
+    if (typeof Function === "function") {
+      const readImportMeta = new Function(
+        "try { return typeof import !== 'undefined' && import.meta && import.meta.env ? (import.meta.env.VITE_GEMINI_API_KEY || import.meta.env.GEMINI_API_KEY || '') : ''; } catch (e) { return ''; }"
+      );
+      const viteVal = readImportMeta();
+      if (viteVal && String(viteVal).trim()) return String(viteVal).trim();
+    }
+  } catch {
+    // Ignore restricted evaluation contexts
+  }
+  return "";
+};
+
 const resolveGeminiApiKey = () => {
   try {
+    if (runtimeSavedGeminiKey && String(runtimeSavedGeminiKey).trim()) {
+      return String(runtimeSavedGeminiKey).trim();
+    }
+    const viteKey = getViteEnvGeminiKey();
+    if (viteKey) return viteKey;
     if (typeof window !== "undefined") {
-      if (window.__GEMINI_API_KEY__) return String(window.__GEMINI_API_KEY__);
+      if (window.__GEMINI_API_KEY__) return String(window.__GEMINI_API_KEY__).trim();
       if (window.__ENV__ && window.__ENV__.VITE_GEMINI_API_KEY) {
-        return String(window.__ENV__.VITE_GEMINI_API_KEY);
+        return String(window.__ENV__.VITE_GEMINI_API_KEY).trim();
       }
+      if (window.VITE_GEMINI_API_KEY) return String(window.VITE_GEMINI_API_KEY).trim();
     }
     if (typeof globalThis !== "undefined") {
-      if (globalThis.__GEMINI_API_KEY__) return String(globalThis.__GEMINI_API_KEY__);
+      if (globalThis.__GEMINI_API_KEY__) return String(globalThis.__GEMINI_API_KEY__).trim();
       if (globalThis.process?.env?.VITE_GEMINI_API_KEY) {
-        return String(globalThis.process.env.VITE_GEMINI_API_KEY);
+        return String(globalThis.process.env.VITE_GEMINI_API_KEY).trim();
       }
       if (globalThis.process?.env?.GEMINI_API_KEY) {
-        return String(globalThis.process.env.GEMINI_API_KEY);
+        return String(globalThis.process.env.GEMINI_API_KEY).trim();
       }
     }
   } catch {
@@ -174,10 +198,13 @@ const fetchGeminiTtsUrl = async (text, voiceName = "Aoede", slow = false) => {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      if (!response.ok) throw new Error(`TTS HTTP ${response.status}`);
+      if (!response.ok) {
+        const errText = await response.text().catch(() => "");
+        throw new Error(`TTS HTTP ${response.status}: ${errText.slice(0, 140)}`);
+      }
       const data = await response.json();
       const inlineData = data?.candidates?.[0]?.content?.parts?.[0]?.inlineData;
-      if (!inlineData?.data) throw new Error("No audio data returned");
+      if (!inlineData?.data) throw new Error("No audio data returned by Gemini TTS");
       let rate = 24000;
       const rateMatch = inlineData.mimeType?.match(/rate=(\d+)/);
       if (rateMatch) rate = parseInt(rateMatch[1], 10);
@@ -220,7 +247,7 @@ const evaluateStudentAudioWithGemini = async ({
   }
 
   const base64Audio = await blobToBase64(audioBlob);
-  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(activeApiKey)}`;
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(activeApiKey)}`;
 
   const systemInstruction = `You are a supportive, encouraging English Conversation Coach assisting Teacher Bruno.
 Listen carefully to the student's audio recording and grade it fairly according to their CEFR level (${lessonLevel}).
@@ -294,7 +321,10 @@ Listen to the attached audio recording and return a JSON evaluation with:
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      if (!response.ok) throw new Error(`Eval HTTP ${response.status}`);
+      if (!response.ok) {
+        const errText = await response.text().catch(() => "");
+        throw new Error(`Eval HTTP ${response.status}: ${errText.slice(0, 140)}`);
+      }
       const data = await response.json();
       const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
       if (!rawText) throw new Error("Empty evaluation response");
@@ -4873,8 +4903,13 @@ const SpeakingRecorderCard = ({
         teacherComment: "",
       };
       onSaveSubmission(submission, earnedXp);
-    } catch {
-      setMicError("Could not connect to the AI Speech Grader right now. Please try again.");
+    } catch (err) {
+      const msg = err?.message || "";
+      if (!resolveGeminiApiKey()) {
+        setMicError("Gemini API key is not detected yet. Teacher Bruno can save it in Admin PIN settings or add VITE_GEMINI_API_KEY in Vercel and Redeploy.");
+      } else {
+        setMicError(`AI Speech Grader error: ${msg || "Please check your Gemini API key and billing/quota."}`);
+      }
     } finally {
       setIsGrading(false);
     }
@@ -5211,12 +5246,13 @@ export default function App() {
   const [loginTeacherPassword, setLoginTeacherPassword] = useState("");
   const [showPasswordInput, setShowPasswordInput] = useState(false);
   const [loginError, setLoginError] = useState("");
+  const [students, setStudents] = useState(INITIAL_STUDENTS);
 
   const [teacherPassword, setTeacherPassword] = useState("bruno2026");
+  const [customGeminiKey, setCustomGeminiKey] = useState("");
   const [showChangePassModal, setShowChangePassModal] = useState(false);
   const [newTeacherPassDraft, setNewTeacherPassDraft] = useState("");
-
-  const [students, setStudents] = useState(INITIAL_STUDENTS);
+  const [newGeminiKeyDraft, setNewGeminiKeyDraft] = useState("");
   const deletedIdsRef = useRef(new Set());
 
   // Helper to sanitize student object before saving to cloud database (strip transient blob URLs)
@@ -5259,14 +5295,17 @@ export default function App() {
     }
   };
 
-  // Save Teacher Admin Password to cloud database
-  const persistTeacherPasswordToCloud = async (nextPass) => {
+  // Save Teacher Admin Password & Optional Gemini API Key to cloud database
+  const persistAdminSettingsToCloud = async (nextPass, nextGeminiKey = "") => {
     try {
       await fetch(firestoreDocUrl("settings", "admin"), {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          fields: { teacherPassword: encodeFirestoreValue(nextPass) },
+          fields: {
+            teacherPassword: encodeFirestoreValue(nextPass),
+            geminiApiKey: encodeFirestoreValue(nextGeminiKey),
+          },
         }),
       });
     } catch {
@@ -5332,8 +5371,13 @@ export default function App() {
         if (settingsRes.ok && active) {
           const settingsData = await settingsRes.json();
           const cloudPass = decodeFirestoreValue(settingsData.fields?.teacherPassword);
+          const cloudGeminiKey = decodeFirestoreValue(settingsData.fields?.geminiApiKey);
           if (cloudPass) {
             setTeacherPassword(cloudPass);
+          }
+          if (cloudGeminiKey) {
+            runtimeSavedGeminiKey = String(cloudGeminiKey).trim();
+            setCustomGeminiKey(String(cloudGeminiKey).trim());
           }
         }
       } catch {
@@ -5510,7 +5554,8 @@ export default function App() {
     stopCurrentTtsAudio();
 
     const isSlow = forceSlow || audioRate < 0.9;
-    const cacheKey = `${selectedVoice}|${isSlow ? "slow" : "norm"}|${text}`;
+    const activeKeyNow = resolveGeminiApiKey();
+    const cacheKey = `${activeKeyNow ? "AI" : "LOCAL"}|${selectedVoice}|${isSlow ? "slow" : "norm"}|${text}`;
     setSpeakingTextId(id);
 
     try {
@@ -6358,13 +6403,14 @@ export default function App() {
               <button
                 onClick={() => {
                   setNewTeacherPassDraft(teacherPassword);
+                  setNewGeminiKeyDraft(customGeminiKey || resolveGeminiApiKey() || "");
                   setShowChangePassModal(true);
                 }}
                 className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold text-yellow-300 border border-white/15 transition-colors"
-                title="Change Teacher Admin Password"
+                title="Change Teacher Admin Password & Gemini API Key"
               >
                 <KeyRound className="w-3.5 h-3.5" />
-                <span>Admin PIN</span>
+                <span>Admin PIN & API</span>
               </button>
             )}
 
@@ -8704,7 +8750,7 @@ export default function App() {
       )}
 
       {/* =====================================================================
-          MODAL 3: CHANGE TEACHER ADMIN PASSWORD MODAL
+          MODAL 3: CHANGE TEACHER ADMIN PASSWORD & GEMINI API KEY MODAL
       ====================================================================== */}
       {showChangePassModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
@@ -8713,15 +8759,18 @@ export default function App() {
               e.preventDefault();
               if (newTeacherPassDraft.trim().length >= 4) {
                 const nextPass = newTeacherPassDraft.trim();
+                const nextKey = newGeminiKeyDraft.trim();
                 setTeacherPassword(nextPass);
+                setCustomGeminiKey(nextKey);
+                runtimeSavedGeminiKey = nextKey;
                 setShowChangePassModal(false);
-                await persistTeacherPasswordToCloud(nextPass);
+                await persistAdminSettingsToCloud(nextPass, nextKey);
               }
             }}
             className="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 space-y-4"
           >
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-extrabold text-[#0D2558]">Change Teacher Admin Password</h3>
+              <h3 className="text-lg font-extrabold text-[#0D2558]">Teacher Admin & Gemini API Settings</h3>
               <button
                 type="button"
                 onClick={() => setShowChangePassModal(false)}
@@ -8731,8 +8780,20 @@ export default function App() {
               </button>
             </div>
             <p className="text-xs text-slate-500">
-              Set the password you use to log in to Teacher Bruno's Dashboard on the front page.
+              Update your Teacher Dashboard password and save your Google Gemini API key (<code className="font-mono">AIza...</code>) so AI voices and AI speaking evaluations work immediately across all devices.
             </p>
+            <div>
+              <label className="block text-xs font-bold text-slate-700 mb-1">
+                Google Gemini API Key (for AI Voices & AI Evaluation)
+              </label>
+              <input
+                type="text"
+                value={newGeminiKeyDraft}
+                onChange={(e) => setNewGeminiKeyDraft(e.target.value)}
+                placeholder="AIzaSy..."
+                className="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#0D2558]"
+              />
+            </div>
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">
                 New Teacher Password (min. 4 characters)
@@ -8758,7 +8819,7 @@ export default function App() {
                 type="submit"
                 className="px-5 py-2 rounded-xl text-sm font-bold bg-[#0D2558] hover:bg-[#173b85] text-yellow-300"
               >
-                Update Password
+                Save Settings
               </button>
             </div>
           </form>
