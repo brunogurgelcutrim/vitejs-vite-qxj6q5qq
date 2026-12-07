@@ -45,6 +45,8 @@ const ShieldCheck = ({ className = "" }) => <EmojiGlyph glyph="🛡️" classNam
 const Star = ({ className = "" }) => <EmojiGlyph glyph="⭐" className={className} />;
 const Pin = ({ className = "" }) => <EmojiGlyph glyph="📌" className={className} />;
 const Radio = ({ className = "" }) => <EmojiGlyph glyph="📻" className={className} />;
+const FileBadge = ({ className = "" }) => <EmojiGlyph glyph="📜" className={className} />;
+const Layers = ({ className = "" }) => <EmojiGlyph glyph="🗂️" className={className} />;
 
 const LESSON_ICON_MAP = {
   Coffee: "☕",
@@ -66,7 +68,7 @@ const LessonIcon = ({ name, className = "" }) => (
 // ============================================================================
 // TEACHER BRUNO BRAND IDENTITY (NAVY #0D2558 + GOLD #FFD11A + WINKING LOGO)
 // ============================================================================
-const TeacherBrunoLogo = ({ className = "w-11 h-11", showText = false }) => (
+const TeacherBrunoLogo = ({ className = "w-11 h-12", showText = false }) => (
   <span className={`inline-flex flex-col items-center justify-center select-none ${className}`} aria-label="Teacher Bruno Logo">
     <svg
       viewBox="0 0 120 120"
@@ -74,61 +76,70 @@ const TeacherBrunoLogo = ({ className = "w-11 h-11", showText = false }) => (
       xmlns="http://www.w3.org/2000/svg"
       className="w-full h-full"
     >
+      {/* Top Head Arch (breaks cleanly at the glasses temples) */}
       <path
-        d="M31 44C35 27 46.5 18 60 18C73.5 18 85 27 89 44"
+        d="M23 41C28 22 42 12 60 12C78 12 92 22 97 41"
         stroke="currentColor"
         strokeWidth="7.5"
         strokeLinecap="round"
       />
-      <rect
-        x="21"
-        y="46"
-        width="34"
-        height="25"
-        rx="8"
-        stroke="currentColor"
-        strokeWidth="7"
-      />
-      <rect
-        x="65"
-        y="46"
-        width="34"
-        height="25"
-        rx="8"
-        stroke="currentColor"
-        strokeWidth="7"
-      />
+      {/* Glasses Outer Frame & Temple Hinges */}
       <path
-        d="M55 56C57 54 63 54 65 56"
+        d="M11 45H16M104 45H109"
         stroke="currentColor"
-        strokeWidth="6.5"
+        strokeWidth="7.5"
         strokeLinecap="round"
       />
+      {/* Left Eyeglass Lens Frame */}
       <path
-        d="M16 51H21M99 51H104"
+        d="M16 44C16 40.5 18.8 38 22.5 38H47C50.5 38 53 40.5 53 44V54C53 62.5 46.5 68 36 68H31C21.5 68 16 62.5 16 54V44Z"
+        stroke="currentColor"
+        strokeWidth="7"
+        strokeLinejoin="round"
+      />
+      {/* Right Eyeglass Lens Frame */}
+      <path
+        d="M67 44C67 40.5 69.5 38 73 38H97.5C101.2 38 104 40.5 104 44V54C104 62.5 98.5 68 89 68H84C73.5 68 67 62.5 67 54V44Z"
+        stroke="currentColor"
+        strokeWidth="7"
+        strokeLinejoin="round"
+      />
+      {/* Nose Bridge */}
+      <path
+        d="M53 47C56.5 44.5 63.5 44.5 67 47"
         stroke="currentColor"
         strokeWidth="7"
         strokeLinecap="round"
       />
+      {/* Left Lens: Happy Closed Winking Arc */}
       <path
-        d="M32 59C35 55.5 41 55.5 44 59"
+        d="M27.5 53.5C30.5 48.5 38.5 48.5 41.5 53.5"
+        stroke="currentColor"
+        strokeWidth="5.5"
+        strokeLinecap="round"
+      />
+      {/* Right Lens: Open Ring Eye with Pupil & Catchlight */}
+      <circle
+        cx="85.5"
+        cy="52.5"
+        r="9.5"
         stroke="currentColor"
         strokeWidth="5"
+      />
+      <circle cx="85" cy="53" r="4.5" fill="currentColor" />
+      <circle cx="88" cy="49.5" r="2" fill="#0D2558" />
+      {/* Confident Curved Smile */}
+      <path
+        d="M42 78C48.5 86.5 71.5 86.5 78 78"
+        stroke="currentColor"
+        strokeWidth="7"
         strokeLinecap="round"
       />
-      <circle cx="82" cy="58.5" r="7.5" stroke="currentColor" strokeWidth="4.5" />
-      <circle cx="83.5" cy="59.5" r="4" fill="currentColor" />
-      <circle cx="80.5" cy="56.5" r="1.8" fill="#0D2558" />
+      {/* Bottom Chin / Jawline U-Curve */}
       <path
-        d="M28 73C32 93 44.5 104 60 104C75.5 104 88 93 92 73"
+        d="M23 68C25.5 92 40.5 106 60 106C79.5 106 94.5 92 97 68"
         stroke="currentColor"
         strokeWidth="7.5"
-        strokeLinecap="round"
-      />
-      <path
-        d="M44 79C48.5 86.5 71.5 86.5 76 79"
-        stroke="currentColor"
-        strokeWidth="6.5"
         strokeLinecap="round"
       />
     </svg>
@@ -148,16 +159,19 @@ const TeacherBrunoBrandWaves = () => (
     viewBox="0 0 1440 320"
     preserveAspectRatio="none"
   >
+    {/* Subtle Mid-Navy Organic Wave on Left */}
     <path
-      d="M0 190 C180 155, 290 210, 440 120 C560 45, 620 0, 740 0 L0 0 Z"
-      fill="#14326E"
-      fillOpacity="0.65"
+      d="M0 195 C140 160, 210 110, 320 125 C430 140, 480 65, 580 0 L0 0 Z"
+      fill="#15326C"
+      fillOpacity="0.7"
     />
+    {/* Iconic Golden-Yellow Flowing Wave on Right */}
     <path
-      d="M240 320 C430 235, 595 270, 760 175 C895 95, 960 110, 1025 35 C1050 8, 1075 0, 1110 0 L1440 0 L1440 320 Z"
+      d="M225 320 C340 225, 520 275, 670 185 C785 115, 860 135, 955 95 C1015 70, 965 25, 1015 0 L1440 0 L1440 320 Z"
       fill="#FFD11A"
     />
-    <rect x="0" y="312" width="1440" height="8" fill="#F5B800" />
+    {/* Bottom Gold Accent Strip */}
+    <rect x="0" y="311" width="1440" height="9" fill="#F5B800" />
   </svg>
 );
 
@@ -1720,6 +1734,7 @@ const INITIAL_STUDENTS = [
     activeLessonId: "a1-l1",
     unlockedLessons: ["a1-l1", "a1-l2"],
     completedLessons: [],
+    lessonGrades: {},
     homeworkLessons: ["a1-l1"],
     xp: 120,
     streak: 4,
@@ -1734,6 +1749,7 @@ const INITIAL_STUDENTS = [
     activeLessonId: "b1-l1",
     unlockedLessons: ["a1-l1", "a1-l2", "b1-l1", "b1-l2"],
     completedLessons: ["a1-l1"],
+    lessonGrades: { "a1-l1": 92 },
     homeworkLessons: ["b1-l1"],
     xp: 340,
     streak: 7,
@@ -1980,6 +1996,10 @@ export default function App() {
 
   // Admin Modal States
   const [showChangePassModal, setShowChangePassModal] = useState(false);
+  const [showCertificateModal, setShowCertificateModal] = useState(false);
+  const [certificateLevel, setCertificateLevel] = useState("A1");
+  const [flashcardIndex, setFlashcardIndex] = useState(0);
+  const [flashcardFlipped, setFlashcardFlipped] = useState(false);
   const [newTeacherPassDraft, setNewTeacherPassDraft] = useState("");
   const [newGeminiKeyDraft, setNewGeminiKeyDraft] = useState("");
   const [cachedAudioKeys, setCachedAudioKeys] = useState({});
@@ -2294,19 +2314,16 @@ export default function App() {
       return;
     }
 
-    setPlayingTextId(null);
     if (error === "MISSING_KEY") {
       setTtsWarning(
-        "Gemini AI Voice requires your Gemini API Key! Log in as Teacher Bruno → Admin PIN & API (or set VITE_GEMINI_API_KEY in Vercel) to activate natural AI voices."
+        "Gemini API Key is missing. Open Teacher Admin Settings (or set VITE_GEMINI_API_KEY) to enable Gemini AI voices."
       );
-    } else if (error === "TIMEOUT") {
-      setTtsWarning("Gemini AI took a bit too long to respond—please click Listen (AI) again.");
-    } else {
+    } else if (error) {
       setTtsWarning(`Gemini AI Voice error: ${error}`);
     }
   };
 
-  // Save Student Speaking Submission + Update Fix-It Mistake Bank
+  // Save Student Speaking Submission + Update Fix-It Mistake Bank & Lesson Grade
   const handleSaveStudentSubmission = (submissionObj) => {
     awardStudentXp(30, "Speaking Submission & AI Evaluation");
     setStudents((prev) =>
@@ -2328,8 +2345,20 @@ export default function App() {
               ]
             : [];
 
+        const targetLessonId = submissionObj.lessonId || currentLesson.id;
+        const evalScore = Number(submissionObj.aiEvaluation?.score) || 88;
+        const prevGrades = s.lessonGrades || {};
+        const bestLessonGrade = Math.max(Number(prevGrades[targetLessonId]) || 0, evalScore);
+        const completedSet = new Set(s.completedLessons || []);
+        completedSet.add(targetLessonId);
+
         const updated = {
           ...s,
+          completedLessons: Array.from(completedSet),
+          lessonGrades: {
+            ...prevGrades,
+            [targetLessonId]: bestLessonGrade
+          },
           submissions: [submissionObj, ...existingSubs],
           mistakeBank: [...newMistake, ...existingMistakes].slice(0, 20)
         };
@@ -2937,6 +2966,7 @@ export default function App() {
                         activeLessonId: firstLessonForLevel,
                         unlockedLessons: ["a1-l1", firstLessonForLevel],
                         completedLessons: [],
+                        lessonGrades: {},
                         homeworkLessons: [firstLessonForLevel],
                         xp: 50,
                         streak: 1,
@@ -3336,9 +3366,21 @@ export default function App() {
                     style={{ width: `${Math.min(100, ((activeStudent.xp || 0) % 300) / 3)}%` }}
                   />
                 </div>
-                <p className="text-xs text-blue-200">
-                  {activeStudent.xp || 0} Total XP • {activeStudent.streak || 1}-Day Speaking Streak
-                </p>
+                <div className="flex items-center justify-between gap-2 pt-0.5">
+                  <p className="text-xs text-blue-200">
+                    {activeStudent.xp || 0} XP • {activeStudent.streak || 1}d Streak
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setCertificateLevel(selectedLevelFilter || activeStudent.level || "A1");
+                      setShowCertificateModal(true);
+                    }}
+                    className="px-2.5 py-1 rounded-xl bg-[#FFD11A] hover:bg-yellow-300 text-[#0D2558] text-[11px] font-black inline-flex items-center gap-1 transition-all"
+                  >
+                    <FileBadge className="w-3.5 h-3.5" /> Certificate
+                  </button>
+                </div>
               </div>
 
               {/* This Week's Homework Checklist */}
@@ -3404,6 +3446,10 @@ export default function App() {
                     const unlocked = isLessonUnlocked(lesson);
                     const isSelected = lesson.id === currentLesson.id;
                     const isHw = (activeStudent.homeworkLessons || []).includes(lesson.id);
+                    const lessonGrade = (activeStudent.lessonGrades || {})[lesson.id];
+                    const isCompleted =
+                      (activeStudent.completedLessons || []).includes(lesson.id) ||
+                      typeof lessonGrade === "number";
                     return (
                       <button
                         key={lesson.id}
@@ -3426,7 +3472,7 @@ export default function App() {
                         <div className="flex items-center gap-2.5 min-w-0">
                           <LessonIcon name={lesson.iconName} className="text-lg shrink-0" />
                           <div className="min-w-0">
-                            <div className="flex items-center gap-1.5">
+                            <div className="flex items-center gap-1.5 flex-wrap">
                               <span
                                 className={`text-[10px] font-extrabold uppercase ${
                                   isSelected ? "text-[#FFD11A]" : "text-slate-400"
@@ -3434,6 +3480,11 @@ export default function App() {
                               >
                                 Lesson {lesson.number}
                               </span>
+                              {isCompleted && (
+                                <span className="px-1.5 py-0.5 rounded bg-emerald-500 text-white text-[9px] font-black">
+                                  ✓ {typeof lessonGrade === "number" ? `${lessonGrade}%` : "DONE"}
+                                </span>
+                              )}
                               {isHw && (
                                 <span className="px-1.5 py-0.5 rounded bg-[#FFD11A] text-[#0D2558] text-[9px] font-black">
                                   HOMEWORK
@@ -3970,6 +4021,7 @@ export default function App() {
                         { id: "roleplay", label: "🎭 Live AI Role-Play" },
                         { id: "speed", label: "⚡ 15s Speed Challenge" },
                         { id: "shadowing", label: "🎵 Shadowing Lab" },
+                        { id: "flashcards", label: "🗂️ Smart Flashcards" },
                         {
                           id: "fixit",
                           label: `🩹 Fix-It Bank (${
@@ -4256,6 +4308,110 @@ export default function App() {
                       </div>
                     )}
 
+                    {/* MODE 4B: INTERACTIVE VOCABULARY & EXPRESSION FLASHCARDS */}
+                    {studioMode === "flashcards" && (() => {
+                      const deck = [
+                        ...(currentLesson.vocabulary || []).map((v) => ({
+                          type: "Vocabulary",
+                          front: v.word,
+                          phonetics: v.phonetics,
+                          back: v.meaning,
+                          example: v.example
+                        })),
+                        ...(currentLesson.expressions || []).map((e) => ({
+                          type: "Native Expression",
+                          front: e.phrase,
+                          phonetics: "",
+                          back: e.meaning,
+                          example: e.example
+                        }))
+                      ];
+                      const card = deck[flashcardIndex % Math.max(1, deck.length)] || deck[0];
+                      return (
+                        <div className="space-y-4">
+                          <div className="flex items-center justify-between text-xs font-extrabold text-slate-500">
+                            <span className="inline-flex items-center gap-1.5 text-[#0D2558]">
+                              <Layers className="w-4 h-4" /> Lesson {currentLesson.number} Active Recall Deck
+                            </span>
+                            <span>
+                              Card {(flashcardIndex % deck.length) + 1} of {deck.length}
+                            </span>
+                          </div>
+
+                          <div
+                            onClick={() => setFlashcardFlipped(!flashcardFlipped)}
+                            className={`cursor-pointer rounded-3xl p-6 sm:p-8 min-h-[210px] flex flex-col items-center justify-center text-center border-2 transition-all shadow-sm ${
+                              flashcardFlipped
+                                ? "bg-white border-[#0D2558] text-slate-800"
+                                : "bg-gradient-to-br from-[#0D2558] to-[#173b85] border-[#0D2558] text-white"
+                            }`}
+                          >
+                            <span
+                              className={`text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full mb-3 ${
+                                flashcardFlipped
+                                  ? "bg-[#FFD11A] text-[#0D2558]"
+                                  : "bg-white/15 text-[#FFD11A]"
+                              }`}
+                            >
+                              {flashcardFlipped ? "Meaning & Example" : `${card.type} • Tap to Flip`}
+                            </span>
+
+                            {!flashcardFlipped ? (
+                              <>
+                                <h4 className="text-xl sm:text-2xl font-black">{card.front}</h4>
+                                {card.phonetics && (
+                                  <p className="text-xs font-mono text-blue-200 mt-1">{card.phonetics}</p>
+                                )}
+                              </>
+                            ) : (
+                              <div className="space-y-2 max-w-md">
+                                <p className="text-sm sm:text-base font-extrabold text-[#0D2558]">
+                                  {card.back}
+                                </p>
+                                <p className="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                                  "{card.example}"
+                                </p>
+                              </div>
+                            )}
+                          </div>
+
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <button
+                              type="button"
+                              onClick={() => playNaturalVoice(`${card.front}. ${card.example}`, "fc-tts")}
+                              className="px-4 py-2.5 rounded-xl bg-[#0D2558] text-[#FFD11A] text-xs font-extrabold inline-flex items-center gap-1.5"
+                            >
+                              <Volume2 className="w-3.5 h-3.5" /> Hear Pronunciation (AI)
+                            </button>
+
+                            <div className="flex items-center gap-2">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setFlashcardFlipped(false);
+                                  setFlashcardIndex((prev) => (prev + 1) % deck.length);
+                                }}
+                                className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold"
+                              >
+                                Next Card →
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  awardStudentXp(15, "Mastered Flashcard!");
+                                  setFlashcardFlipped(false);
+                                  setFlashcardIndex((prev) => (prev + 1) % deck.length);
+                                }}
+                                className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold"
+                              >
+                                Got It! (+15 XP)
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })()}
+
                     {/* MODE 5: PERSONAL FIX-IT MISTAKE BANK */}
                     {studioMode === "fixit" && (
                       <div className="space-y-4">
@@ -4361,23 +4517,9 @@ export default function App() {
                                 </p>
                                 <p className="text-slate-600">{sub.aiEvaluation.feedback}</p>
                                 {sub.aiEvaluation.correctedSentence && (
-                                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-                                    <p className="text-emerald-700 font-bold">
-                                      Natural Version: "{sub.aiEvaluation.correctedSentence}"
-                                    </p>
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        playNaturalVoice(
-                                          sub.aiEvaluation.correctedSentence,
-                                          `sub-corr-${sub.id}`
-                                        )
-                                      }
-                                      className="px-2.5 py-1 rounded-lg bg-[#0D2558] text-[#FFD11A] text-[11px] font-extrabold inline-flex items-center gap-1"
-                                    >
-                                      <Volume2 className="w-3 h-3" /> Hear Natural Version
-                                    </button>
-                                  </div>
+                                  <p className="text-emerald-700 font-bold">
+                                    Natural Version: "{sub.aiEvaluation.correctedSentence}"
+                                  </p>
                                 )}
                               </div>
                             )}
@@ -4385,7 +4527,7 @@ export default function App() {
                             {sub.teacherFeedback && (
                               <div className="bg-[#0D2558] text-white p-3.5 rounded-xl space-y-2">
                                 <p className="text-xs font-extrabold text-[#FFD11A]">
-                                  🎧 Teacher Bruno's Personal Voice Feedback ({sub.teacherFeedback.sentAt})
+                                  🎧 Teacher Bruno's Voice Reply ({sub.teacherFeedback.sentAt})
                                 </p>
                                 <p className="text-xs text-blue-100">{sub.teacherFeedback.note}</p>
                                 {sub.teacherFeedback.audioDataUrl && (
@@ -4408,6 +4550,247 @@ export default function App() {
           </div>
         )}
       </div>
+
+      {/* Student Achievement Certificate Modal */}
+      {showCertificateModal && authSession === "student" && (() => {
+        const unitLessons = LESSONS.filter((l) => l.level === certificateLevel);
+        const gradesMap = activeStudent.lessonGrades || {};
+        const completedSet = new Set(activeStudent.completedLessons || []);
+        const unitRows = unitLessons.map((lesson) => {
+          const lessonSubs = (activeStudent.submissions || []).filter(
+            (s) => s.lessonId === lesson.id
+          );
+          const bestSubScore = lessonSubs.reduce(
+            (max, s) => Math.max(max, Number(s.aiEvaluation?.score) || 0),
+            0
+          );
+          const recordedGrade =
+            typeof gradesMap[lesson.id] === "number"
+              ? gradesMap[lesson.id]
+              : bestSubScore > 0
+              ? bestSubScore
+              : null;
+          const isCompleted = completedSet.has(lesson.id) && recordedGrade !== null;
+          return {
+            lesson,
+            isCompleted,
+            grade: recordedGrade,
+            attemptsCount: lessonSubs.length
+          };
+        });
+
+        const completedCount = unitRows.filter((r) => r.isCompleted).length;
+        const totalUnitLessons = unitRows.length;
+        const isUnitFullyCompleted =
+          totalUnitLessons > 0 && completedCount === totalUnitLessons;
+        const gradedRows = unitRows.filter((r) => typeof r.grade === "number");
+        const unitAverageGrade =
+          gradedRows.length > 0
+            ? Math.round(
+                gradedRows.reduce((sum, r) => sum + r.grade, 0) / gradedRows.length
+              )
+            : 0;
+        const totalUnitSubmissions = unitRows.reduce((sum, r) => sum + r.attemptsCount, 0);
+
+        return (
+          <div className="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+            <div className="bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto p-4 sm:p-7 shadow-2xl border-4 border-[#0D2558] relative space-y-4">
+              {/* Unit Level Selector Bar */}
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200 print:hidden">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="text-xs font-black text-[#0D2558] mr-1">Select Unit:</span>
+                  {["A1", "A2", "B1", "B2", "C1"].map((lvl) => (
+                    <button
+                      key={lvl}
+                      type="button"
+                      onClick={() => setCertificateLevel(lvl)}
+                      className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all ${
+                        certificateLevel === lvl
+                          ? "bg-[#0D2558] text-[#FFD11A]"
+                          : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                      }`}
+                    >
+                      Unit {lvl}
+                    </button>
+                  ))}
+                </div>
+                <span
+                  className={`px-3 py-1 rounded-full text-xs font-black ${
+                    isUnitFullyCompleted
+                      ? "bg-emerald-100 text-emerald-800"
+                      : "bg-amber-100 text-amber-800"
+                  }`}
+                >
+                  {completedCount} / {totalUnitLessons} Unit {certificateLevel} Lessons Graded
+                </span>
+              </div>
+
+              {/* Printable Official Certificate Sheet */}
+              <div className="border-4 border-double border-[#0D2558] rounded-2xl p-5 sm:p-7 bg-gradient-to-b from-slate-50 via-white to-amber-50/30 space-y-5 text-center">
+                <div className="flex flex-col items-center space-y-2">
+                  <div className="w-16 h-16 rounded-2xl bg-[#0D2558] text-white p-2 flex items-center justify-center shadow-md">
+                    <TeacherBrunoLogo className="w-full h-full text-white" />
+                  </div>
+                  <p className="text-[11px] font-black uppercase tracking-widest text-[#0D2558]">
+                    Teacher Bruno • English Conversation Academy
+                  </p>
+                  <h3 className="text-xl sm:text-3xl font-black text-[#0D2558]">
+                    Official Unit {certificateLevel} Academic Transcript & Certificate
+                  </h3>
+                  <p className="text-xs text-slate-500">This certifies that</p>
+                  <p className="text-2xl sm:text-3xl font-black text-[#0D2558] underline decoration-[#FFD11A] decoration-4 underline-offset-4">
+                    {activeStudent.name}
+                  </p>
+                </div>
+
+                {/* Summary Academic Metrics */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-left">
+                  <div className="bg-white border border-slate-200 rounded-xl p-3">
+                    <p className="text-[10px] font-extrabold uppercase text-slate-400">CEFR Unit</p>
+                    <p className="text-sm sm:text-base font-black text-[#0D2558]">
+                      Level {certificateLevel} ({completedCount}/{totalUnitLessons})
+                    </p>
+                  </div>
+                  <div className="bg-white border border-slate-200 rounded-xl p-3">
+                    <p className="text-[10px] font-extrabold uppercase text-slate-400">Unit Final Grade</p>
+                    <p className="text-sm sm:text-base font-black text-emerald-700">
+                      {gradedRows.length > 0 ? `${unitAverageGrade}%` : "Pending"}
+                    </p>
+                  </div>
+                  <div className="bg-white border border-slate-200 rounded-xl p-3">
+                    <p className="text-[10px] font-extrabold uppercase text-slate-400">Current Rank & XP</p>
+                    <p className="text-sm sm:text-base font-black text-[#0D2558]">
+                      {studentRank} ({activeStudent.xp || 0} XP)
+                    </p>
+                  </div>
+                  <div className="bg-white border border-slate-200 rounded-xl p-3">
+                    <p className="text-[10px] font-extrabold uppercase text-slate-400">Speaking Drills</p>
+                    <p className="text-sm sm:text-base font-black text-[#0D2558]">
+                      {totalUnitSubmissions} Recorded • {activeStudent.streak || 1}d Streak
+                    </p>
+                  </div>
+                </div>
+
+                {/* Detailed Lesson-by-Lesson Breakdown Table */}
+                <div className="text-left space-y-2">
+                  <h4 className="text-xs font-black uppercase tracking-wider text-[#0D2558]">
+                    Unit {certificateLevel} Curriculum & Lesson Performance Record
+                  </h4>
+                  <div className="border border-slate-200 rounded-2xl overflow-hidden bg-white divide-y divide-slate-200">
+                    {unitRows.map(({ lesson, isCompleted, grade, attemptsCount }) => (
+                      <div
+                        key={lesson.id}
+                        className={`p-3 sm:p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${
+                          isCompleted ? "bg-white" : "bg-slate-50/80"
+                        }`}
+                      >
+                        <div className="space-y-1 min-w-0 flex-1">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="px-2 py-0.5 rounded bg-[#0D2558] text-[#FFD11A] text-[10px] font-black">
+                              Lesson {lesson.number}
+                            </span>
+                            <span className="font-black text-xs sm:text-sm text-slate-900">
+                              {lesson.title}
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-slate-600">
+                            <strong>Objective:</strong> {lesson.objective}
+                          </p>
+                          <p className="text-[11px] text-slate-500">
+                            <strong>Key Vocabulary & Expressions:</strong>{" "}
+                            {[
+                              ...(lesson.vocabulary || []).map((v) => v.word),
+                              ...(lesson.expressions || []).map((e) => e.phrase)
+                            ].join(" • ")}
+                          </p>
+                          <p className="text-[10px] text-slate-400">
+                            Speaking Task: "{lesson.speakingPrompt}" ({attemptsCount}{" "}
+                            {attemptsCount === 1 ? "submission" : "submissions"})
+                          </p>
+                        </div>
+
+                        <div className="shrink-0 flex sm:flex-col items-center sm:items-end justify-between gap-1">
+                          {isCompleted ? (
+                            <>
+                              <span className="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-black">
+                                Grade: {grade}/100
+                              </span>
+                              <span className="text-[10px] font-extrabold text-emerald-600">
+                                ✓ Completed
+                              </span>
+                            </>
+                          ) : (
+                            <>
+                              <span className="px-2.5 py-1 rounded-full bg-slate-200 text-slate-600 text-xs font-bold">
+                                Grade: —
+                              </span>
+                              <span className="text-[10px] font-bold text-amber-700">
+                                Incomplete
+                              </span>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Official Footer Signature */}
+                <div className="pt-2 flex flex-wrap items-center justify-between gap-3 text-[11px] font-bold text-slate-500 border-t border-slate-200">
+                  <span>Issued on: {new Date().toLocaleDateString()}</span>
+                  <span>Verification ID: TB-{activeStudent.id.toUpperCase()}-{certificateLevel}</span>
+                  <span className="text-[#0D2558] font-black">Signed: Teacher Bruno</span>
+                </div>
+              </div>
+
+              {/* Unit Completion Requirement Banner */}
+              {!isUnitFullyCompleted && (
+                <div className="bg-amber-50 border-2 border-amber-300 rounded-2xl p-3.5 text-left flex items-start gap-2.5 print:hidden">
+                  <Lock className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+                  <div className="text-xs text-amber-900 space-y-0.5">
+                    <p className="font-black">
+                      PDF Certificate Locked ({completedCount}/{totalUnitLessons} lessons completed in Unit {certificateLevel})
+                    </p>
+                    <p>
+                      Complete and receive an AI grade on all {totalUnitLessons} lessons in Unit{" "}
+                      <strong>{certificateLevel}</strong> to unlock your official printable PDF certificate.
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {/* Modal Actions */}
+              <div className="flex flex-wrap items-center justify-center gap-2 print:hidden">
+                <button
+                  type="button"
+                  disabled={!isUnitFullyCompleted}
+                  onClick={() => window.print()}
+                  className={`px-5 py-2.5 rounded-xl text-xs font-black inline-flex items-center gap-1.5 transition-all ${
+                    isUnitFullyCompleted
+                      ? "bg-[#0D2558] hover:bg-[#173b85] text-[#FFD11A] shadow-md cursor-pointer"
+                      : "bg-slate-200 text-slate-400 cursor-not-allowed"
+                  }`}
+                >
+                  {isUnitFullyCompleted ? (
+                    <>🖨️ Print / Save Unit {certificateLevel} PDF Certificate</>
+                  ) : (
+                    <>
+                      <Lock className="w-3.5 h-3.5" /> Complete All {totalUnitLessons} Unit {certificateLevel} Lessons to Export PDF
+                    </>
+                  )}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowCertificateModal(false)}
+                  className="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Teacher Admin Password & Gemini API Key Modal */}
       {showChangePassModal && (
