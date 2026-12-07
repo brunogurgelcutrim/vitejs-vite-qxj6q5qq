@@ -2404,11 +2404,17 @@ export default function App() {
     [selectedLevelFilter]
   );
 
+  const getStudentUnlockedSet = (studentObj) => {
+    if (!studentObj) return new Set(["a1-l1", "a1-l2"]);
+    if (Array.isArray(studentObj.unlockedLessons)) {
+      return new Set(studentObj.unlockedLessons);
+    }
+    return new Set(LESSONS.filter((l) => !l.defaultLocked).map((l) => l.id));
+  };
+
   const isLessonUnlocked = (lesson) => {
     if (authSession === "teacher") return true;
-    const unlockedList = activeStudent?.unlockedLessons || [];
-    if (unlockedList.includes(lesson.id)) return true;
-    return !lesson.defaultLocked;
+    return getStudentUnlockedSet(activeStudent).has(lesson.id);
   };
 
   // Sync with Firebase Firestore REST API
@@ -4037,10 +4043,10 @@ export default function App() {
                       Lesson Access for {activeStudent.name}
                     </h3>
                     <p className="text-xs text-slate-500">
-                      Click any lesson below to Unlock or Lock it immediately on {activeStudent.name}'s account.
+                      Click any lesson below (including Lesson 1 & 2) to Unlock or Lock it immediately on {activeStudent.name}'s account.
                     </p>
                   </div>
-                  <div className="flex gap-1.5">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     {["A1", "A2", "B1", "B2", "C1"].map((lvl) => (
                       <button
                         key={lvl}
@@ -4054,12 +4060,54 @@ export default function App() {
                         {lvl}
                       </button>
                     ))}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setStudents((prev) =>
+                          prev.map((stu) => {
+                            if (stu.id !== activeStudent.id) return stu;
+                            const nextSet = getStudentUnlockedSet(stu);
+                            filteredLessons.forEach((l) => nextSet.add(l.id));
+                            const updated = {
+                              ...stu,
+                              unlockedLessons: Array.from(nextSet)
+                            };
+                            persistStudentToCloud(updated);
+                            return updated;
+                          })
+                        );
+                      }}
+                      className="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold"
+                    >
+                      Unlock All {selectedLevelFilter}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setStudents((prev) =>
+                          prev.map((stu) => {
+                            if (stu.id !== activeStudent.id) return stu;
+                            const nextSet = getStudentUnlockedSet(stu);
+                            filteredLessons.forEach((l) => nextSet.delete(l.id));
+                            const updated = {
+                              ...stu,
+                              unlockedLessons: Array.from(nextSet)
+                            };
+                            persistStudentToCloud(updated);
+                            return updated;
+                          })
+                        );
+                      }}
+                      className="px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-extrabold"
+                    >
+                      Lock All {selectedLevelFilter}
+                    </button>
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   {filteredLessons.map((lesson) => {
-                    const unlocked = (activeStudent.unlockedLessons || []).includes(lesson.id) || !lesson.defaultLocked;
+                    const unlocked = getStudentUnlockedSet(activeStudent).has(lesson.id);
                     return (
                       <div
                         key={lesson.id}
@@ -4074,15 +4122,14 @@ export default function App() {
                           <p className="font-bold text-sm text-slate-800 truncate">{lesson.title}</p>
                         </div>
                         <button
+                          type="button"
                           onClick={() => {
                             setStudents((prev) =>
                               prev.map((stu) => {
                                 if (stu.id !== activeStudent.id) return stu;
-                                const currentList = new Set(
-                                  stu.unlockedLessons ||
-                                    LESSONS.filter((l) => !l.defaultLocked).map((l) => l.id)
-                                );
-                                if (currentList.has(lesson.id)) {
+                                const currentList = getStudentUnlockedSet(stu);
+                                const wasUnlocked = currentList.has(lesson.id);
+                                if (wasUnlocked) {
                                   currentList.delete(lesson.id);
                                 } else {
                                   currentList.add(lesson.id);
@@ -4090,7 +4137,7 @@ export default function App() {
                                 const updated = {
                                   ...stu,
                                   unlockedLessons: Array.from(currentList),
-                                  activeLessonId: lesson.id
+                                  activeLessonId: !wasUnlocked ? lesson.id : stu.activeLessonId
                                 };
                                 persistStudentToCloud(updated);
                                 return updated;
