@@ -732,50 +732,83 @@ const evaluateStudentAudioWithGemini = async (audioBlob, promptQuestion, level =
     return {
       score: 85,
       transcript: "Spoken response recorded.",
+      whatWentWell: "You spoke clearly and completed the speaking prompt with confidence!",
       feedback:
-        "Great effort speaking out loud! Add your Gemini API key in Teacher Admin Settings (or VITE_GEMINI_API_KEY on Vercel) for detailed AI pronunciation and grammar feedback.",
-      correctedSentence: ""
+        "To make your answer even stronger, try adding one extra detail using 'because' or 'for example', and connect your ideas smoothly. Add your Gemini API key in Teacher Admin Settings for personalized word-by-word AI coaching.",
+      correctedSentence: "I really enjoy practicing English every day because it helps me communicate with confidence."
     };
   }
   try {
-    const base64Audio = await blobToBase64(audioBlob);
-    const mimeType = audioBlob.type || "audio/webm";
-    const systemPrompt = `You are Teacher Bruno's warm, encouraging English pronunciation and conversation coach for a ${level} student. Listen to the student's spoken response to the prompt: "${promptQuestion}". Return ONLY valid JSON with keys: "score" (number 0-100), "transcript" (what the student said), "feedback" (2 encouraging sentences with 1 specific pronunciation or grammar tip), and "correctedSentence" (natural native-sounding version of their answer).`;
+    const wavBlob = await convertAudioBlobToUniversalWav(audioBlob);
+    const base64Audio = await blobToBase64(wavBlob);
+    const mimeType = wavBlob.type || "audio/wav";
+    const systemPrompt = `You are Teacher Bruno, a warm, attentive, expert English conversation and pronunciation coach for a ${level} student.
+Carefully listen to the student's spoken audio response to the prompt: "${promptQuestion}".
+Analyze their exact words, grammar, vocabulary choice, fluency, and pronunciation.
+Return ONLY valid JSON with these exact keys:
+- "score": number from 0 to 100 reflecting clarity, grammar, and naturalness
+- "transcript": exact transcription of what the student actually said in the audio
+- "whatWentWell": 1 encouraging sentence praising something specific they did well in this recording
+- "feedback": 2–3 specific, actionable sentences explaining HOW they can make their sentence better (e.g., fixing a grammar mistake, improving word choice, or refining pronunciation/intonation)
+- "correctedSentence": a natural, native-sounding improved version of the student's exact idea that they can practice repeating.`;
 
-    const res = await fetchWithRetry(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          contents: [
-            {
-              parts: [
-                { text: systemPrompt },
-                { inlineData: { mimeType, data: base64Audio } }
-              ]
+    const modelsToTry = ["gemini-3-flash-preview", "gemini-2.5-flash"];
+    for (const modelId of modelsToTry) {
+      const res = await fetchWithRetry(
+        `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(key)}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [
+              {
+                parts: [
+                  { text: systemPrompt },
+                  { inlineData: { mimeType, data: base64Audio } }
+                ]
+              }
+            ],
+            generationConfig: {
+              responseMimeType: "application/json",
+              responseSchema: {
+                type: "OBJECT",
+                properties: {
+                  score: { type: "NUMBER" },
+                  transcript: { type: "STRING" },
+                  whatWentWell: { type: "STRING" },
+                  feedback: { type: "STRING" },
+                  correctedSentence: { type: "STRING" }
+                },
+                required: ["score", "transcript", "whatWentWell", "feedback", "correctedSentence"]
+              }
             }
-          ],
-          generationConfig: { responseMimeType: "application/json" }
-        })
-      }
-    );
-    if (!res || !res.ok) throw new Error("Gemini API error");
-    const data = await res.json();
-    const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
-    const parsed = JSON.parse(rawText);
-    return {
-      score: Number(parsed.score) || 88,
-      transcript: parsed.transcript || "Spoken response captured.",
-      feedback: parsed.feedback || "Nice job! Keep practicing your rhythm and clarity.",
-      correctedSentence: parsed.correctedSentence || ""
-    };
+          })
+        }
+      );
+      if (!res || !res.ok) continue;
+      const data = await res.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
+      const parsed = JSON.parse(rawText);
+      return {
+        score: Number(parsed.score) || 86,
+        transcript: parsed.transcript || "Spoken response captured.",
+        whatWentWell:
+          parsed.whatWentWell || "Great effort speaking clearly and expressing your idea!",
+        feedback:
+          parsed.feedback ||
+          "To sound even more natural, try linking your clauses with 'because' or 'and' and stressing the key words in your sentence.",
+        correctedSentence:
+          parsed.correctedSentence || parsed.transcript || ""
+      };
+    }
+    throw new Error("All Gemini evaluation models unavailable");
   } catch (e) {
     return {
       score: 86,
       transcript: "Spoken response captured.",
+      whatWentWell: "Nice job speaking out loud and completing the challenge!",
       feedback:
-        "Awesome job speaking in English! Your recording was saved for Teacher Bruno to review.",
+        "To make your sentence even stronger, expand your answer with one specific example and practice speaking at a steady, relaxed rhythm.",
       correctedSentence: ""
     };
   }
@@ -832,12 +865,13 @@ const generateRoleplayReplyWithGemini = async (audioBlob, scenario, history, lev
     return {
       studentTranscript: "Spoken reply captured.",
       partnerReply: "That sounds great! Tell me a little more about what you would like today.",
-      coachTip: "Tip: Add your Gemini API Key in Teacher Admin Settings for live AI partner replies!"
+      coachTip: "How to be even better: Try using polite full sentences like 'I'd love to...' or 'Could you please...'. Add your Gemini API Key for custom feedback!"
     };
   }
   try {
-    const base64Audio = await blobToBase64(audioBlob);
-    const mimeType = audioBlob.type || "audio/webm";
+    const wavBlob = await convertAudioBlobToUniversalWav(audioBlob);
+    const base64Audio = await blobToBase64(wavBlob);
+    const mimeType = wavBlob.type || "audio/wav";
     const historySummary = history
       .map((h) => `${h.speaker}: ${h.text}`)
       .join("\n");
@@ -845,13 +879,13 @@ const generateRoleplayReplyWithGemini = async (audioBlob, scenario, history, lev
 Conversation so far:
 ${historySummary}
 
-Listen to the student's latest spoken audio reply. Return ONLY valid JSON with:
+Listen carefully to the student's latest spoken audio reply. Return ONLY valid JSON with:
 - "studentTranscript": exact words the student spoke
 - "partnerReply": your natural, friendly 1-2 sentence in-character response continuing the conversation
-- "coachTip": 1 short, supportive grammar or vocabulary tip based on what they said (or praise if accurate).`;
+- "coachTip": 1–2 concrete sentences showing the student HOW they can say their reply even better (including a more natural native phrasing example).`;
 
     const res = await fetchWithRetry(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(key)}`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -874,13 +908,15 @@ Listen to the student's latest spoken audio reply. Return ONLY valid JSON with:
     return {
       studentTranscript: parsed.studentTranscript || "Spoken reply captured.",
       partnerReply: parsed.partnerReply || "Wonderful! What else can I help you with?",
-      coachTip: parsed.coachTip || "Keep your voice clear and steady!"
+      coachTip:
+        parsed.coachTip ||
+        "How to be better: Keep your sentences complete and add polite details!"
     };
   } catch (e) {
     return {
       studentTranscript: "Spoken reply captured.",
       partnerReply: "Got it! Let's keep going—what would you say next?",
-      coachTip: "Keep your voice clear and steady!"
+      coachTip: "How to be better: Try expanding your reply with 'because' or 'for example'."
     };
   }
 };
@@ -1882,18 +1918,91 @@ const INITIAL_STUDENTS = [
 // ============================================================================
 // SPEAKING RECORDER CARD COMPONENT
 // ============================================================================
+const buildSpeakingTipForPrompt = (promptQuestion, level = "A1") => {
+  const q = String(promptQuestion || "").toLowerCase();
+  if (q.includes("introduce yourself")) {
+    return {
+      tip: "Start with a warm greeting, state your name and hometown, mention your job or studies, and finish with one hobby you love.",
+      starter: "Hi! My name is [Your Name], and I'm originally from [City]. I work as a [Job], and in my spare time I really enjoy [Hobby]."
+    };
+  }
+  if (q.includes("café") || q.includes("order")) {
+    return {
+      tip: "Use polite phrases like 'Can I get...' or 'I'd like...', specify the size or details, and end with 'please' and 'could we have the check?'",
+      starter: "Hi! Can I get a medium iced latte and a toasted bagel, please? Also, could we have the check when you have a moment?"
+    };
+  }
+  if (q.includes("tuesday") || q.includes("wake up") || q.includes("routine")) {
+    return {
+      tip: "Use time expressions ('around 7:00', 'first thing in the morning', 'in the evening') and connect your actions with 'then' and 'after that'.",
+      starter: "On a typical Tuesday, I wake up around 7:00 AM. First thing in the morning, I make coffee, and then I start working at 8:30."
+    };
+  }
+  if (q.includes("family") || q.includes("best friend")) {
+    return {
+      tip: "Name the person, explain your relationship, and describe two personality traits with an example of what you enjoy doing together.",
+      starter: "My best friend is [Name]. We get along really well because they are easygoing and have a great sense of humor."
+    };
+  }
+  if (q.includes("directions") || q.includes("front door")) {
+    return {
+      tip: "Use clear step-by-step landmarks: 'walk straight for two blocks', 'turn left/right at the corner', and 'it's right across from / next to...'",
+      starter: "When you leave my front door, turn right and walk straight for two blocks. The café is right next to the park—you can't miss it!"
+    };
+  }
+  if (q.includes("say \"") && q.includes("use it in your own sentence")) {
+    const match = promptQuestion.match(/Say "([^"]+)"/);
+    const targetWord = match ? match[1] : "the word";
+    return {
+      tip: `Pronounce "${targetWord}" slowly and clearly first, pause for one second, then put it inside a complete everyday sentence.`,
+      starter: `${targetWord}. In my daily life, I use "${targetWord}" when I talk about my routine with friends.`
+    };
+  }
+  if (q.includes("spoken sentence using")) {
+    const match = promptQuestion.match(/using "([^"]+)"/);
+    const targetExpr = match ? match[1] : "the expression";
+    return {
+      tip: `Imagine a real situation with a friend or coworker and weave "${targetExpr}" naturally into a 1–2 sentence story.`,
+      starter: `Yesterday I was talking to my friend, and I told them, "${targetExpr}" because it fit the moment perfectly!`
+    };
+  }
+  if (q.includes("summarize what you heard")) {
+    return {
+      tip: "Don't worry about memorizing every single word—share the main idea, who was speaking, and 1 or 2 key details you remember.",
+      starter: "In the audio, the speaker talked about their daily plans and mentioned two important details..."
+    };
+  }
+  if (q.includes("if i could")) {
+    return {
+      tip: "Use the structure 'If I could [verb], I would [verb]...' and give one vivid reason why that dream would be exciting.",
+      starter: "If I could travel anywhere right now, I would fly to Japan because I've always wanted to try authentic street food there."
+    };
+  }
+  return {
+    tip: `Aim for 2–3 clear, complete sentences at a calm, steady pace (${level} level). Use linking words like 'because', 'for example', and 'also' to sound natural!`,
+    starter: "In my opinion, this is really interesting because... For example, in my daily life I usually..."
+  };
+};
+
 const SpeakingRecorderCard = ({
   promptTitle,
   promptQuestion,
   lessonId,
   level,
-  onSaveSubmission
+  onSaveSubmission,
+  onPlayVoice
 }) => {
   const [isRecording, setIsRecording] = useState(false);
   const [recordSeconds, setRecordSeconds] = useState(0);
   const [recordedUrl, setRecordedUrl] = useState(null);
   const [recordedBlob, setRecordedBlob] = useState(null);
   const [isEvaluating, setIsEvaluating] = useState(false);
+  const [submittedResult, setSubmittedResult] = useState(null);
+
+  const guidance = useMemo(
+    () => buildSpeakingTipForPrompt(promptQuestion, level),
+    [promptQuestion, level]
+  );
 
   const mediaRecorderRef = useRef(null);
   const chunksRef = useRef([]);
@@ -1904,6 +2013,13 @@ const SpeakingRecorderCard = ({
     const s = String(sec % 60).padStart(2, "0");
     return `${m}:${s}`;
   };
+
+  useEffect(() => {
+    setSubmittedResult(null);
+    setRecordedUrl(null);
+    setRecordedBlob(null);
+    setRecordSeconds(0);
+  }, [promptQuestion, lessonId]);
 
   useEffect(() => {
     return () => {
@@ -1930,6 +2046,7 @@ const SpeakingRecorderCard = ({
       setIsRecording(true);
       setRecordedUrl(null);
       setRecordedBlob(null);
+      setSubmittedResult(null);
       setRecordSeconds(0);
       timerRef.current = setInterval(() => {
         setRecordSeconds((prev) => prev + 1);
@@ -1952,10 +2069,11 @@ const SpeakingRecorderCard = ({
     setIsEvaluating(true);
     let audioDataUrl = null;
     let universalWavUrl = recordedUrl;
+    let cleanWavBlob = recordedBlob;
     try {
-      const wavBlob = await convertAudioBlobToUniversalWav(recordedBlob);
-      universalWavUrl = URL.createObjectURL(wavBlob);
-      const b64 = await blobToBase64(wavBlob);
+      cleanWavBlob = await convertAudioBlobToUniversalWav(recordedBlob);
+      universalWavUrl = URL.createObjectURL(cleanWavBlob);
+      const b64 = await blobToBase64(cleanWavBlob);
       audioDataUrl = `data:audio/wav;base64,${b64}`;
     } catch (e) {
       try {
@@ -1966,39 +2084,59 @@ const SpeakingRecorderCard = ({
       }
     }
     const aiEvaluation = await evaluateStudentAudioWithGemini(
-      recordedBlob,
+      cleanWavBlob,
       promptQuestion,
       level
     );
     setIsEvaluating(false);
+    const submissionEntry = {
+      id: `sub-${Date.now()}`,
+      lessonId,
+      promptTitle: promptTitle || "Speaking Response",
+      promptQuestion,
+      audioUrl: universalWavUrl,
+      audioDataUrl,
+      durationSeconds: recordSeconds,
+      submittedAt: new Date().toLocaleString(),
+      aiEvaluation
+    };
     if (onSaveSubmission) {
-      onSaveSubmission({
-        id: `sub-${Date.now()}`,
-        lessonId,
-        promptTitle: promptTitle || "Speaking Response",
-        promptQuestion,
-        audioUrl: universalWavUrl,
-        audioDataUrl,
-        durationSeconds: recordSeconds,
-        submittedAt: new Date().toLocaleString(),
-        aiEvaluation
-      });
+      onSaveSubmission(submissionEntry);
     }
+    setSubmittedResult(submissionEntry);
     setRecordedUrl(null);
     setRecordedBlob(null);
-    setRecordSeconds(0);
   };
 
   return (
     <div className="space-y-3">
       {promptQuestion && (
-        <div className="bg-[#0D2558]/5 border border-[#0D2558]/15 rounded-xl p-3 text-xs sm:text-sm font-bold text-[#0D2558]">
-          Prompt: "{promptQuestion}"
+        <div className="bg-[#0D2558]/5 border border-[#0D2558]/15 rounded-xl p-3.5 space-y-2 text-xs sm:text-sm text-[#0D2558]">
+          <p className="font-bold">Prompt: "{promptQuestion}"</p>
+          <div className="bg-amber-50/90 border border-[#FFD11A] rounded-xl p-3 space-y-1.5 text-xs">
+            <p className="font-extrabold text-[#0D2558]">
+              💡 Tip on What to Say: <span className="font-medium text-slate-700">{guidance.tip}</span>
+            </p>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
+              <p className="text-slate-700 italic">
+                <strong className="not-italic text-[#0D2558]">Example Starter:</strong> "{guidance.starter}"
+              </p>
+              {onPlayVoice && (
+                <button
+                  type="button"
+                  onClick={() => onPlayVoice(guidance.starter, `tip-starter-${lessonId}-${promptTitle}`)}
+                  className="px-2.5 py-1 rounded-lg bg-[#0D2558] text-[#FFD11A] text-[11px] font-extrabold inline-flex items-center gap-1 shrink-0 self-start sm:self-center"
+                >
+                  <Volume2 className="w-3 h-3" /> Hear Example (AI)
+                </button>
+              )}
+            </div>
+          </div>
         </div>
       )}
 
       <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-col items-center text-center space-y-4">
-        {!isRecording && !recordedUrl && (
+        {!isRecording && !recordedUrl && !submittedResult && (
           <>
             <p className="text-sm text-slate-600 max-w-md">
               Click the microphone button below, speak clearly in English, and send your audio to Teacher Bruno for instant AI grading & XP!
@@ -2064,6 +2202,91 @@ const SpeakingRecorderCard = ({
                 )}
               </button>
             </div>
+          </div>
+        )}
+
+        {!isRecording && !recordedUrl && submittedResult && (
+          <div className="w-full text-left space-y-3">
+            {/* Replayable Student Audio Bar */}
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+              <div className="flex items-center gap-2 text-xs font-black text-[#0D2558]">
+                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                <span>Your Recording ({formatTimer(submittedResult.durationSeconds)}) — Listen Again:</span>
+              </div>
+              <StudentAudioPlayer
+                audioDataUrl={submittedResult.audioDataUrl}
+                audioUrl={submittedResult.audioUrl}
+                className="h-9 w-full sm:w-64"
+              />
+            </div>
+
+            {/* AI Feedback & Improvement Tips Directly Below Audio */}
+            {submittedResult.aiEvaluation && (
+              <div className="bg-gradient-to-br from-[#0D2558]/5 via-white to-emerald-50/60 border-2 border-[#0D2558]/20 rounded-2xl p-4 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-xs font-black uppercase tracking-wider text-[#0D2558] flex items-center gap-1.5">
+                    <Sparkles className="w-4 h-4 text-emerald-600" /> AI Coach Feedback & How to Improve
+                  </span>
+                  <span className="px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-black">
+                    Score: {submittedResult.aiEvaluation.score}/100
+                  </span>
+                </div>
+
+                <div className="bg-white p-3.5 rounded-xl border border-slate-200 text-xs space-y-2.5">
+                  <p className="font-bold text-slate-700">
+                    🎙️ What AI Heard You Say:{" "}
+                    <span className="font-normal text-slate-600 italic">
+                      "{submittedResult.aiEvaluation.transcript}"
+                    </span>
+                  </p>
+                  {submittedResult.aiEvaluation.whatWentWell && (
+                    <p className="text-emerald-800 bg-emerald-50/80 border border-emerald-200 px-3 py-2 rounded-lg leading-relaxed">
+                      <strong>✅ What You Did Well:</strong>{" "}
+                      {submittedResult.aiEvaluation.whatWentWell}
+                    </p>
+                  )}
+                  <p className="text-slate-800 bg-amber-50/70 border border-amber-200 px-3 py-2 rounded-lg leading-relaxed">
+                    <strong>🚀 How You Can Be Even Better:</strong>{" "}
+                    {submittedResult.aiEvaluation.feedback}
+                  </p>
+                  {submittedResult.aiEvaluation.correctedSentence && (
+                    <div className="pt-2 mt-1 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                      <p className="text-[#0D2558] font-extrabold">
+                        ✨ Better / Native-Sounding Version: "{submittedResult.aiEvaluation.correctedSentence}"
+                      </p>
+                      {onPlayVoice && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            onPlayVoice(
+                              submittedResult.aiEvaluation.correctedSentence,
+                              `ai-better-${submittedResult.id}`
+                            )
+                          }
+                          className="px-3 py-1.5 rounded-xl bg-[#0D2558] text-[#FFD11A] text-[11px] font-extrabold inline-flex items-center gap-1 shrink-0 self-start sm:self-center"
+                        >
+                          <Volume2 className="w-3.5 h-3.5" /> Hear Native Version (AI)
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                {/* Try Again Prompt */}
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+                  <p className="text-xs font-extrabold text-[#0D2558]">
+                    💬 Would you like to try again using the tip above to boost your score?
+                  </p>
+                  <button
+                    type="button"
+                    onClick={handleStartRecording}
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-sm shrink-0"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" /> Yes, Try Again!
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -4424,6 +4647,7 @@ export default function App() {
                         lessonId={currentLesson.id}
                         level={currentLesson.level}
                         onSaveSubmission={handleSaveStudentSubmission}
+                        onPlayVoice={playNaturalVoice}
                       />
                     </div>
                   </div>
@@ -4497,6 +4721,7 @@ export default function App() {
                         lessonId={currentLesson.id}
                         level={currentLesson.level}
                         onSaveSubmission={handleSaveStudentSubmission}
+                        onPlayVoice={playNaturalVoice}
                       />
                     </div>
                   </div>
@@ -4571,6 +4796,7 @@ export default function App() {
                       lessonId={currentLesson.id}
                       level={currentLesson.level}
                       onSaveSubmission={handleSaveStudentSubmission}
+                      onPlayVoice={playNaturalVoice}
                     />
                   </div>
                 </div>
@@ -4684,6 +4910,7 @@ export default function App() {
                       lessonId={currentLesson.id}
                       level={currentLesson.level}
                       onSaveSubmission={handleSaveStudentSubmission}
+                      onPlayVoice={playNaturalVoice}
                     />
                   </div>
                 </div>
@@ -4813,6 +5040,7 @@ export default function App() {
                       lessonId={currentLesson.id}
                       level={currentLesson.level}
                       onSaveSubmission={handleSaveStudentSubmission}
+                      onPlayVoice={playNaturalVoice}
                     />
                   </div>
                 </div>
@@ -4902,6 +5130,7 @@ export default function App() {
                           lessonId={currentLesson.id}
                           level={currentLesson.level}
                           onSaveSubmission={handleSaveStudentSubmission}
+                          onPlayVoice={playNaturalVoice}
                         />
                       </div>
                     )}
@@ -5074,6 +5303,7 @@ export default function App() {
                           lessonId={currentLesson.id}
                           level={currentLesson.level}
                           onSaveSubmission={handleSaveStudentSubmission}
+                          onPlayVoice={playNaturalVoice}
                         />
                       </div>
                     )}
@@ -5123,6 +5353,7 @@ export default function App() {
                           lessonId={currentLesson.id}
                           level={currentLesson.level}
                           onSaveSubmission={handleSaveStudentSubmission}
+                          onPlayVoice={playNaturalVoice}
                         />
                       </div>
                     )}
@@ -5419,10 +5650,15 @@ export default function App() {
         const totalUnitSubmissions = unitRows.reduce((sum, r) => sum + r.attemptsCount, 0);
 
         return (
-          <div className="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          <div
+            onClick={(e) => {
+              if (e.target === e.currentTarget) setShowCertificateModal(false);
+            }}
+            className="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto"
+          >
             <div className="bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto p-4 sm:p-7 shadow-2xl border-4 border-[#0D2558] relative space-y-4">
-              {/* Unit Level Selector Bar */}
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-200 print:hidden">
+              {/* Unit Level Selector Bar + Top Exit Button */}
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200 print:hidden">
                 <div className="flex items-center gap-1.5 flex-wrap">
                   <span className="text-xs font-black text-[#0D2558] mr-1">Select Unit:</span>
                   {["A1", "A2", "B1", "B2", "C1"].map((lvl) => (
@@ -5440,15 +5676,25 @@ export default function App() {
                     </button>
                   ))}
                 </div>
-                <span
-                  className={`px-3 py-1 rounded-full text-xs font-black ${
-                    isUnitFullyCompleted
-                      ? "bg-emerald-100 text-emerald-800"
-                      : "bg-amber-100 text-amber-800"
-                  }`}
-                >
-                  {completedCount} / {totalUnitLessons} Unit {certificateLevel} Lessons Graded
-                </span>
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`px-3 py-1 rounded-full text-xs font-black ${
+                      isUnitFullyCompleted
+                        ? "bg-emerald-100 text-emerald-800"
+                        : "bg-amber-100 text-amber-800"
+                    }`}
+                  >
+                    {completedCount} / {totalUnitLessons} Unit {certificateLevel} Lessons Graded
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setShowCertificateModal(false)}
+                    className="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-black inline-flex items-center gap-1 shadow-xs"
+                    aria-label="Exit Certificate"
+                  >
+                    ✕ Exit
+                  </button>
+                </div>
               </div>
 
               {/* Printable Official Certificate Sheet */}
@@ -5478,10 +5724,16 @@ export default function App() {
                     </p>
                   </div>
                   <div className="bg-white border border-slate-200 rounded-xl p-3">
-                    <p className="text-[10px] font-extrabold uppercase text-slate-400">Unit Final Grade</p>
-                    <p className="text-sm sm:text-base font-black text-emerald-700">
-                      {gradedRows.length > 0 ? `${unitAverageGrade}%` : "Pending"}
-                    </p>
+                    <p className="text-[10px] font-extrabold uppercase text-slate-400">Unit Final Score</p>
+                    {isUnitFullyCompleted ? (
+                      <p className="text-sm sm:text-base font-black text-emerald-700">
+                        {unitAverageGrade}% (Passed)
+                      </p>
+                    ) : (
+                      <p className="text-xs font-extrabold text-amber-700 mt-0.5">
+                        🔒 Available after all {totalUnitLessons} lessons
+                      </p>
+                    )}
                   </div>
                   <div className="bg-white border border-slate-200 rounded-xl p-3">
                     <p className="text-[10px] font-extrabold uppercase text-slate-400">Current Rank & XP</p>
