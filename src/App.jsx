@@ -2365,6 +2365,12 @@ export default function App() {
   const teacherRecorderRef = useRef(null);
   const teacherChunksRef = useRef([]);
 
+  const [replyingActivityId, setReplyingActivityId] = useState(null);
+  const [isTeacherActivityRecording, setIsTeacherActivityRecording] = useState(false);
+  const [teacherActivityNoteText, setTeacherActivityNoteText] = useState("");
+  const teacherActivityRecorderRef = useRef(null);
+  const teacherActivityChunksRef = useRef([]);
+
   // Admin Modal States
   const [showChangePassModal, setShowChangePassModal] = useState(false);
   const [showCertificateModal, setShowCertificateModal] = useState(false);
@@ -2868,6 +2874,63 @@ export default function App() {
       teacherRecorderRef.current.stop();
     }
     setIsTeacherRecording(false);
+  };
+
+  // Teacher Bruno Voice Feedback Recorder for Any Question / Activity (Quiz, Draft, Flashcard, Roleplay)
+  const handleStartTeacherActivityReply = async (activityId, targetStudentId = activeStudent.id) => {
+    setReplyingActivityId(activityId);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const mr = new MediaRecorder(stream);
+      teacherActivityChunksRef.current = [];
+      mr.ondataavailable = (e) => {
+        if (e.data && e.data.size > 0) teacherActivityChunksRef.current.push(e.data);
+      };
+      mr.onstop = async () => {
+        const blob = new Blob(teacherActivityChunksRef.current, { type: mr.mimeType || "audio/webm" });
+        const wavBlob = await convertAudioBlobToUniversalWav(blob);
+        const base64Audio = await blobToBase64(wavBlob);
+        const dataUrl = `data:audio/wav;base64,${base64Audio}`;
+        stream.getTracks().forEach((t) => t.stop());
+
+        setStudents((prev) =>
+          prev.map((stu) => {
+            if (stu.id !== targetStudentId) return stu;
+            const updatedLogs = (stu.activityLog || []).map((act) =>
+              act.id === activityId
+                ? {
+                    ...act,
+                    teacherFeedback: {
+                      audioDataUrl: dataUrl,
+                      note:
+                        teacherActivityNoteText.trim() ||
+                        "Ouça o áudio do Teacher Bruno com dicas de melhoria para esta questão!",
+                      sentAt: new Date().toLocaleDateString()
+                    }
+                  }
+                : act
+            );
+            const updatedStu = { ...stu, activityLog: updatedLogs };
+            persistStudentToCloud(updatedStu);
+            return updatedStu;
+          })
+        );
+        setTeacherActivityNoteText("");
+        setReplyingActivityId(null);
+      };
+      teacherActivityRecorderRef.current = mr;
+      mr.start();
+      setIsTeacherActivityRecording(true);
+    } catch (e) {
+      setIsTeacherActivityRecording(false);
+    }
+  };
+
+  const handleStopTeacherActivityReply = () => {
+    if (teacherActivityRecorderRef.current && teacherActivityRecorderRef.current.state !== "inactive") {
+      teacherActivityRecorderRef.current.stop();
+    }
+    setIsTeacherActivityRecording(false);
   };
 
   // Auth Handlers
@@ -3955,6 +4018,54 @@ export default function App() {
                                             <p className="text-slate-600">{sub.aiEvaluation.feedback}</p>
                                           </div>
                                         )}
+
+                                        {sub.teacherFeedback && (
+                                          <div className="bg-[#0D2558] text-white p-3 rounded-xl space-y-1.5">
+                                            <p className="text-[11px] font-extrabold text-[#FFD11A]">
+                                              🎧 Teacher Bruno's Improvement Audio ({sub.teacherFeedback.sentAt})
+                                            </p>
+                                            <p className="text-xs text-blue-100">{sub.teacherFeedback.note}</p>
+                                            {sub.teacherFeedback.audioDataUrl && (
+                                              <StudentAudioPlayer
+                                                audioDataUrl={sub.teacherFeedback.audioDataUrl}
+                                                className="h-8 w-full max-w-md"
+                                              />
+                                            )}
+                                          </div>
+                                        )}
+
+                                        <div className="pt-2 border-t border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                                          <input
+                                            type="text"
+                                            value={replyingSubId === sub.id ? teacherNoteText : ""}
+                                            onChange={(e) => {
+                                              setReplyingSubId(sub.id);
+                                              setTeacherNoteText(e.target.value);
+                                            }}
+                                            placeholder="Optional improvement tip note for this question..."
+                                            className="flex-1 px-3 py-1.5 rounded-xl border border-slate-300 text-xs bg-slate-50"
+                                          />
+                                          {isTeacherRecording && replyingSubId === sub.id ? (
+                                            <button
+                                              type="button"
+                                              onClick={handleStopTeacherReply}
+                                              className="px-3.5 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 animate-pulse"
+                                            >
+                                              <Square className="w-3.5 h-3.5" /> Stop & Send Audio Tip
+                                            </button>
+                                          ) : (
+                                            <button
+                                              type="button"
+                                              onClick={() => handleStartTeacherReply(sub.id, activeStudent.id)}
+                                              className="px-3.5 py-1.5 rounded-xl bg-[#0D2558] hover:bg-[#173b85] text-[#FFD11A] text-xs font-extrabold inline-flex items-center justify-center gap-1.5"
+                                            >
+                                              <Mic className="w-3.5 h-3.5" />
+                                              {sub.teacherFeedback
+                                                ? "Re-record Improvement Audio"
+                                                : "Send Improvement Audio"}
+                                            </button>
+                                          )}
+                                        </div>
                                       </div>
                                     );
                                   })}
@@ -3962,26 +4073,76 @@ export default function App() {
                                   {lessonActivities.map((act) => (
                                     <div
                                       key={act.id}
-                                      className="bg-white p-3 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+                                      className="bg-white p-3 rounded-xl border border-slate-200 space-y-2.5 text-xs"
                                     >
-                                      <div className="space-y-0.5">
-                                        <span className="font-black text-[#0D2558]">
-                                          {act.type === "quiz"
-                                            ? "✅ Listening Quiz"
-                                            : act.type === "draft"
-                                            ? "✍️ Written Draft"
-                                            : act.type === "flashcard"
-                                            ? "🗂️ Flashcard"
-                                            : act.type === "roleplay"
-                                            ? "🎭 AI Role-Play"
-                                            : "🎙️ Speaking Activity"}
-                                          : {act.title}
+                                      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                        <div className="space-y-0.5">
+                                          <span className="font-black text-[#0D2558]">
+                                            {act.type === "quiz"
+                                              ? "✅ Listening Quiz"
+                                              : act.type === "draft"
+                                              ? "✍️ Written Draft"
+                                              : act.type === "flashcard"
+                                              ? "🗂️ Flashcard"
+                                              : act.type === "roleplay"
+                                              ? "🎭 AI Role-Play"
+                                              : "🎙️ Speaking Activity"}
+                                            : {act.title}
+                                          </span>
+                                          <p className="text-slate-600">{act.detail}</p>
+                                        </div>
+                                        <span className="text-[11px] font-bold text-slate-400 shrink-0">
+                                          {act.timestamp} (+{act.xp} XP)
                                         </span>
-                                        <p className="text-slate-600">{act.detail}</p>
                                       </div>
-                                      <span className="text-[11px] font-bold text-slate-400 shrink-0">
-                                        {act.timestamp} (+{act.xp} XP)
-                                      </span>
+
+                                      {act.teacherFeedback && (
+                                        <div className="bg-[#0D2558] text-white p-3 rounded-xl space-y-1.5">
+                                          <p className="text-[11px] font-extrabold text-[#FFD11A]">
+                                            🎧 Teacher Bruno's Improvement Audio ({act.teacherFeedback.sentAt})
+                                          </p>
+                                          <p className="text-xs text-blue-100">{act.teacherFeedback.note}</p>
+                                          {act.teacherFeedback.audioDataUrl && (
+                                            <StudentAudioPlayer
+                                              audioDataUrl={act.teacherFeedback.audioDataUrl}
+                                              className="h-8 w-full max-w-md"
+                                            />
+                                          )}
+                                        </div>
+                                      )}
+
+                                      <div className="pt-2 border-t border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                                        <input
+                                          type="text"
+                                          value={replyingActivityId === act.id ? teacherActivityNoteText : ""}
+                                          onChange={(e) => {
+                                            setReplyingActivityId(act.id);
+                                            setTeacherActivityNoteText(e.target.value);
+                                          }}
+                                          placeholder="Optional tip note for this question..."
+                                          className="flex-1 px-3 py-1.5 rounded-xl border border-slate-300 text-xs bg-slate-50"
+                                        />
+                                        {isTeacherActivityRecording && replyingActivityId === act.id ? (
+                                          <button
+                                            type="button"
+                                            onClick={handleStopTeacherActivityReply}
+                                            className="px-3.5 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-extrabold inline-flex items-center justify-center gap-1.5 animate-pulse"
+                                          >
+                                            <Square className="w-3.5 h-3.5" /> Stop & Send Audio Tip
+                                          </button>
+                                        ) : (
+                                          <button
+                                            type="button"
+                                            onClick={() => handleStartTeacherActivityReply(act.id, activeStudent.id)}
+                                            className="px-3.5 py-1.5 rounded-xl bg-[#0D2558] hover:bg-[#173b85] text-[#FFD11A] text-xs font-extrabold inline-flex items-center justify-center gap-1.5"
+                                          >
+                                            <Mic className="w-3.5 h-3.5" />
+                                            {act.teacherFeedback
+                                              ? "Re-record Improvement Audio"
+                                              : "Send Improvement Audio"}
+                                          </button>
+                                        )}
+                                      </div>
                                     </div>
                                   ))}
                                 </div>
@@ -4938,6 +5099,30 @@ export default function App() {
                                 : "Not quite—listen once more and try again!"}
                             </p>
                           )}
+                          {(() => {
+                            const matchingQuizFeedback = (activeStudent.activityLog || []).find(
+                              (a) =>
+                                a.lessonId === currentLesson.id &&
+                                a.type === "quiz" &&
+                                a.title === `Listening Question #${qIdx + 1}` &&
+                                a.teacherFeedback
+                            )?.teacherFeedback;
+                            if (!matchingQuizFeedback) return null;
+                            return (
+                              <div className="bg-[#0D2558] text-white p-3.5 rounded-xl space-y-1.5">
+                                <p className="text-xs font-extrabold text-[#FFD11A]">
+                                  🎧 Teacher Bruno's Improvement Audio for Question #{qIdx + 1} ({matchingQuizFeedback.sentAt})
+                                </p>
+                                <p className="text-xs text-blue-100">{matchingQuizFeedback.note}</p>
+                                {matchingQuizFeedback.audioDataUrl && (
+                                  <StudentAudioPlayer
+                                    audioDataUrl={matchingQuizFeedback.audioDataUrl}
+                                    className="h-8 w-full max-w-md"
+                                  />
+                                )}
+                              </div>
+                            );
+                          })()}
                         </div>
                       );
                     })}
@@ -5078,6 +5263,30 @@ export default function App() {
                         </p>
                       </div>
                     )}
+
+                    {(() => {
+                      const latestDraftFeedback = (activeStudent.activityLog || []).find(
+                        (a) =>
+                          a.lessonId === currentLesson.id &&
+                          a.type === "draft" &&
+                          a.teacherFeedback
+                      )?.teacherFeedback;
+                      if (!latestDraftFeedback) return null;
+                      return (
+                        <div className="mt-3 bg-[#0D2558] text-white p-4 rounded-2xl space-y-2">
+                          <p className="text-xs font-extrabold text-[#FFD11A]">
+                            🎧 Teacher Bruno's Improvement Audio on Your Written Answer ({latestDraftFeedback.sentAt})
+                          </p>
+                          <p className="text-xs text-blue-100">{latestDraftFeedback.note}</p>
+                          {latestDraftFeedback.audioDataUrl && (
+                            <StudentAudioPlayer
+                              audioDataUrl={latestDraftFeedback.audioDataUrl}
+                              className="h-8 w-full max-w-md"
+                            />
+                          )}
+                        </div>
+                      );
+                    })()}
                   </div>
 
                   <div ref={checkingRecorderRef} className="pt-2">
