@@ -493,6 +493,127 @@ const base64ToUint8Array = (b64) => {
   return bytes;
 };
 
+// Convert any recorded audio Blob (webm/ogg/mp4) into a compact, universal 16kHz mono WAV Blob
+// so playback works reliably across Chrome, Safari, iOS, and Firestore sync!
+const convertAudioBlobToUniversalWav = async (audioBlob) => {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return audioBlob;
+    const arrBuf = await audioBlob.arrayBuffer();
+    const ctx = new AudioCtx();
+    const decoded = await ctx.decodeAudioData(arrBuf);
+    const targetRate = 16000;
+    const offlineLen = Math.max(1, Math.ceil(decoded.duration * targetRate));
+    const offlineCtx = new OfflineAudioContext(1, offlineLen, targetRate);
+    const src = offlineCtx.createBufferSource();
+    src.buffer = decoded;
+    src.connect(offlineCtx.destination);
+    src.start(0);
+    const rendered = await offlineCtx.startRendering();
+    try {
+      await ctx.close();
+    } catch (e) {}
+
+    const channelData = rendered.getChannelData(0);
+    const numSamples = channelData.length;
+    const dataBytes = numSamples * 2;
+    const buffer = new ArrayBuffer(44 + dataBytes);
+    const view = new DataView(buffer);
+    const bytes = new Uint8Array(buffer);
+    const writeStr = (offset, str) => {
+      for (let i = 0; i < str.length; i++) bytes[offset + i] = str.charCodeAt(i);
+    };
+    writeStr(0, "RIFF");
+    view.setUint32(4, 36 + dataBytes, true);
+    writeStr(8, "WAVE");
+    writeStr(12, "fmt ");
+    view.setUint32(16, 16, true);
+    view.setUint16(20, 1, true);
+    view.setUint16(22, 1, true);
+    view.setUint32(24, targetRate, true);
+    view.setUint32(28, targetRate * 2, true);
+    view.setUint16(32, 2, true);
+    view.setUint16(34, 16, true);
+    writeStr(36, "data");
+    view.setUint32(40, dataBytes, true);
+    for (let i = 0; i < numSamples; i++) {
+      const clamped = Math.max(-1, Math.min(1, channelData[i]));
+      view.setInt16(44 + i * 2, clamped < 0 ? clamped * 0x8000 : clamped * 0x7fff, true);
+    }
+    return new Blob([buffer], { type: "audio/wav" });
+  } catch (e) {
+    return audioBlob;
+  }
+};
+
+// Cross-browser Student Audio Player that turns base64 data URLs into clean Blob URLs
+const StudentAudioPlayer = ({ audioDataUrl, audioUrl, className = "h-9 w-full max-w-md" }) => {
+  const [resolvedSrc, setResolvedSrc] = useState("");
+  const [playError, setPlayError] = useState(false);
+
+  useEffect(() => {
+    setPlayError(false);
+    let createdBlobUrl = null;
+
+    if (audioDataUrl && typeof audioDataUrl === "string" && audioDataUrl.startsWith("data:")) {
+      try {
+        const commaIdx = audioDataUrl.indexOf(",");
+        const header = audioDataUrl.slice(0, commaIdx);
+        const b64 = audioDataUrl.slice(commaIdx + 1);
+        const mimeMatch = header.match(/data:([^;]+)/);
+        const mime = mimeMatch ? mimeMatch[1] : "audio/wav";
+        const byteChars = atob(b64);
+        const byteArray = new Uint8Array(byteChars.length);
+        for (let i = 0; i < byteChars.length; i++) {
+          byteArray[i] = byteChars.charCodeAt(i);
+        }
+        const blob = new Blob([byteArray], { type: mime });
+        createdBlobUrl = URL.createObjectURL(blob);
+        setResolvedSrc(createdBlobUrl);
+      } catch (e) {
+        setResolvedSrc(audioDataUrl);
+      }
+    } else if (audioUrl) {
+      setResolvedSrc(audioUrl);
+    } else {
+      setResolvedSrc("");
+    }
+
+    return () => {
+      if (createdBlobUrl) {
+        try {
+          URL.revokeObjectURL(createdBlobUrl);
+        } catch (e) {}
+      }
+    };
+  }, [audioDataUrl, audioUrl]);
+
+  if (!resolvedSrc) {
+    return (
+      <p className="text-[11px] text-amber-700 font-bold">
+        Audio recording unavailable for this older entry—ask the student to submit a new recording.
+      </p>
+    );
+  }
+
+  return (
+    <div className="space-y-1">
+      <audio
+        controls
+        preload="metadata"
+        src={resolvedSrc}
+        onError={() => setPlayError(true)}
+        className={className}
+      />
+      {playError && (
+        <p className="text-[11px] text-rose-600 font-bold">
+          This older browser recording format could not be decoded—new recordings now save in universal WAV format.
+        </p>
+      )}
+    </div>
+  );
+};
+
 // Low-latency Gemini TTS fetcher: tries fast gemini-3.8-flash-lite-tts first with fallback to gemini-2.5-flash-preview-tts
 const fetchGeminiTtsUrl = async (text, voiceName = "Aoede", onProgress = null) => {
   const cleanText = String(text || "").trim();
@@ -1829,6 +1950,21 @@ const SpeakingRecorderCard = ({
   const handleSendToTeacher = async () => {
     if (!recordedBlob) return;
     setIsEvaluating(true);
+    let audioDataUrl = null;
+    let universalWavUrl = recordedUrl;
+    try {
+      const wavBlob = await convertAudioBlobToUniversalWav(recordedBlob);
+      universalWavUrl = URL.createObjectURL(wavBlob);
+      const b64 = await blobToBase64(wavBlob);
+      audioDataUrl = `data:audio/wav;base64,${b64}`;
+    } catch (e) {
+      try {
+        const b64Fallback = await blobToBase64(recordedBlob);
+        audioDataUrl = `data:${recordedBlob.type || "audio/webm"};base64,${b64Fallback}`;
+      } catch (err) {
+        audioDataUrl = null;
+      }
+    }
     const aiEvaluation = await evaluateStudentAudioWithGemini(
       recordedBlob,
       promptQuestion,
@@ -1841,9 +1977,10 @@ const SpeakingRecorderCard = ({
         lessonId,
         promptTitle: promptTitle || "Speaking Response",
         promptQuestion,
-        audioUrl: recordedUrl,
+        audioUrl: universalWavUrl,
+        audioDataUrl,
         durationSeconds: recordSeconds,
-        submittedAt: new Date().toLocaleDateString(),
+        submittedAt: new Date().toLocaleString(),
         aiEvaluation
       });
     }
@@ -1984,10 +2121,21 @@ export default function App() {
   const speedIntervalRef = useRef(null);
 
   // Teacher Dashboard States
-  const [teacherSubTab, setTeacherSubTab] = useState("students"); // 'students' | 'lessons' | 'submissions' | 'homework'
+  const [teacherSubTab, setTeacherSubTab] = useState("students"); // 'students' | 'progress' | 'lessons' | 'submissions' | 'homework'
   const [newStudentName, setNewStudentName] = useState("");
   const [newStudentLevel, setNewStudentLevel] = useState("A1");
   const [newStudentPin, setNewStudentPin] = useState("1234");
+  const [editingStudentId, setEditingStudentId] = useState(null);
+  const [editStudentDraft, setEditStudentDraft] = useState({
+    name: "",
+    level: "A1",
+    pin: "",
+    xp: 0,
+    streak: 1
+  });
+  const [progressUnitFilter, setProgressUnitFilter] = useState("A1");
+  const [expandedProgressLessonId, setExpandedProgressLessonId] = useState(null);
+  const [submissionsScope, setSubmissionsScope] = useState("selected"); // 'selected' | 'all'
   const [replyingSubId, setReplyingSubId] = useState(null);
   const [isTeacherRecording, setIsTeacherRecording] = useState(false);
   const [teacherNoteText, setTeacherNoteText] = useState("");
@@ -2147,14 +2295,29 @@ export default function App() {
     }
   };
 
-  const awardStudentXp = (points, label) => {
+  const awardStudentXp = (points, label, activityMeta = null) => {
     if (!activeStudent) return;
     setXpToast({ points, label });
     setTimeout(() => setXpToast(null), 3200);
     setStudents((prev) =>
       prev.map((s) => {
         if (s.id !== activeStudent.id) return s;
-        const updated = { ...s, xp: (s.xp || 0) + points };
+        const nextLog = activityMeta
+          ? [
+              {
+                id: `act-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                timestamp: new Date().toLocaleString(),
+                xp: points,
+                ...activityMeta
+              },
+              ...(s.activityLog || [])
+            ].slice(0, 80)
+          : s.activityLog || [];
+        const updated = {
+          ...s,
+          xp: (s.xp || 0) + points,
+          activityLog: nextLog
+        };
         persistStudentToCloud(updated);
         return updated;
       })
@@ -2325,7 +2488,15 @@ export default function App() {
 
   // Save Student Speaking Submission + Update Fix-It Mistake Bank & Lesson Grade
   const handleSaveStudentSubmission = (submissionObj) => {
-    awardStudentXp(30, "Speaking Submission & AI Evaluation");
+    const targetLessonId = submissionObj.lessonId || currentLesson.id;
+    const evalScore = Number(submissionObj.aiEvaluation?.score) || 88;
+    awardStudentXp(30, "Speaking Submission & AI Evaluation", {
+      type: "speaking",
+      lessonId: targetLessonId,
+      title: submissionObj.promptTitle || "Speaking Recording",
+      detail: submissionObj.aiEvaluation?.transcript || "Spoken response recorded",
+      score: evalScore
+    });
     setStudents((prev) =>
       prev.map((s) => {
         if (s.id !== activeStudent.id) return s;
@@ -2345,8 +2516,6 @@ export default function App() {
               ]
             : [];
 
-        const targetLessonId = submissionObj.lessonId || currentLesson.id;
-        const evalScore = Number(submissionObj.aiEvaluation?.score) || 88;
         const prevGrades = s.lessonGrades || {};
         const bestLessonGrade = Math.max(Number(prevGrades[targetLessonId]) || 0, evalScore);
         const completedSet = new Set(s.completedLessons || []);
@@ -2359,7 +2528,7 @@ export default function App() {
             ...prevGrades,
             [targetLessonId]: bestLessonGrade
           },
-          submissions: [submissionObj, ...existingSubs],
+          submissions: [submissionObj, ...existingSubs].slice(0, 35),
           mistakeBank: [...newMistake, ...existingMistakes].slice(0, 20)
         };
         persistStudentToCloud(updated);
@@ -2368,7 +2537,7 @@ export default function App() {
     );
   };
 
-  // Live Role-Play Mic Handlers
+  // Live AI Role-Play Voice Turn
   const handleStartRoleplayTurn = async () => {
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -2394,7 +2563,12 @@ export default function App() {
           { speaker: activeStudent.name, text: aiTurn.studentTranscript, isStudent: true },
           { speaker: scenario.partnerRole, text: aiTurn.partnerReply, coachTip: aiTurn.coachTip, isStudent: false }
         ]);
-        awardStudentXp(20, "Live AI Role-Play Turn");
+        awardStudentXp(20, "Live AI Role-Play Turn", {
+          type: "roleplay",
+          lessonId: currentLesson.id,
+          title: `Role-Play: ${scenario.title}`,
+          detail: `Student said: "${aiTurn.studentTranscript}"`
+        });
         playNaturalVoice(aiTurn.partnerReply, `rp-${Date.now()}`);
       };
       roleplayRecorderRef.current = mr;
@@ -2413,7 +2587,7 @@ export default function App() {
   };
 
   // Teacher Bruno Voice Feedback Recorder
-  const handleStartTeacherReply = async (subId) => {
+  const handleStartTeacherReply = async (subId, targetStudentId = activeStudent.id) => {
     setReplyingSubId(subId);
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -2424,13 +2598,14 @@ export default function App() {
       };
       mr.onstop = async () => {
         const blob = new Blob(teacherChunksRef.current, { type: mr.mimeType || "audio/webm" });
-        const base64Audio = await blobToBase64(blob);
-        const dataUrl = `data:${blob.type || "audio/webm"};base64,${base64Audio}`;
+        const wavBlob = await convertAudioBlobToUniversalWav(blob);
+        const base64Audio = await blobToBase64(wavBlob);
+        const dataUrl = `data:audio/wav;base64,${base64Audio}`;
         stream.getTracks().forEach((t) => t.stop());
 
         setStudents((prev) =>
           prev.map((stu) => {
-            if (stu.id !== activeStudent.id) return stu;
+            if (stu.id !== targetStudentId) return stu;
             const updatedSubs = (stu.submissions || []).map((sub) =>
               sub.id === subId
                 ? {
@@ -2926,7 +3101,8 @@ export default function App() {
 
               <div className="flex overflow-x-auto pb-1 sm:pb-0 gap-2">
                 {[
-                  { id: "students", label: "Students" },
+                  { id: "students", label: "Students & Info" },
+                  { id: "progress", label: "Student Progress" },
                   { id: "lessons", label: "Unlock Lessons (A1–C1)" },
                   { id: "homework", label: "Assign Homework" },
                   { id: "submissions", label: `Voice Grading (${(activeStudent?.submissions || []).length})` }
@@ -3032,59 +3208,603 @@ export default function App() {
                     Enrolled Students ({students.length})
                   </h3>
                   <div className="space-y-3">
-                    {students.map((stu) => (
-                      <div
-                        key={stu.id}
-                        className={`p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
-                          stu.id === selectedStudentId
-                            ? "border-[#0D2558] bg-[#0D2558]/5"
-                            : "border-slate-200 bg-slate-50"
-                        }`}
-                      >
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className="font-black text-slate-900">{stu.name}</span>
-                            <span className="px-2 py-0.5 rounded-md bg-[#0D2558] text-[#FFD11A] text-xs font-extrabold">
-                              {stu.level}
-                            </span>
-                            <span className="text-xs font-mono text-slate-500">PIN: {stu.pin}</span>
-                          </div>
-                          <p className="text-xs text-slate-500 mt-1">
-                            {stu.xp || 0} XP • {(stu.unlockedLessons || []).length} lessons unlocked •{" "}
-                            {(stu.submissions || []).length} voice submissions
-                          </p>
-                        </div>
+                    {students.map((stu) => {
+                      const isEditing = editingStudentId === stu.id;
+                      const stuGrades = Object.values(stu.lessonGrades || {}).filter(
+                        (g) => typeof g === "number"
+                      );
+                      const stuAvg =
+                        stuGrades.length > 0
+                          ? Math.round(
+                              stuGrades.reduce((sum, val) => sum + val, 0) / stuGrades.length
+                            )
+                          : null;
+                      const completedCount = (stu.completedLessons || []).length;
 
-                        <div className="flex items-center gap-2">
-                          <button
-                            onClick={() => setSelectedStudentId(stu.id)}
-                            className="px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-bold text-[#0D2558] hover:bg-slate-100"
-                          >
-                            Manage
-                          </button>
-                          {students.length > 1 && (
-                            <button
-                              onClick={() => {
-                                setStudents((prev) => prev.filter((item) => item.id !== stu.id));
-                                removeStudentFromCloud(stu.id);
-                                if (selectedStudentId === stu.id) {
-                                  const nextStu = students.find((item) => item.id !== stu.id);
-                                  if (nextStu) setSelectedStudentId(nextStu.id);
-                                }
-                              }}
-                              className="p-2 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100"
-                              title="Remove Student"
-                            >
-                              <Trash2 className="w-4 h-4" />
-                            </button>
+                      return (
+                        <div
+                          key={stu.id}
+                          className={`p-4 rounded-2xl border space-y-3 transition-all ${
+                            stu.id === selectedStudentId
+                              ? "border-[#0D2558] bg-[#0D2558]/5"
+                              : "border-slate-200 bg-slate-50"
+                          }`}
+                        >
+                          {isEditing ? (
+                            <div className="space-y-3 bg-white p-3.5 rounded-xl border border-slate-300">
+                              <div className="flex items-center justify-between">
+                                <span className="text-xs font-black uppercase text-[#0D2558]">
+                                  Editing Student Profile
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => setEditingStudentId(null)}
+                                  className="text-xs font-bold text-slate-400 hover:text-slate-700"
+                                >
+                                  Cancel
+                                </button>
+                              </div>
+                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                                <div>
+                                  <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                                    Full Name
+                                  </label>
+                                  <input
+                                    type="text"
+                                    value={editStudentDraft.name}
+                                    onChange={(e) =>
+                                      setEditStudentDraft((d) => ({ ...d, name: e.target.value }))
+                                    }
+                                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"
+                                  />
+                                </div>
+                                <div className="grid grid-cols-2 gap-2">
+                                  <div>
+                                    <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                                      CEFR Level
+                                    </label>
+                                    <select
+                                      value={editStudentDraft.level}
+                                      onChange={(e) =>
+                                        setEditStudentDraft((d) => ({ ...d, level: e.target.value }))
+                                      }
+                                      className="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-bold"
+                                    >
+                                      {["A1", "A2", "B1", "B2", "C1"].map((lvl) => (
+                                        <option key={lvl} value={lvl}>
+                                          {lvl}
+                                        </option>
+                                      ))}
+                                    </select>
+                                  </div>
+                                  <div>
+                                    <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                                      Login PIN
+                                    </label>
+                                    <input
+                                      type="text"
+                                      value={editStudentDraft.pin}
+                                      onChange={(e) =>
+                                        setEditStudentDraft((d) => ({ ...d, pin: e.target.value }))
+                                      }
+                                      className="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-mono"
+                                    />
+                                  </div>
+                                </div>
+                                <div>
+                                  <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                                    Total XP
+                                  </label>
+                                  <input
+                                    type="number"
+                                    min={0}
+                                    value={editStudentDraft.xp}
+                                    onChange={(e) =>
+                                      setEditStudentDraft((d) => ({
+                                        ...d,
+                                        xp: Number(e.target.value) || 0
+                                      }))
+                                    }
+                                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"
+                                  />
+                                </div>
+                                <div>
+                                  <label className="block text-[11px] font-bold text-slate-600 mb-1">
+                                    Streak (Days)
+                                  </label>
+                                  <input
+                                    type="number"
+                                    min={0}
+                                    value={editStudentDraft.streak}
+                                    onChange={(e) =>
+                                      setEditStudentDraft((d) => ({
+                                        ...d,
+                                        streak: Number(e.target.value) || 0
+                                      }))
+                                    }
+                                    className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-bold"
+                                  />
+                                </div>
+                              </div>
+                              <div className="flex justify-end gap-2">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    if (!editStudentDraft.name.trim()) return;
+                                    setStudents((prev) =>
+                                      prev.map((item) => {
+                                        if (item.id !== stu.id) return item;
+                                        const updated = {
+                                          ...item,
+                                          name: editStudentDraft.name.trim(),
+                                          level: editStudentDraft.level,
+                                          pin: editStudentDraft.pin.trim() || "1234",
+                                          xp: Number(editStudentDraft.xp) || 0,
+                                          streak: Number(editStudentDraft.streak) || 1
+                                        };
+                                        persistStudentToCloud(updated);
+                                        return updated;
+                                      })
+                                    );
+                                    setEditingStudentId(null);
+                                  }}
+                                  className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold"
+                                >
+                                  Save Changes
+                                </button>
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                              <div className="space-y-1">
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  <span className="font-black text-slate-900">{stu.name}</span>
+                                  <span className="px-2 py-0.5 rounded-md bg-[#0D2558] text-[#FFD11A] text-xs font-extrabold">
+                                    {stu.level}
+                                  </span>
+                                  <span className="text-xs font-mono text-slate-500">
+                                    PIN: {stu.pin}
+                                  </span>
+                                  {stuAvg !== null && (
+                                    <span className="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[11px] font-black">
+                                      Avg Grade: {stuAvg}%
+                                    </span>
+                                  )}
+                                </div>
+                                <p className="text-xs text-slate-500">
+                                  {stu.xp || 0} XP • {stu.streak || 1}d streak •{" "}
+                                  <strong>{completedCount}/50</strong> lessons completed •{" "}
+                                  {(stu.unlockedLessons || []).length} unlocked •{" "}
+                                  {(stu.submissions || []).length} voice recordings
+                                </p>
+                              </div>
+
+                              <div className="flex flex-wrap items-center gap-1.5">
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setSelectedStudentId(stu.id);
+                                    setProgressUnitFilter(stu.level || "A1");
+                                    setTeacherSubTab("progress");
+                                  }}
+                                  className="px-3 py-1.5 rounded-xl bg-[#0D2558] text-[#FFD11A] text-xs font-extrabold hover:bg-[#173b85]"
+                                >
+                                  View Progress
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    setSelectedStudentId(stu.id);
+                                    setEditingStudentId(stu.id);
+                                    setEditStudentDraft({
+                                      name: stu.name,
+                                      level: stu.level || "A1",
+                                      pin: String(stu.pin || "1234"),
+                                      xp: Number(stu.xp) || 0,
+                                      streak: Number(stu.streak) || 1
+                                    });
+                                  }}
+                                  className="px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-bold text-[#0D2558] hover:bg-slate-100"
+                                >
+                                  Edit Info
+                                </button>
+                                {students.length > 1 && (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setStudents((prev) => prev.filter((item) => item.id !== stu.id));
+                                      removeStudentFromCloud(stu.id);
+                                      if (selectedStudentId === stu.id) {
+                                        const nextStu = students.find((item) => item.id !== stu.id);
+                                        if (nextStu) setSelectedStudentId(nextStu.id);
+                                      }
+                                    }}
+                                    className="p-2 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100"
+                                    title="Remove Student"
+                                  >
+                                    <Trash2 className="w-4 h-4" />
+                                  </button>
+                                )}
+                              </div>
+                            </div>
                           )}
                         </div>
-                      </div>
-                    ))}
+                      );
+                    })}
                   </div>
                 </div>
               </div>
             )}
+
+            {teacherSubTab === "progress" && (() => {
+              const unitLessons = LESSONS.filter((l) => l.level === progressUnitFilter);
+              const gradesMap = activeStudent.lessonGrades || {};
+              const completedSet = new Set(activeStudent.completedLessons || []);
+              const unlockedSet = new Set(
+                activeStudent.unlockedLessons ||
+                  LESSONS.filter((l) => !l.defaultLocked).map((l) => l.id)
+              );
+
+              const allGrades = Object.values(gradesMap).filter((g) => typeof g === "number");
+              const overallAvg =
+                allGrades.length > 0
+                  ? Math.round(allGrades.reduce((a, b) => a + b, 0) / allGrades.length)
+                  : null;
+
+              return (
+                <div className="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h3 className="font-black text-lg text-[#0D2558]">
+                        Academic Progression & Grades: {activeStudent.name}
+                      </h3>
+                      <p className="text-xs text-slate-500">
+                        Track completed lessons across every CEFR unit, review AI scores, or enter/adjust lesson grades directly.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCertificateLevel(progressUnitFilter);
+                        setShowCertificateModal(true);
+                      }}
+                      className="px-4 py-2 rounded-xl bg-[#FFD11A] hover:bg-yellow-300 text-[#0D2558] text-xs font-black inline-flex items-center gap-1.5 shadow-xs"
+                    >
+                      <FileBadge className="w-4 h-4" /> Preview Unit {progressUnitFilter} Certificate
+                    </button>
+                  </div>
+
+                  {/* Overview Metrics */}
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                    <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                      <p className="text-[11px] font-extrabold uppercase text-slate-400">
+                        Current Level & XP
+                      </p>
+                      <p className="text-lg font-black text-[#0D2558] mt-0.5">
+                        {activeStudent.level} • {activeStudent.xp || 0} XP
+                      </p>
+                    </div>
+                    <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                      <p className="text-[11px] font-extrabold uppercase text-slate-400">
+                        Total Lessons Completed
+                      </p>
+                      <p className="text-lg font-black text-emerald-700 mt-0.5">
+                        {completedSet.size} / 50 Lessons
+                      </p>
+                    </div>
+                    <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                      <p className="text-[11px] font-extrabold uppercase text-slate-400">
+                        Overall Average Grade
+                      </p>
+                      <p className="text-lg font-black text-[#0D2558] mt-0.5">
+                        {overallAvg !== null ? `${overallAvg}%` : "No Grades Yet"}
+                      </p>
+                    </div>
+                    <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
+                      <p className="text-[11px] font-extrabold uppercase text-slate-400">
+                        Voice Submissions
+                      </p>
+                      <p className="text-lg font-black text-[#0D2558] mt-0.5">
+                        {(activeStudent.submissions || []).length} Recordings
+                      </p>
+                    </div>
+                  </div>
+
+                  {/* Unit Progress Bars (A1 - C1) */}
+                  <div className="grid grid-cols-1 sm:grid-cols-5 gap-2.5">
+                    {["A1", "A2", "B1", "B2", "C1"].map((lvl) => {
+                      const lvlLessons = LESSONS.filter((l) => l.level === lvl);
+                      const doneInLvl = lvlLessons.filter(
+                        (l) => completedSet.has(l.id) && typeof gradesMap[l.id] === "number"
+                      ).length;
+                      const pct = Math.round((doneInLvl / lvlLessons.length) * 100);
+                      return (
+                        <button
+                          key={lvl}
+                          type="button"
+                          onClick={() => setProgressUnitFilter(lvl)}
+                          className={`p-3 rounded-2xl border text-left transition-all space-y-1.5 ${
+                            progressUnitFilter === lvl
+                              ? "border-[#0D2558] bg-[#0D2558] text-white shadow-xs"
+                              : "border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800"
+                          }`}
+                        >
+                          <div className="flex items-center justify-between text-xs font-black">
+                            <span>Unit {lvl}</span>
+                            <span className={progressUnitFilter === lvl ? "text-[#FFD11A]" : "text-slate-500"}>
+                              {doneInLvl}/10
+                            </span>
+                          </div>
+                          <div className="w-full h-2 rounded-full bg-black/15 overflow-hidden">
+                            <div
+                              className="h-full bg-[#FFD11A] rounded-full transition-all"
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Lesson-by-Lesson Grade & Completion Manager */}
+                  <div className="border border-slate-200 rounded-2xl divide-y divide-slate-200 overflow-hidden">
+                    {unitLessons.map((lesson) => {
+                      const currentGrade =
+                        typeof gradesMap[lesson.id] === "number" ? gradesMap[lesson.id] : "";
+                      const isDone = completedSet.has(lesson.id) && currentGrade !== "";
+                      const isOpen = unlockedSet.has(lesson.id);
+                      const lessonSubs = (activeStudent.submissions || []).filter(
+                        (s) => s.lessonId === lesson.id
+                      );
+                      const lessonActivities = (activeStudent.activityLog || []).filter(
+                        (a) => a.lessonId === lesson.id
+                      );
+                      const isExpanded = expandedProgressLessonId === lesson.id;
+
+                      return (
+                        <div
+                          key={lesson.id}
+                          className="p-3.5 sm:p-4 space-y-3 bg-white hover:bg-slate-50/70"
+                        >
+                          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div className="space-y-1 min-w-0">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span className="px-2 py-0.5 rounded bg-[#0D2558] text-[#FFD11A] text-[10px] font-black">
+                                  L{lesson.number}
+                                </span>
+                                <span className="font-black text-sm text-slate-900">
+                                  {lesson.title}
+                                </span>
+                                <span
+                                  className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
+                                    isOpen
+                                      ? "bg-blue-50 text-blue-700"
+                                      : "bg-slate-100 text-slate-500"
+                                  }`}
+                                >
+                                  {isOpen ? "Unlocked" : "Locked"}
+                                </span>
+                              </div>
+                              <p className="text-xs text-slate-500">
+                                <strong>{lessonSubs.length}</strong> voice{" "}
+                                {lessonSubs.length === 1 ? "recording" : "recordings"} •{" "}
+                                <strong>{lessonActivities.length}</strong> logged activities •{" "}
+                                {lesson.objective}
+                              </p>
+                            </div>
+
+                            <div className="flex flex-wrap items-center gap-2 shrink-0">
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setExpandedProgressLessonId(isExpanded ? null : lesson.id)
+                                }
+                                className="px-3 py-1.5 rounded-xl bg-[#0D2558]/10 hover:bg-[#0D2558]/20 text-[#0D2558] text-xs font-extrabold"
+                              >
+                                {isExpanded
+                                  ? "Hide Student Work ▲"
+                                  : `Inspect Work & Audio (${lessonSubs.length + lessonActivities.length}) ▼`}
+                              </button>
+                              <label className="text-[11px] font-bold text-slate-500">Grade:</label>
+                              <input
+                                type="number"
+                                min={0}
+                                max={100}
+                                placeholder="0-100"
+                                value={currentGrade}
+                                onChange={(e) => {
+                                  const raw = e.target.value;
+                                  setStudents((prev) =>
+                                    prev.map((stu) => {
+                                      if (stu.id !== activeStudent.id) return stu;
+                                      const nextGrades = { ...(stu.lessonGrades || {}) };
+                                      const nextCompleted = new Set(stu.completedLessons || []);
+                                      if (raw === "") {
+                                        delete nextGrades[lesson.id];
+                                        nextCompleted.delete(lesson.id);
+                                      } else {
+                                        const clamped = Math.max(0, Math.min(100, Number(raw) || 0));
+                                        nextGrades[lesson.id] = clamped;
+                                        nextCompleted.add(lesson.id);
+                                      }
+                                      const updated = {
+                                        ...stu,
+                                        lessonGrades: nextGrades,
+                                        completedLessons: Array.from(nextCompleted)
+                                      };
+                                      persistStudentToCloud(updated);
+                                      return updated;
+                                    })
+                                  );
+                                }}
+                                className="w-20 px-2.5 py-1.5 rounded-xl border border-slate-300 text-xs font-black text-center"
+                              />
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setStudents((prev) =>
+                                    prev.map((stu) => {
+                                      if (stu.id !== activeStudent.id) return stu;
+                                      const nextGrades = { ...(stu.lessonGrades || {}) };
+                                      const nextCompleted = new Set(stu.completedLessons || []);
+                                      if (isDone) {
+                                        delete nextGrades[lesson.id];
+                                        nextCompleted.delete(lesson.id);
+                                      } else {
+                                        nextGrades[lesson.id] =
+                                          typeof nextGrades[lesson.id] === "number"
+                                            ? nextGrades[lesson.id]
+                                            : 95;
+                                        nextCompleted.add(lesson.id);
+                                      }
+                                      const updated = {
+                                        ...stu,
+                                        lessonGrades: nextGrades,
+                                        completedLessons: Array.from(nextCompleted)
+                                      };
+                                      persistStudentToCloud(updated);
+                                      return updated;
+                                    })
+                                  );
+                                }}
+                                className={`px-3 py-1.5 rounded-xl text-xs font-extrabold transition-all ${
+                                  isDone
+                                    ? "bg-emerald-600 text-white hover:bg-emerald-700"
+                                    : "bg-slate-200 text-slate-700 hover:bg-slate-300"
+                                }`}
+                              >
+                                {isDone ? "✓ Graded" : "Mark Graded"}
+                              </button>
+                            </div>
+                          </div>
+
+                          {isExpanded && (
+                            <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 sm:p-4 space-y-3">
+                              <h5 className="text-xs font-black uppercase text-[#0D2558]">
+                                Everything {activeStudent.name} Did in Lesson {lesson.number}
+                              </h5>
+
+                              {lessonSubs.length === 0 && lessonActivities.length === 0 ? (
+                                <p className="text-xs text-slate-500">
+                                  No recorded audio or completed tasks in this lesson yet.
+                                </p>
+                              ) : (
+                                <div className="space-y-3">
+                                  {lessonSubs.map((sub) => {
+                                    const playableSrc = sub.audioDataUrl || sub.audioUrl;
+                                    return (
+                                      <div
+                                        key={sub.id}
+                                        className="bg-white p-3 rounded-xl border border-slate-200 space-y-2"
+                                      >
+                                        <div className="flex flex-wrap items-center justify-between gap-2">
+                                          <span className="text-xs font-black text-[#0D2558]">
+                                            🎙️ {sub.promptTitle} • {sub.submittedAt}
+                                          </span>
+                                          {sub.aiEvaluation && (
+                                            <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-black">
+                                              AI Score: {sub.aiEvaluation.score}/100
+                                            </span>
+                                          )}
+                                        </div>
+                                        <p className="text-[11px] text-slate-500">
+                                          Prompt: "{sub.promptQuestion}"
+                                        </p>
+                                        <StudentAudioPlayer
+                                          audioDataUrl={sub.audioDataUrl}
+                                          audioUrl={sub.audioUrl}
+                                          className="h-9 w-full max-w-md"
+                                        />
+                                        {sub.aiEvaluation && (
+                                          <div className="text-xs space-y-1 pt-1 border-t border-slate-100">
+                                            <p className="font-bold text-slate-700">
+                                              Student Said:{" "}
+                                              <span className="font-normal">
+                                                "{sub.aiEvaluation.transcript}"
+                                              </span>
+                                            </p>
+                                            <p className="text-slate-600">{sub.aiEvaluation.feedback}</p>
+                                          </div>
+                                        )}
+                                      </div>
+                                    );
+                                  })}
+
+                                  {lessonActivities.map((act) => (
+                                    <div
+                                      key={act.id}
+                                      className="bg-white p-3 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+                                    >
+                                      <div className="space-y-0.5">
+                                        <span className="font-black text-[#0D2558]">
+                                          {act.type === "quiz"
+                                            ? "✅ Listening Quiz"
+                                            : act.type === "draft"
+                                            ? "✍️ Written Draft"
+                                            : act.type === "flashcard"
+                                            ? "🗂️ Flashcard"
+                                            : act.type === "roleplay"
+                                            ? "🎭 AI Role-Play"
+                                            : "🎙️ Speaking Activity"}
+                                          : {act.title}
+                                        </span>
+                                        <p className="text-slate-600">{act.detail}</p>
+                                      </div>
+                                      <span className="text-[11px] font-bold text-slate-400 shrink-0">
+                                        {act.timestamp} (+{act.xp} XP)
+                                      </span>
+                                    </div>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Full Chronological Activity Feed Across All Lessons */}
+                  <div className="pt-2 space-y-2.5">
+                    <h4 className="font-black text-sm text-[#0D2558]">
+                      Recent Activity Timeline ({(activeStudent.activityLog || []).length} total actions)
+                    </h4>
+                    {(activeStudent.activityLog || []).length === 0 ? (
+                      <p className="text-xs text-slate-500 bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                        As {activeStudent.name} answers quizzes, writes drafts, flips flashcards, or records audio, every action will appear here in real time.
+                      </p>
+                    ) : (
+                      <div className="max-h-72 overflow-y-auto border border-slate-200 rounded-2xl divide-y divide-slate-100 bg-slate-50">
+                        {(activeStudent.activityLog || []).map((act) => {
+                          const les = LESSONS.find((l) => l.id === act.lessonId);
+                          return (
+                            <div
+                              key={act.id}
+                              className="p-3 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs"
+                            >
+                              <div className="space-y-0.5">
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  {les && (
+                                    <span className="px-2 py-0.5 rounded bg-[#0D2558] text-[#FFD11A] text-[10px] font-black">
+                                      {les.level} L{les.number}
+                                    </span>
+                                  )}
+                                  <span className="font-black text-slate-800">{act.title}</span>
+                                </div>
+                                <p className="text-slate-600">{act.detail}</p>
+                              </div>
+                              <div className="text-[11px] font-bold text-slate-400 shrink-0">
+                                {act.timestamp} • <span className="text-emerald-700">+{act.xp} XP</span>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })()}
 
             {teacherSubTab === "lessons" && (
               <div className="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-5">
@@ -3160,8 +3880,15 @@ export default function App() {
                               : "bg-slate-200 text-slate-700 hover:bg-slate-300"
                           }`}
                         >
-                          {unlocked ? <Unlock className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" />}
-                          <span>{unlocked ? "Open" : "Locked"}</span>
+                          {unlocked ? (
+                            <>
+                              <Unlock className="w-3.5 h-3.5" /> Unlocked
+                            </>
+                          ) : (
+                            <>
+                              <Lock className="w-3.5 h-3.5" /> Locked
+                            </>
+                          )}
                         </button>
                       </div>
                     );
@@ -3175,10 +3902,10 @@ export default function App() {
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <h3 className="font-black text-lg text-[#0D2558]">
-                      Weekly Speaking Homework for {activeStudent.name}
+                      Assign Weekly Homework for {activeStudent.name}
                     </h3>
                     <p className="text-xs text-slate-500">
-                      Toggle lessons as "This Week's Homework" so {activeStudent.name} sees a 📌 Homework badge on their screen.
+                      Pinned lessons appear in {activeStudent.name}'s "This Week's Homework" checklist.
                     </p>
                   </div>
                   <div className="flex gap-1.5">
@@ -3205,7 +3932,7 @@ export default function App() {
                       <div
                         key={lesson.id}
                         className={`p-4 rounded-2xl border flex items-center justify-between gap-3 ${
-                          isHw ? "bg-amber-50 border-amber-300" : "bg-slate-50 border-slate-200"
+                          isHw ? "bg-amber-50 border-[#FFD11A]" : "bg-slate-50 border-slate-200"
                         }`}
                       >
                         <div className="min-w-0">
@@ -3220,8 +3947,11 @@ export default function App() {
                               prev.map((stu) => {
                                 if (stu.id !== activeStudent.id) return stu;
                                 const hwSet = new Set(stu.homeworkLessons || []);
-                                if (hwSet.has(lesson.id)) hwSet.delete(lesson.id);
-                                else hwSet.add(lesson.id);
+                                if (hwSet.has(lesson.id)) {
+                                  hwSet.delete(lesson.id);
+                                } else {
+                                  hwSet.add(lesson.id);
+                                }
                                 const updated = {
                                   ...stu,
                                   homeworkLessons: Array.from(hwSet)
@@ -3231,14 +3961,13 @@ export default function App() {
                               })
                             );
                           }}
-                          className={`px-3 py-2 rounded-xl text-xs font-extrabold flex items-center gap-1 shrink-0 ${
+                          className={`px-3 py-2 rounded-xl text-xs font-extrabold shrink-0 ${
                             isHw
-                              ? "bg-[#FFD11A] text-[#0D2558]"
-                              : "bg-slate-200 text-slate-700 hover:bg-slate-300"
+                              ? "bg-[#0D2558] text-[#FFD11A]"
+                              : "bg-white border border-slate-300 text-slate-700 hover:bg-slate-100"
                           }`}
                         >
-                          <Pin className="w-3.5 h-3.5" />
-                          <span>{isHw ? "Assigned" : "Assign"}</span>
+                          {isHw ? "📌 Assigned" : "+ Assign"}
                         </button>
                       </div>
                     );
@@ -3247,98 +3976,178 @@ export default function App() {
               </div>
             )}
 
-            {teacherSubTab === "submissions" && (
-              <div className="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-5">
-                <h3 className="font-black text-lg text-[#0D2558]">
-                  {activeStudent.name}'s Voice Recordings & Teacher Bruno Voice Feedback
-                </h3>
+            {teacherSubTab === "submissions" && (() => {
+              const displayedSubmissions =
+                submissionsScope === "all"
+                  ? students.flatMap((stu) =>
+                      (stu.submissions || []).map((sub) => ({
+                        ...sub,
+                        studentId: stu.id,
+                        studentName: stu.name,
+                        studentLevel: stu.level
+                      }))
+                    )
+                  : (activeStudent.submissions || []).map((sub) => ({
+                      ...sub,
+                      studentId: activeStudent.id,
+                      studentName: activeStudent.name,
+                      studentLevel: activeStudent.level
+                    }));
 
-                {(activeStudent.submissions || []).length === 0 ? (
-                  <p className="text-sm text-slate-500 bg-slate-50 p-6 rounded-2xl border border-slate-200 text-center">
-                    No voice submissions from {activeStudent.name} yet. Once they record an answer in the Speaking Studio, it will appear here!
-                  </p>
-                ) : (
-                  <div className="space-y-4">
-                    {(activeStudent.submissions || []).map((sub) => (
-                      <div key={sub.id} className="p-4 sm:p-5 rounded-2xl border border-slate-200 bg-slate-50 space-y-3">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div>
-                            <span className="text-xs font-black text-[#0D2558] uppercase">
-                              {sub.promptTitle} • {sub.submittedAt}
-                            </span>
-                            <p className="text-xs text-slate-600 mt-0.5">Prompt: "{sub.promptQuestion}"</p>
-                          </div>
-                          {sub.aiEvaluation && (
-                            <span className="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-black">
-                              AI Score: {sub.aiEvaluation.score}/100
-                            </span>
-                          )}
-                        </div>
-
-                        {sub.audioUrl && <audio controls src={sub.audioUrl} className="h-9 w-full max-w-md" />}
-
-                        {sub.aiEvaluation && (
-                          <div className="bg-white p-3.5 rounded-xl border border-slate-200 text-xs space-y-1">
-                            <p className="font-bold text-slate-700">
-                              Transcript: <span className="font-normal">"{sub.aiEvaluation.transcript}"</span>
-                            </p>
-                            <p className="text-slate-600">{sub.aiEvaluation.feedback}</p>
-                            {sub.aiEvaluation.correctedSentence && (
-                              <p className="text-emerald-700 font-bold">
-                                Natural Version: "{sub.aiEvaluation.correctedSentence}"
-                              </p>
-                            )}
-                          </div>
-                        )}
-
-                        {sub.teacherFeedback && (
-                          <div className="bg-[#0D2558] text-white p-3.5 rounded-xl space-y-2">
-                            <p className="text-xs font-extrabold text-[#FFD11A]">
-                              🎧 Teacher Bruno's Voice Reply Sent ({sub.teacherFeedback.sentAt})
-                            </p>
-                            <p className="text-xs text-blue-100">{sub.teacherFeedback.note}</p>
-                            {sub.teacherFeedback.audioDataUrl && (
-                              <audio controls src={sub.teacherFeedback.audioDataUrl} className="h-8 w-full max-w-md" />
-                            )}
-                          </div>
-                        )}
-
-                        {/* Record Voice Feedback Control */}
-                        <div className="pt-2 border-t border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                          <input
-                            type="text"
-                            value={replyingSubId === sub.id ? teacherNoteText : ""}
-                            onChange={(e) => {
-                              setReplyingSubId(sub.id);
-                              setTeacherNoteText(e.target.value);
-                            }}
-                            placeholder="Optional quick written note for student..."
-                            className="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"
-                          />
-                          {isTeacherRecording && replyingSubId === sub.id ? (
-                            <button
-                              type="button"
-                              onClick={handleStopTeacherReply}
-                              className="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 animate-pulse"
-                            >
-                              <Square className="w-3.5 h-3.5" /> Stop & Send Voice Reply
-                            </button>
-                          ) : (
-                            <button
-                              type="button"
-                              onClick={() => handleStartTeacherReply(sub.id)}
-                              className="px-4 py-2 rounded-xl bg-[#0D2558] hover:bg-[#173b85] text-[#FFD11A] text-xs font-extrabold flex items-center justify-center gap-1.5"
-                            >
-                              <Mic className="w-3.5 h-3.5" /> Record Voice Correction
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    ))}
+              return (
+                <div className="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-5">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <h3 className="font-black text-lg text-[#0D2558]">
+                        Student Voice Recordings & Teacher Bruno Voice Feedback
+                      </h3>
+                      <p className="text-xs text-slate-500">
+                        Listen to every spoken recording from your students and send back your own voice corrections.
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+                      <button
+                        type="button"
+                        onClick={() => setSubmissionsScope("selected")}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-extrabold ${
+                          submissionsScope === "selected"
+                            ? "bg-[#0D2558] text-[#FFD11A]"
+                            : "text-slate-600"
+                        }`}
+                      >
+                        {activeStudent.name} ({(activeStudent.submissions || []).length})
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setSubmissionsScope("all")}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-extrabold ${
+                          submissionsScope === "all"
+                            ? "bg-[#0D2558] text-[#FFD11A]"
+                            : "text-slate-600"
+                        }`}
+                      >
+                        All Students (
+                        {students.reduce((sum, s) => sum + (s.submissions || []).length, 0)})
+                      </button>
+                    </div>
                   </div>
-                )}
-              </div>
-            )}
+
+                  {displayedSubmissions.length === 0 ? (
+                    <p className="text-sm text-slate-500 bg-slate-50 p-6 rounded-2xl border border-slate-200 text-center">
+                      No voice submissions yet. Once a student records an answer in any lesson or the Speaking Studio, their audio will appear right here!
+                    </p>
+                  ) : (
+                    <div className="space-y-4">
+                      {displayedSubmissions.map((sub) => {
+                        const playableAudio = sub.audioDataUrl || sub.audioUrl;
+                        const lesObj = LESSONS.find((l) => l.id === sub.lessonId);
+                        return (
+                          <div
+                            key={sub.id}
+                            className="p-4 sm:p-5 rounded-2xl border border-slate-200 bg-slate-50 space-y-3"
+                          >
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                              <div>
+                                <div className="flex items-center gap-2 flex-wrap">
+                                  <span className="px-2.5 py-0.5 rounded-md bg-[#0D2558] text-[#FFD11A] text-xs font-black">
+                                    {sub.studentName} ({sub.studentLevel})
+                                  </span>
+                                  {lesObj && (
+                                    <span className="px-2 py-0.5 rounded bg-slate-200 text-slate-700 text-[11px] font-extrabold">
+                                      {lesObj.level} Lesson {lesObj.number}
+                                    </span>
+                                  )}
+                                  <span className="text-xs font-black text-[#0D2558] uppercase">
+                                    {sub.promptTitle} • {sub.submittedAt}
+                                  </span>
+                                </div>
+                                <p className="text-xs text-slate-600 mt-1">
+                                  Prompt: "{sub.promptQuestion}"
+                                </p>
+                              </div>
+                              {sub.aiEvaluation && (
+                                <span className="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-black">
+                                  AI Score: {sub.aiEvaluation.score}/100
+                                </span>
+                              )}
+                            </div>
+
+                            <StudentAudioPlayer
+                              audioDataUrl={sub.audioDataUrl}
+                              audioUrl={sub.audioUrl}
+                              className="h-10 w-full max-w-md"
+                            />
+
+                            {sub.aiEvaluation && (
+                              <div className="bg-white p-3.5 rounded-xl border border-slate-200 text-xs space-y-1">
+                                <p className="font-bold text-slate-700">
+                                  Transcript:{" "}
+                                  <span className="font-normal">
+                                    "{sub.aiEvaluation.transcript}"
+                                  </span>
+                                </p>
+                                <p className="text-slate-600">{sub.aiEvaluation.feedback}</p>
+                                {sub.aiEvaluation.correctedSentence && (
+                                  <p className="text-emerald-700 font-bold">
+                                    Natural Version: "{sub.aiEvaluation.correctedSentence}"
+                                  </p>
+                                )}
+                              </div>
+                            )}
+
+                            {sub.teacherFeedback && (
+                              <div className="bg-[#0D2558] text-white p-3.5 rounded-xl space-y-2">
+                                <p className="text-xs font-extrabold text-[#FFD11A]">
+                                  🎧 Teacher Bruno's Voice Reply Sent ({sub.teacherFeedback.sentAt})
+                                </p>
+                                <p className="text-xs text-blue-100">{sub.teacherFeedback.note}</p>
+                                {sub.teacherFeedback.audioDataUrl && (
+                                  <StudentAudioPlayer
+                                    audioDataUrl={sub.teacherFeedback.audioDataUrl}
+                                    className="h-8 w-full max-w-md"
+                                  />
+                                )}
+                              </div>
+                            )}
+
+                            {/* Record Voice Feedback Control */}
+                            <div className="pt-2 border-t border-slate-200 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                              <input
+                                type="text"
+                                value={replyingSubId === sub.id ? teacherNoteText : ""}
+                                onChange={(e) => {
+                                  setReplyingSubId(sub.id);
+                                  setTeacherNoteText(e.target.value);
+                                }}
+                                placeholder="Optional quick written note for student..."
+                                className="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"
+                              />
+                              {isTeacherRecording && replyingSubId === sub.id ? (
+                                <button
+                                  type="button"
+                                  onClick={handleStopTeacherReply}
+                                  className="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-extrabold flex items-center justify-center gap-1.5 animate-pulse"
+                                >
+                                  <Square className="w-3.5 h-3.5" /> Stop & Send Voice Reply
+                                </button>
+                              ) : (
+                                <button
+                                  type="button"
+                                  onClick={() => handleStartTeacherReply(sub.id, sub.studentId)}
+                                  className="px-4 py-2 rounded-xl bg-[#0D2558] hover:bg-[#173b85] text-[#FFD11A] text-xs font-extrabold flex items-center justify-center gap-1.5"
+                                >
+                                  <Mic className="w-3.5 h-3.5" /> Record Voice Correction
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })()}
           </div>
         ) : (
           /* ================================================================ */
@@ -3825,7 +4634,12 @@ export default function App() {
                                 onClick={() => {
                                   setQuizSelections((prev) => ({ ...prev, [key]: opt }));
                                   if (opt === lq.answer && chosen !== lq.answer) {
-                                    awardStudentXp(15, "Listening Comprehension Correct!");
+                                    awardStudentXp(15, "Listening Comprehension Correct!", {
+                                      type: "quiz",
+                                      lessonId: currentLesson.id,
+                                      title: `Listening Question #${qIdx + 1}`,
+                                      detail: `Answered "${opt}" correctly for "${lq.q}"`
+                                    });
                                   }
                                 }}
                                 className={`px-3.5 py-2.5 rounded-xl text-xs font-bold border text-left transition-all ${
@@ -3937,7 +4751,12 @@ export default function App() {
                           setPracticeAiFeedback(res);
                           if (!practiceCompleted) {
                             setPracticeCompleted(true);
-                            awardStudentXp(20, "AI Draft Review Completed!");
+                            awardStudentXp(20, "AI Draft Review Completed!", {
+                              type: "draft",
+                              lessonId: currentLesson.id,
+                              title: `Written Draft (${res.score}/100)`,
+                              detail: `Student wrote: "${practiceInput.trim()}"`
+                            });
                           }
                         }}
                         className="px-5 py-2.5 rounded-xl bg-[#0D2558] disabled:opacity-60 text-[#FFD11A] text-xs font-extrabold inline-flex items-center gap-1.5"
@@ -4388,6 +5207,12 @@ export default function App() {
                               <button
                                 type="button"
                                 onClick={() => {
+                                  awardStudentXp(15, "Mastered Flashcard!", {
+                                    type: "flashcard",
+                                    lessonId: currentLesson.id,
+                                    title: `Mastered Flashcard: ${card.front}`,
+                                    detail: card.back
+                                  });
                                   setFlashcardFlipped(false);
                                   setFlashcardIndex((prev) => (prev + 1) % deck.length);
                                 }}
@@ -4506,9 +5331,11 @@ export default function App() {
                               )}
                             </div>
 
-                            {sub.audioUrl && (
-                              <audio controls src={sub.audioUrl} className="h-8 w-full max-w-md" />
-                            )}
+                            <StudentAudioPlayer
+                              audioDataUrl={sub.audioDataUrl}
+                              audioUrl={sub.audioUrl}
+                              className="h-8 w-full max-w-md"
+                            />
 
                             {sub.aiEvaluation && (
                               <div className="bg-white p-3 rounded-xl border border-slate-200 text-xs space-y-1">
@@ -4531,9 +5358,8 @@ export default function App() {
                                 </p>
                                 <p className="text-xs text-blue-100">{sub.teacherFeedback.note}</p>
                                 {sub.teacherFeedback.audioDataUrl && (
-                                  <audio
-                                    controls
-                                    src={sub.teacherFeedback.audioDataUrl}
+                                  <StudentAudioPlayer
+                                    audioDataUrl={sub.teacherFeedback.audioDataUrl}
                                     className="h-8 w-full max-w-md"
                                   />
                                 )}
@@ -4552,7 +5378,7 @@ export default function App() {
       </div>
 
       {/* Student Achievement Certificate Modal */}
-      {showCertificateModal && authSession === "student" && (() => {
+      {showCertificateModal && (authSession === "student" || authSession === "teacher") && (() => {
         const unitLessons = LESSONS.filter((l) => l.level === certificateLevel);
         const gradesMap = activeStudent.lessonGrades || {};
         const completedSet = new Set(activeStudent.completedLessons || []);
