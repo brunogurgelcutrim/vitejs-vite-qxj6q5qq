@@ -540,7 +540,7 @@ const StudentAudioPlayer = ({ audioDataUrl, audioUrl, className = "h-9 w-full ma
       />
       {playError && (
         <p className="text-[11px] text-rose-600 font-bold">
-          This older browser recording format could not be decoded—new recordings now save in universal WAV format.
+          This audio could not be played on this device. Try reloading the page.
         </p>
       )}
     </div>
