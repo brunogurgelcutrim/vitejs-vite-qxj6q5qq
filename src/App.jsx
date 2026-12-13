@@ -3097,6 +3097,52 @@ export default function App() {
     );
   };
 
+
+  // Teacher delete controls: remove anything a student did, or my own reply
+  const deleteStudentItem = (kind, itemId, label) => {
+    if (typeof window !== "undefined" && !window.confirm(`Delete ${label}? This cannot be undone.`)) return;
+    setStudents((prev) =>
+      prev.map((stu) => {
+        if (stu.id !== activeStudent.id) return stu;
+        const updated = {
+          ...stu,
+          submissions: kind === "submission" ? (stu.submissions || []).filter((s) => s.id !== itemId) : stu.submissions,
+          activityLog: kind === "activity" ? (stu.activityLog || []).filter((a) => a.id !== itemId) : stu.activityLog
+        };
+        persistStudentToCloud(updated).then((ok) => {
+          setSaveToast(ok ? "Deleted." : "Could not delete — check connection.");
+          setTimeout(() => setSaveToast(null), 4000);
+        });
+        return updated;
+      })
+    );
+  };
+
+  const deleteTeacherReply = (kind, itemId) => {
+    if (typeof window !== "undefined" && !window.confirm("Delete your voice reply? The student will no longer see it.")) return;
+    setStudents((prev) =>
+      prev.map((stu) => {
+        if (stu.id !== activeStudent.id) return stu;
+        const clear = (item) => {
+          if (item.id !== itemId) return item;
+          const next = { ...item };
+          delete next.teacherFeedback;
+          return next;
+        };
+        const updated = {
+          ...stu,
+          submissions: kind === "submission" ? (stu.submissions || []).map(clear) : stu.submissions,
+          activityLog: kind === "activity" ? (stu.activityLog || []).map(clear) : stu.activityLog
+        };
+        persistStudentToCloud(updated).then((ok) => {
+          setSaveToast(ok ? "Your reply was deleted." : "Could not delete — check connection.");
+          setTimeout(() => setSaveToast(null), 4000);
+        });
+        return updated;
+      })
+    );
+  };
+
   // Auth Handlers
   const handleStudentLogin = (e) => {
     e.preventDefault();
@@ -4276,6 +4322,25 @@ export default function App() {
                                           </div>
                                         )}
 
+                                        <div className="flex flex-wrap gap-2">
+                                          {sub.teacherFeedback && (
+                                            <button
+                                              type="button"
+                                              onClick={() => deleteTeacherReply("submission", sub.id)}
+                                              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-extrabold hover:bg-rose-100"
+                                            >
+                                              <Trash2 className="w-3.5 h-3.5" /> Delete my reply
+                                            </button>
+                                          )}
+                                          <button
+                                            type="button"
+                                            onClick={() => deleteStudentItem("submission", sub.id, "this student recording")}
+                                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-extrabold hover:bg-rose-100"
+                                          >
+                                            <Trash2 className="w-3.5 h-3.5" /> Delete student recording
+                                          </button>
+                                        </div>
+
                                         <div className="pt-2 border-t border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
                                           <input
                                             type="text"
@@ -4425,8 +4490,18 @@ export default function App() {
                                 </div>
                                 <p className="text-slate-600">{act.detail}</p>
                               </div>
-                              <div className="text-[11px] font-bold text-slate-400 shrink-0">
-                                {act.timestamp} • <span className="text-emerald-700">+{act.xp} XP</span>
+                              <div className="flex items-center gap-2 shrink-0">
+                                <span className="text-[11px] font-bold text-slate-400">
+                                  {act.timestamp} • <span className="text-emerald-700">+{act.xp} XP</span>
+                                </span>
+                                <button
+                                  type="button"
+                                  onClick={() => deleteStudentItem("activity", act.id, "this activity")}
+                                  aria-label="Delete activity"
+                                  className="p-1.5 rounded-lg bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
                               </div>
                             </div>
                           );
