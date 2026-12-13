@@ -1938,6 +1938,7 @@ const SpeakingRecorderCard = ({
   );
 
   const mediaRecorderRef = useRef(null);
+  const audioDocCacheRef = useRef({});
   const chunksRef = useRef([]);
   const timerRef = useRef(null);
 
@@ -2370,7 +2371,8 @@ export default function App() {
               const docId = doc.name.split("/").pop();
               return { ...parsed, id: parsed.id || docId };
             });
-            setStudents(loaded);
+            const hydrated = await Promise.all(loaded.map((s) => hydrateStudentAudios(s)));
+            if (isMounted) setStudents(hydrated);
           }
           if (isMounted) setCloudSyncStatus("synced");
         }
@@ -2421,17 +2423,102 @@ export default function App() {
     return Boolean(cachedAudioKeys[cacheKey] || GEMINI_TTS_CACHE.has(cacheKey));
   };
 
+  // Audios live in a subcollection (tb_students/{id}/audios/{audioId}) so the
+  // main student document never hits Firestore's 1 MiB limit — that limit was
+  // silently rejecting saves (including teacher voice replies).
+  const extractAudios = (studentObj) => {
+    const audios = [];
+    const strip = (item, kind) => {
+      if (!item) return item;
+      const next = { ...item };
+      if (next.audioDataUrl && next.audioDataUrl.startsWith("data:")) {
+        const audioId = `${kind}-${next.id}`;
+        audios.push({ audioId, audioDataUrl: next.audioDataUrl });
+        next.audioRef = audioId;
+        delete next.audioDataUrl;
+      }
+      if (next.teacherFeedback && next.teacherFeedback.audioDataUrl && next.teacherFeedback.audioDataUrl.startsWith("data:")) {
+        const audioId = `${kind}-${next.id}-teacher`;
+        audios.push({ audioId, audioDataUrl: next.teacherFeedback.audioDataUrl });
+        next.teacherFeedback = { ...next.teacherFeedback, audioRef: audioId };
+        delete next.teacherFeedback.audioDataUrl;
+      }
+      return next;
+    };
+    const clean = {
+      ...studentObj,
+      submissions: (studentObj.submissions || []).map((s) => strip(s, "sub")),
+      activityLog: (studentObj.activityLog || []).map((a) => strip(a, "act"))
+    };
+    return { clean, audios };
+  };
+
   const persistStudentToCloud = async (studentObj) => {
     try {
-      await fetch(`${FIRESTORE_STUDENTS_URL}/${encodeURIComponent(studentObj.id)}`, {
+      const { clean, audios } = extractAudios(studentObj);
+      for (const a of audios) {
+        if (audioDocCacheRef.current[a.audioId] === a.audioDataUrl) continue;
+        const r = await fetch(
+          `${FIRESTORE_STUDENTS_URL}/${encodeURIComponent(studentObj.id)}/audios/${encodeURIComponent(a.audioId)}`,
+          {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(toFirestoreFields({ audioDataUrl: a.audioDataUrl }))
+          }
+        );
+        if (!r.ok) throw new Error(`audio save failed: ${r.status}`);
+        audioDocCacheRef.current[a.audioId] = a.audioDataUrl;
+      }
+      const res = await fetch(`${FIRESTORE_STUDENTS_URL}/${encodeURIComponent(studentObj.id)}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(toFirestoreFields(studentObj))
+        body: JSON.stringify(toFirestoreFields(clean))
       });
+      if (!res.ok) throw new Error(`student save failed: ${res.status}`);
       setCloudSyncStatus("synced");
+      return true;
     } catch (e) {
       setCloudSyncStatus("offline");
+      return false;
     }
+  };
+
+  const hydrateStudentAudios = async (stu) => {
+    const needed = [];
+    const collect = (item) => {
+      if (!item) return;
+      if (item.audioRef && !item.audioDataUrl) needed.push(item.audioRef);
+      if (item.teacherFeedback && item.teacherFeedback.audioRef && !item.teacherFeedback.audioDataUrl)
+        needed.push(item.teacherFeedback.audioRef);
+    };
+    (stu.submissions || []).forEach(collect);
+    (stu.activityLog || []).forEach(collect);
+    for (const audioId of needed) {
+      if (audioDocCacheRef.current[audioId]) continue;
+      try {
+        const r = await fetch(
+          `${FIRESTORE_STUDENTS_URL}/${encodeURIComponent(stu.id)}/audios/${encodeURIComponent(audioId)}`
+        );
+        if (r.ok) {
+          const parsed = fromFirestoreDocument(await r.json());
+          if (parsed.audioDataUrl) audioDocCacheRef.current[audioId] = parsed.audioDataUrl;
+        }
+      } catch (e) {}
+    }
+    const fill = (item) => {
+      if (!item) return item;
+      const next = { ...item };
+      if (next.audioRef && !next.audioDataUrl && audioDocCacheRef.current[next.audioRef])
+        next.audioDataUrl = audioDocCacheRef.current[next.audioRef];
+      if (next.teacherFeedback && next.teacherFeedback.audioRef && !next.teacherFeedback.audioDataUrl && audioDocCacheRef.current[next.teacherFeedback.audioRef])
+        next.teacherFeedback = { ...next.teacherFeedback, audioDataUrl: audioDocCacheRef.current[next.teacherFeedback.audioRef] };
+      return next;
+    };
+    return {
+      ...stu,
+      submissions: (stu.submissions || []).map(fill),
+      activityLog: (stu.activityLog || []).map(fill)
+    };
   };
 
   const removeStudentFromCloud = async (studentId) => {
