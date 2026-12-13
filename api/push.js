@@ -1,4 +1,5 @@
-import webpush from "web-push";
+import { createRequire } from "module";
+const webpush = createRequire(import.meta.url)("web-push");
 
 export default async function handler(req, res) {
   try {
