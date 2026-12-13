@@ -13,7 +13,7 @@
     "lucide-react": "latest",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
-    "web-push": "^4.0.0"
+    "web-push": "^3.6.7"
   },
   "devDependencies": {
     "@types/react": "^19.3.3",
