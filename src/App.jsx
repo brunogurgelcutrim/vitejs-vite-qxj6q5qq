@@ -74,12 +74,12 @@ const LessonIcon = ({ name, className = "" }) => (
 // ============================================================================
 // TEACHER BRUNO BRAND IDENTITY (NAVY #0E234B + GOLD #FFC72C + WINKING LOGO)
 // ============================================================================
-const TeacherBrunoLogo = ({ className = "w-11 h-12", showText = false }) => (
-  <span className={`inline-flex flex-col items-center justify-center select-none ${className}`} aria-label="Teacher Bruno Logo">
+const TeacherBrunoLogo = ({ className = "h-12", showText = false }) => (
+  <span className={`inline-flex flex-col items-center justify-center select-none shrink-0 ${className}`} aria-label="Teacher Bruno Logo">
     <img
       src="/teacher-bruno-logo-full.png"
       alt="Teacher Bruno"
-      className="w-full h-full object-contain"
+      className="h-full w-auto object-contain"
       draggable="false"
     />
     {showText && (
@@ -2087,7 +2087,7 @@ const SpeakingRecorderCard = ({
             ✅ You already answered this — your work is saved here forever
           </p>
           {myPreviousAnswers.map((sub) => (
-            <div key={sub.id} className="bg-white rounded-xl border border-emerald-100 p-3.5 space-y-2 text-left">
+            <div key={sub.id} id={`answer-${sub.id}`} className="bg-white rounded-xl border border-emerald-100 p-3.5 space-y-2 text-left scroll-mt-24">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-extrabold text-[#0E234B]">🎙️ Your recording • {sub.submittedAt}</span>
                 {sub.aiEvaluation && (
@@ -3101,11 +3101,42 @@ export default function App() {
     if (!stu) return [];
     const fromSubs = (stu.submissions || [])
       .filter((s) => s.teacherFeedback)
-      .map((s) => ({ id: `sub-${s.id}`, title: s.promptTitle || "Speaking recording", note: s.teacherFeedback.note, sentAt: s.teacherFeedback.sentAt, unread: s.teacherFeedback.seenByStudent !== true }));
+      .map((s) => ({ id: `sub-${s.id}`, itemId: s.id, kind: "submission", lessonId: s.lessonId, title: s.promptTitle || "Speaking recording", note: s.teacherFeedback.note, sentAt: s.teacherFeedback.sentAt, unread: s.teacherFeedback.seenByStudent !== true }));
     const fromActs = (stu.activityLog || [])
       .filter((a) => a.teacherFeedback)
-      .map((a) => ({ id: `act-${a.id}`, title: a.title || "Activity", note: a.teacherFeedback.note, sentAt: a.teacherFeedback.sentAt, unread: a.teacherFeedback.seenByStudent !== true }));
+      .map((a) => ({ id: `act-${a.id}`, itemId: a.id, kind: "activity", lessonId: a.lessonId, title: a.title || "Activity", note: a.teacherFeedback.note, sentAt: a.teacherFeedback.sentAt, unread: a.teacherFeedback.seenByStudent !== true }));
     return [...fromSubs, ...fromActs];
+  };
+
+
+  const openNotification = (n) => {
+    setShowNotifications(false);
+    const lesson = LESSONS.find((l) => l.id === n.lessonId);
+    if (lesson) {
+      setSelectedLevelFilter(lesson.level);
+      setCurrentLessonId(lesson.id);
+    }
+    // mark only this one as read
+    setStudents((prev) =>
+      prev.map((stu) => {
+        if (stu.id !== activeStudent.id) return stu;
+        const mark = (item) =>
+          item.id === n.itemId && item.teacherFeedback
+            ? { ...item, teacherFeedback: { ...item.teacherFeedback, seenByStudent: true } }
+            : item;
+        const updated = {
+          ...stu,
+          submissions: (stu.submissions || []).map(mark),
+          activityLog: (stu.activityLog || []).map(mark)
+        };
+        persistStudentToCloud(updated);
+        return updated;
+      })
+    );
+    setTimeout(() => {
+      const el = document.getElementById(`answer-${n.itemId}`);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
+    }, 450);
   };
 
   const markTeacherRepliesSeen = () => {
@@ -3227,16 +3258,11 @@ export default function App() {
         <header className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-8 pt-5 pb-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="h-16 sm:h-20 shrink-0 flex items-center">
-              <TeacherBrunoLogo className="w-full h-full text-white" />
+              <TeacherBrunoLogo className="h-full" />
             </div>
-            <div>
-              <span className="font-black tracking-wider text-lg sm:text-2xl uppercase block leading-none text-white">
-                TEACHER BRUNO
-              </span>
-              <span className="text-xs sm:text-sm text-[#FFC72C] font-extrabold">
-                English Conversation Academy
-              </span>
-            </div>
+            <span className="hidden sm:block text-sm text-[#FFC72C] font-extrabold leading-tight">
+              English Conversation<br />Academy
+            </span>
           </div>
 
           <div className="flex items-center gap-1.5 bg-[#0E234B]/90 border border-white/20 px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-extrabold text-[#FFC72C] shadow-sm shrink-0">
@@ -3536,16 +3562,11 @@ export default function App() {
         <div className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5">
             <div className="h-12 sm:h-14 shrink-0 flex items-center">
-              <TeacherBrunoLogo className="w-full h-full text-white" />
+              <TeacherBrunoLogo className="h-full" />
             </div>
-            <div>
-              <h1 className="font-black text-sm sm:text-base tracking-wide uppercase leading-none text-white">
-                TEACHER BRUNO
-              </h1>
-              <p className="text-[11px] sm:text-xs text-[#FFC72C] font-extrabold mt-0.5">
-                {authSession === "teacher" ? "Teacher Bruno Admin Portal" : activeStudent.name}
-              </p>
-            </div>
+            <p className="hidden sm:block text-xs text-[#FFC72C] font-extrabold leading-tight">
+              {authSession === "teacher" ? "Admin Portal" : activeStudent.name}
+            </p>
           </div>
 
           {/* Center Controls */}
@@ -3643,7 +3664,12 @@ export default function App() {
                         </p>
                       ) : (
                         getAllTeacherReplies(activeStudent).map((n) => (
-                          <div key={n.id} className={`px-4 py-3 flex gap-3 ${n.unread ? "bg-amber-50" : "bg-white"}`}>
+                          <button
+                            key={n.id}
+                            type="button"
+                            onClick={() => openNotification(n)}
+                            className={`w-full text-left px-4 py-3 flex gap-3 hover:bg-amber-100 transition-colors ${n.unread ? "bg-amber-50" : "bg-white"}`}
+                          >
                             <span className="text-lg shrink-0">🎧</span>
                             <div className="min-w-0">
                               <p className="text-xs font-extrabold">
@@ -3651,9 +3677,9 @@ export default function App() {
                                 {n.unread && <span className="ml-2 px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[9px] font-black align-middle">NEW</span>}
                               </p>
                               <p className="text-xs text-slate-600 mt-0.5">{n.note}</p>
-                              <p className="text-[10px] text-slate-400 font-bold mt-1">{n.sentAt} • Open the lesson to listen</p>
+                              <p className="text-[10px] text-slate-400 font-bold mt-1">{n.sentAt} • Tap to listen to Teacher Bruno's reply</p>
                             </div>
-                          </div>
+                          </button>
                         ))
                       )}
                     </div>
@@ -6315,7 +6341,7 @@ export default function App() {
               <div className="border-4 border-double border-[#0E234B] rounded-2xl p-5 sm:p-7 bg-gradient-to-b from-slate-50 via-white to-amber-50/30 space-y-5 text-center">
                 <div className="flex flex-col items-center space-y-2">
                   <div className="h-24 flex items-center justify-center">
-                    <TeacherBrunoLogo className="w-full h-full text-white" />
+                    <TeacherBrunoLogo className="h-full" />
                   </div>
                   <p className="text-[11px] font-black uppercase tracking-widest text-[#0E234B]">
                     Teacher Bruno • English Conversation Academy
