@@ -2362,6 +2362,19 @@ export default function App() {
     let isMounted = true;
     const syncFromCloud = async () => {
       try {
+        // Settings first: teacher login must never wait on student audio hydration
+        try {
+          const settingsRes = await fetch(FIRESTORE_ADMIN_URL);
+          if (settingsRes.ok) {
+            const sDoc = await settingsRes.json();
+            const parsedSettings = fromFirestoreDocument(sDoc);
+            if (isMounted && parsedSettings.teacherPassword) setTeacherPassword(parsedSettings.teacherPassword);
+            if (isMounted && parsedSettings.geminiApiKey) {
+              setCustomGeminiKey(parsedSettings.geminiApiKey);
+              if (typeof window !== "undefined") window.__TEACHER_BRUNO_GEMINI_KEY = parsedSettings.geminiApiKey;
+            }
+          }
+        } catch (e) {}
         const res = await fetch(`${FIRESTORE_STUDENTS_URL}?pageSize=100`);
         if (res.ok) {
           const data = await res.json();
