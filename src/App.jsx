@@ -2781,7 +2781,9 @@ export default function App() {
                     teacherFeedback: {
                       audioDataUrl: dataUrl,
                       note: teacherNoteText.trim() || "Listen to Teacher Bruno's pronunciation & grammar tip!",
-                      sentAt: new Date().toLocaleDateString()
+                      sentAt: new Date().toLocaleDateString(),
+                      sentAtISO: new Date().toISOString(),
+                      seenByStudent: false
                     }
                   }
                 : sub
@@ -2838,7 +2840,9 @@ export default function App() {
                       note:
                         teacherActivityNoteText.trim() ||
                         "Ouça o áudio do Teacher Bruno com dicas de melhoria para esta questão!",
-                      sentAt: new Date().toLocaleDateString()
+                      sentAt: new Date().toLocaleDateString(),
+                      sentAtISO: new Date().toISOString(),
+                      seenByStudent: false
                     }
                   }
                 : act
@@ -2864,6 +2868,38 @@ export default function App() {
       teacherActivityRecorderRef.current.stop();
     }
     setIsTeacherActivityRecording(false);
+  };
+
+
+  // --- Teacher reply notifications ---
+  const getUnreadTeacherReplies = (stu) => {
+    if (!stu) return [];
+    const fromSubs = (stu.submissions || [])
+      .filter((s) => s.teacherFeedback && s.teacherFeedback.seenByStudent !== true)
+      .map((s) => ({ kind: "submission", id: s.id, lessonTitle: s.lessonTitle || s.lessonId || "your lesson", note: s.teacherFeedback.note, sentAt: s.teacherFeedback.sentAt }));
+    const fromActs = (stu.activityLog || [])
+      .filter((a) => a.teacherFeedback && a.teacherFeedback.seenByStudent !== true)
+      .map((a) => ({ kind: "activity", id: a.id, lessonTitle: a.lessonTitle || a.lessonId || "your activity", note: a.teacherFeedback.note, sentAt: a.teacherFeedback.sentAt }));
+    return [...fromSubs, ...fromActs];
+  };
+
+  const markTeacherRepliesSeen = () => {
+    setStudents((prev) =>
+      prev.map((stu) => {
+        if (stu.id !== activeStudent.id) return stu;
+        const updated = {
+          ...stu,
+          submissions: (stu.submissions || []).map((s) =>
+            s.teacherFeedback ? { ...s, teacherFeedback: { ...s.teacherFeedback, seenByStudent: true } } : s
+          ),
+          activityLog: (stu.activityLog || []).map((a) =>
+            a.teacherFeedback ? { ...a, teacherFeedback: { ...a.teacherFeedback, seenByStudent: true } } : a
+          )
+        };
+        persistStudentToCloud(updated);
+        return updated;
+      })
+    );
   };
 
   // Auth Handlers
@@ -2937,6 +2973,26 @@ export default function App() {
             <span>A1 • A2 • B1 • B2 • C1</span>
           </div>
         </header>
+
+      {authSession === "student" && getUnreadTeacherReplies(activeStudent).length > 0 && (
+        <div className="bg-[#FFC72C] text-[#0E234B] px-4 py-3 shadow-md">
+          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm font-extrabold flex items-center gap-2">
+              <span className="relative flex h-3 w-3">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#0E234B] opacity-60"></span>
+                <span className="relative inline-flex rounded-full h-3 w-3 bg-[#0E234B]"></span>
+              </span>
+              Teacher Bruno replied to you! {getUnreadTeacherReplies(activeStudent).length} new voice message{getUnreadTeacherReplies(activeStudent).length > 1 ? "s" : ""} waiting — open the Speaking Studio to listen.
+            </p>
+            <button
+              onClick={markTeacherRepliesSeen}
+              className="text-xs font-black bg-[#0E234B] text-[#FFC72C] px-3 py-1.5 rounded-xl hover:bg-[#0A1B3A] transition-colors"
+            >
+              Got it!
+            </button>
+          </div>
+        </div>
+      )}
 
         <main className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-8 py-6 sm:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
           <div className="lg:col-span-7 space-y-5 sm:space-y-6 bg-[#0E234B]/85 lg:bg-transparent p-5 sm:p-0 rounded-3xl border border-white/10 lg:border-none">
