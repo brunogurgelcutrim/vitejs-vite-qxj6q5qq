@@ -2456,6 +2456,13 @@ export default function App() {
   const persistInFlightRef = useRef(0);
   const audioDocCacheRef = useRef({});
   const [saveToast, setSaveToast] = useState(null);
+  useEffect(() => {
+    if (!saveToast) return;
+    const t = setTimeout(() => setSaveToast(null), 3500);
+    const dismiss = () => setSaveToast(null);
+    window.addEventListener("pointerdown", dismiss);
+    return () => { clearTimeout(t); window.removeEventListener("pointerdown", dismiss); };
+  }, [saveToast]);
   const [showNotifications, setShowNotifications] = useState(false);
   const [pushEnabled, setPushEnabled] = useState(
     typeof Notification !== "undefined" && Notification.permission === "granted"
