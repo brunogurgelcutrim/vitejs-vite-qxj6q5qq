@@ -66,83 +66,16 @@ const LessonIcon = ({ name, className = "" }) => (
 );
 
 // ============================================================================
-// TEACHER BRUNO BRAND IDENTITY (NAVY #0D2558 + GOLD #FFD11A + WINKING LOGO)
+// TEACHER BRUNO BRAND IDENTITY (NAVY #0E234B + GOLD #FFC72C + WINKING LOGO)
 // ============================================================================
 const TeacherBrunoLogo = ({ className = "w-11 h-12", showText = false }) => (
   <span className={`inline-flex flex-col items-center justify-center select-none ${className}`} aria-label="Teacher Bruno Logo">
-    <svg
-      viewBox="0 0 120 120"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      className="w-full h-full"
-    >
-      {/* Top Head Arch (breaks cleanly at the glasses temples) */}
-      <path
-        d="M23 41C28 22 42 12 60 12C78 12 92 22 97 41"
-        stroke="currentColor"
-        strokeWidth="7.5"
-        strokeLinecap="round"
-      />
-      {/* Glasses Outer Frame & Temple Hinges */}
-      <path
-        d="M11 45H16M104 45H109"
-        stroke="currentColor"
-        strokeWidth="7.5"
-        strokeLinecap="round"
-      />
-      {/* Left Eyeglass Lens Frame */}
-      <path
-        d="M16 44C16 40.5 18.8 38 22.5 38H47C50.5 38 53 40.5 53 44V54C53 62.5 46.5 68 36 68H31C21.5 68 16 62.5 16 54V44Z"
-        stroke="currentColor"
-        strokeWidth="7"
-        strokeLinejoin="round"
-      />
-      {/* Right Eyeglass Lens Frame */}
-      <path
-        d="M67 44C67 40.5 69.5 38 73 38H97.5C101.2 38 104 40.5 104 44V54C104 62.5 98.5 68 89 68H84C73.5 68 67 62.5 67 54V44Z"
-        stroke="currentColor"
-        strokeWidth="7"
-        strokeLinejoin="round"
-      />
-      {/* Nose Bridge */}
-      <path
-        d="M53 47C56.5 44.5 63.5 44.5 67 47"
-        stroke="currentColor"
-        strokeWidth="7"
-        strokeLinecap="round"
-      />
-      {/* Left Lens: Happy Closed Winking Arc */}
-      <path
-        d="M27.5 53.5C30.5 48.5 38.5 48.5 41.5 53.5"
-        stroke="currentColor"
-        strokeWidth="5.5"
-        strokeLinecap="round"
-      />
-      {/* Right Lens: Open Ring Eye with Pupil & Catchlight */}
-      <circle
-        cx="85.5"
-        cy="52.5"
-        r="9.5"
-        stroke="currentColor"
-        strokeWidth="5"
-      />
-      <circle cx="85" cy="53" r="4.5" fill="currentColor" />
-      <circle cx="88" cy="49.5" r="2" fill="#0D2558" />
-      {/* Confident Curved Smile */}
-      <path
-        d="M42 78C48.5 86.5 71.5 86.5 78 78"
-        stroke="currentColor"
-        strokeWidth="7"
-        strokeLinecap="round"
-      />
-      {/* Bottom Chin / Jawline U-Curve */}
-      <path
-        d="M23 68C25.5 92 40.5 106 60 106C79.5 106 94.5 92 97 68"
-        stroke="currentColor"
-        strokeWidth="7.5"
-        strokeLinecap="round"
-      />
-    </svg>
+    <img
+      src="/teacher-bruno-logo.png"
+      alt="Teacher Bruno"
+      className="w-full h-full object-contain"
+      draggable="false"
+    />
     {showText && (
       <span className="mt-1 text-[10px] font-black tracking-wider uppercase leading-tight text-center">
         TEACHER
@@ -168,10 +101,10 @@ const TeacherBrunoBrandWaves = () => (
     {/* Iconic Golden-Yellow Flowing Wave on Right */}
     <path
       d="M225 320 C340 225, 520 275, 670 185 C785 115, 860 135, 955 95 C1015 70, 965 25, 1015 0 L1440 0 L1440 320 Z"
-      fill="#FFD11A"
+      fill="#FFC72C"
     />
     {/* Bottom Gold Accent Strip */}
-    <rect x="0" y="311" width="1440" height="9" fill="#F5B800" />
+    <rect x="0" y="311" width="1440" height="9" fill="#FFC72C" />
   </svg>
 );
 
@@ -2111,21 +2044,21 @@ const SpeakingRecorderCard = ({
   return (
     <div className="space-y-3">
       {promptQuestion && (
-        <div className="bg-[#0D2558]/5 border border-[#0D2558]/15 rounded-xl p-3.5 space-y-2 text-xs sm:text-sm text-[#0D2558]">
+        <div className="bg-[#0E234B]/5 border border-[#0E234B]/15 rounded-xl p-3.5 space-y-2 text-xs sm:text-sm text-[#0E234B]">
           <p className="font-bold">Prompt: "{promptQuestion}"</p>
-          <div className="bg-amber-50/90 border border-[#FFD11A] rounded-xl p-3 space-y-1.5 text-xs">
-            <p className="font-extrabold text-[#0D2558]">
+          <div className="bg-amber-50/90 border border-[#FFC72C] rounded-xl p-3 space-y-1.5 text-xs">
+            <p className="font-extrabold text-[#0E234B]">
               💡 Tip on What to Say: <span className="font-medium text-slate-700">{guidance.tip}</span>
             </p>
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1">
               <p className="text-slate-700 italic">
-                <strong className="not-italic text-[#0D2558]">Example Starter:</strong> "{guidance.starter}"
+                <strong className="not-italic text-[#0E234B]">Example Starter:</strong> "{guidance.starter}"
               </p>
               {onPlayVoice && (
                 <button
                   type="button"
                   onClick={() => onPlayVoice(guidance.starter, `tip-starter-${lessonId}-${promptTitle}`)}
-                  className="px-2.5 py-1 rounded-lg bg-[#0D2558] text-[#FFD11A] text-[11px] font-extrabold inline-flex items-center gap-1 shrink-0 self-start sm:self-center"
+                  className="px-2.5 py-1 rounded-lg bg-[#0E234B] text-[#FFC72C] text-[11px] font-extrabold inline-flex items-center gap-1 shrink-0 self-start sm:self-center"
                 >
                   <Volume2 className="w-3 h-3" /> Hear Example (AI)
                 </button>
@@ -2160,7 +2093,7 @@ const SpeakingRecorderCard = ({
             <button
               type="button"
               onClick={handleStopRecording}
-              className="w-full sm:w-auto justify-center inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#0D2558] hover:bg-[#16387d] text-white font-bold text-sm shadow-md"
+              className="w-full sm:w-auto justify-center inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#0E234B] hover:bg-[#16387d] text-white font-bold text-sm shadow-md"
             >
               <Square className="w-4 h-4" /> Stop Recording
             </button>
@@ -2209,7 +2142,7 @@ const SpeakingRecorderCard = ({
           <div className="w-full text-left space-y-3">
             {/* Replayable Student Audio Bar */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
-              <div className="flex items-center gap-2 text-xs font-black text-[#0D2558]">
+              <div className="flex items-center gap-2 text-xs font-black text-[#0E234B]">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                 <span>Your Recording ({formatTimer(submittedResult.durationSeconds)}) — Listen Again:</span>
               </div>
@@ -2222,9 +2155,9 @@ const SpeakingRecorderCard = ({
 
             {/* AI Feedback & Improvement Tips Directly Below Audio */}
             {submittedResult.aiEvaluation && (
-              <div className="bg-gradient-to-br from-[#0D2558]/5 via-white to-emerald-50/60 border-2 border-[#0D2558]/20 rounded-2xl p-4 space-y-3">
+              <div className="bg-gradient-to-br from-[#0E234B]/5 via-white to-emerald-50/60 border-2 border-[#0E234B]/20 rounded-2xl p-4 space-y-3">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-black uppercase tracking-wider text-[#0D2558] flex items-center gap-1.5">
+                  <span className="text-xs font-black uppercase tracking-wider text-[#0E234B] flex items-center gap-1.5">
                     <Sparkles className="w-4 h-4 text-emerald-600" /> AI Coach Feedback & How to Improve
                   </span>
                   <span className="px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-black">
@@ -2251,7 +2184,7 @@ const SpeakingRecorderCard = ({
                   </p>
                   {submittedResult.aiEvaluation.correctedSentence && (
                     <div className="pt-2 mt-1 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                      <p className="text-[#0D2558] font-extrabold">
+                      <p className="text-[#0E234B] font-extrabold">
                         ✨ Better / Native-Sounding Version: "{submittedResult.aiEvaluation.correctedSentence}"
                       </p>
                       {onPlayVoice && (
@@ -2263,7 +2196,7 @@ const SpeakingRecorderCard = ({
                               `ai-better-${submittedResult.id}`
                             )
                           }
-                          className="px-3 py-1.5 rounded-xl bg-[#0D2558] text-[#FFD11A] text-[11px] font-extrabold inline-flex items-center gap-1 shrink-0 self-start sm:self-center"
+                          className="px-3 py-1.5 rounded-xl bg-[#0E234B] text-[#FFC72C] text-[11px] font-extrabold inline-flex items-center gap-1 shrink-0 self-start sm:self-center"
                         >
                           <Volume2 className="w-3.5 h-3.5" /> Hear Native Version (AI)
                         </button>
@@ -2274,7 +2207,7 @@ const SpeakingRecorderCard = ({
 
                 {/* Try Again Prompt */}
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
-                  <p className="text-xs font-extrabold text-[#0D2558]">
+                  <p className="text-xs font-extrabold text-[#0E234B]">
                     💬 Would you like to try again using the tip above to boost your score?
                   </p>
                   <button
@@ -2981,39 +2914,39 @@ export default function App() {
   // ==========================================================================
   if (!authSession) {
     return (
-      <div className="min-h-screen w-full overflow-x-hidden bg-[#0D2558] text-white relative flex flex-col justify-between">
+      <div className="min-h-screen w-full overflow-x-hidden bg-[#0E234B] text-white relative flex flex-col justify-between">
         <TeacherBrunoBrandWaves />
 
         <header className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-8 pt-5 pb-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#0D2558] border-2 border-white/20 text-white flex items-center justify-center shadow-lg p-1.5 shrink-0">
+            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#0E234B] border-2 border-white/20 text-white flex items-center justify-center shadow-lg p-1.5 shrink-0">
               <TeacherBrunoLogo className="w-full h-full text-white" />
             </div>
             <div>
               <span className="font-black tracking-wider text-lg sm:text-2xl uppercase block leading-none text-white">
                 TEACHER BRUNO
               </span>
-              <span className="text-xs sm:text-sm text-[#FFD11A] font-extrabold">
+              <span className="text-xs sm:text-sm text-[#FFC72C] font-extrabold">
                 English Conversation Academy
               </span>
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 bg-[#0D2558]/90 border border-white/20 px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-extrabold text-[#FFD11A] shadow-sm shrink-0">
-            <Sparkles className="w-3.5 h-3.5 text-[#FFD11A]" />
+          <div className="flex items-center gap-1.5 bg-[#0E234B]/90 border border-white/20 px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-extrabold text-[#FFC72C] shadow-sm shrink-0">
+            <Sparkles className="w-3.5 h-3.5 text-[#FFC72C]" />
             <span>A1 • A2 • B1 • B2 • C1</span>
           </div>
         </header>
 
         <main className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-8 py-6 sm:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          <div className="lg:col-span-7 space-y-5 sm:space-y-6 bg-[#0D2558]/85 lg:bg-transparent p-5 sm:p-0 rounded-3xl border border-white/10 lg:border-none">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FFD11A] text-[#0D2558] text-[11px] sm:text-xs font-black uppercase tracking-wider shadow-sm">
+          <div className="lg:col-span-7 space-y-5 sm:space-y-6 bg-[#0E234B]/85 lg:bg-transparent p-5 sm:p-0 rounded-3xl border border-white/10 lg:border-none">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#FFC72C] text-[#0E234B] text-[11px] sm:text-xs font-black uppercase tracking-wider shadow-sm">
               <Mic className="w-3.5 h-3.5" /> Interactive Speaking & Listening Platform
             </div>
 
             <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight text-white">
               Speak English with{" "}
-              <span className="text-[#FFD11A] underline decoration-[#FFD11A]/60 underline-offset-8">
+              <span className="text-[#FFC72C] underline decoration-[#FFC72C]/60 underline-offset-8">
                 Confidence
               </span>{" "}
               Every Single Week.
@@ -3026,8 +2959,8 @@ export default function App() {
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1 max-w-2xl">
-              <div className="bg-[#091A3E]/90 border border-white/15 rounded-2xl p-4">
-                <div className="w-9 h-9 rounded-xl bg-[#FFD11A]/20 text-[#FFD11A] flex items-center justify-center mb-2">
+              <div className="bg-[#0A1B3A]/90 border border-white/15 rounded-2xl p-4">
+                <div className="w-9 h-9 rounded-xl bg-[#FFC72C]/20 text-[#FFC72C] flex items-center justify-center mb-2">
                   <BookOpen className="w-5 h-5" />
                 </div>
                 <h3 className="font-extrabold text-sm text-white">50 Structured Lessons</h3>
@@ -3036,8 +2969,8 @@ export default function App() {
                 </p>
               </div>
 
-              <div className="bg-[#091A3E]/90 border border-white/15 rounded-2xl p-4">
-                <div className="w-9 h-9 rounded-xl bg-[#FFD11A]/20 text-[#FFD11A] flex items-center justify-center mb-2">
+              <div className="bg-[#0A1B3A]/90 border border-white/15 rounded-2xl p-4">
+                <div className="w-9 h-9 rounded-xl bg-[#FFC72C]/20 text-[#FFC72C] flex items-center justify-center mb-2">
                   <Mic className="w-5 h-5" />
                 </div>
                 <h3 className="font-extrabold text-sm text-white">Voice & AI Grader</h3>
@@ -3046,8 +2979,8 @@ export default function App() {
                 </p>
               </div>
 
-              <div className="bg-[#091A3E]/90 border border-white/15 rounded-2xl p-4">
-                <div className="w-9 h-9 rounded-xl bg-[#FFD11A]/20 text-[#FFD11A] flex items-center justify-center mb-2">
+              <div className="bg-[#0A1B3A]/90 border border-white/15 rounded-2xl p-4">
+                <div className="w-9 h-9 rounded-xl bg-[#FFC72C]/20 text-[#FFC72C] flex items-center justify-center mb-2">
                   <Trophy className="w-5 h-5" />
                 </div>
                 <h3 className="font-extrabold text-sm text-white">XP, Ranks & Streaks</h3>
@@ -3059,7 +2992,7 @@ export default function App() {
           </div>
 
           <div className="lg:col-span-5">
-            <div className="bg-white text-slate-800 rounded-3xl shadow-2xl border-4 border-[#0D2558] p-5 sm:p-8 space-y-5">
+            <div className="bg-white text-slate-800 rounded-3xl shadow-2xl border-4 border-[#0E234B] p-5 sm:p-8 space-y-5">
               <div className="grid grid-cols-2 gap-1.5 bg-slate-100 p-1.5 rounded-2xl border border-slate-200">
                 <button
                   type="button"
@@ -3069,7 +3002,7 @@ export default function App() {
                   }}
                   className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all ${
                     loginRoleTab === "student"
-                      ? "bg-[#0D2558] text-[#FFD11A] shadow-sm"
+                      ? "bg-[#0E234B] text-[#FFC72C] shadow-sm"
                       : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
@@ -3083,7 +3016,7 @@ export default function App() {
                   }}
                   className={`py-2.5 px-3 rounded-xl text-xs sm:text-sm font-extrabold flex items-center justify-center gap-2 transition-all ${
                     loginRoleTab === "teacher"
-                      ? "bg-[#0D2558] text-[#FFD11A] shadow-sm"
+                      ? "bg-[#0E234B] text-[#FFC72C] shadow-sm"
                       : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
@@ -3100,7 +3033,7 @@ export default function App() {
               {loginRoleTab === "student" ? (
                 <form onSubmit={handleStudentLogin} className="space-y-4">
                   <div>
-                    <h2 className="text-xl font-black text-[#0D2558]">Welcome Back, Student!</h2>
+                    <h2 className="text-xl font-black text-[#0E234B]">Welcome Back, Student!</h2>
                     <p className="text-xs text-slate-500 mt-0.5">
                       Enter your name and personal student password to open your lessons.
                     </p>
@@ -3116,7 +3049,7 @@ export default function App() {
                       value={loginStudentName}
                       onChange={(e) => setLoginStudentName(e.target.value)}
                       placeholder="Enter your full name (e.g., Ana Clara)"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-[#0D2558]"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold text-slate-800 bg-white focus:outline-none focus:ring-2 focus:ring-[#0E234B]"
                     />
                   </div>
 
@@ -3131,7 +3064,7 @@ export default function App() {
                         value={loginStudentPin}
                         onChange={(e) => setLoginStudentPin(e.target.value)}
                         placeholder="Enter your password"
-                        className="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0D2558]"
+                        className="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0E234B]"
                       />
                       <button
                         type="button"
@@ -3145,7 +3078,7 @@ export default function App() {
 
                   <button
                     type="submit"
-                    className="w-full py-3.5 px-5 rounded-xl bg-[#0D2558] hover:bg-[#173b85] text-[#FFD11A] font-extrabold text-sm shadow-md flex items-center justify-center gap-2 transition-all"
+                    className="w-full py-3.5 px-5 rounded-xl bg-[#0E234B] hover:bg-[#14336B] text-[#FFC72C] font-extrabold text-sm shadow-md flex items-center justify-center gap-2 transition-all"
                   >
                     <span>Enter My Classroom</span>
                     <ArrowRight className="w-4 h-4" />
@@ -3154,7 +3087,7 @@ export default function App() {
               ) : (
                 <form onSubmit={handleTeacherLogin} className="space-y-4">
                   <div>
-                    <h2 className="text-xl font-black text-[#0D2558]">Teacher Bruno Login</h2>
+                    <h2 className="text-xl font-black text-[#0E234B]">Teacher Bruno Login</h2>
                     <p className="text-xs text-slate-500 mt-0.5">
                       Manage students, open or lock lessons (A1–C1), and review student voice recordings.
                     </p>
@@ -3171,7 +3104,7 @@ export default function App() {
                         value={loginTeacherPassword}
                         onChange={(e) => setLoginTeacherPassword(e.target.value)}
                         placeholder="Enter Teacher Bruno password"
-                        className="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0D2558]"
+                        className="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0E234B]"
                       />
                       <button
                         type="button"
@@ -3185,7 +3118,7 @@ export default function App() {
 
                   <button
                     type="submit"
-                    className="w-full py-3.5 px-5 rounded-xl bg-[#FFD11A] hover:bg-yellow-300 text-[#0D2558] font-black text-sm shadow-md flex items-center justify-center gap-2 transition-all"
+                    className="w-full py-3.5 px-5 rounded-xl bg-[#FFC72C] hover:bg-yellow-300 text-[#0E234B] font-black text-sm shadow-md flex items-center justify-center gap-2 transition-all"
                   >
                     <KeyRound className="w-4 h-4" />
                     <span>Access Teacher Dashboard</span>
@@ -3197,10 +3130,10 @@ export default function App() {
         </main>
 
         <footer className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs font-bold">
-          <span className="text-blue-200 bg-[#0D2558]/80 px-3 py-1 rounded-full">
+          <span className="text-blue-200 bg-[#0E234B]/80 px-3 py-1 rounded-full">
             © {new Date().getFullYear()} Teacher Bruno • English Conversation Academy
           </span>
-          <span className="text-[#0D2558] bg-[#FFD11A] px-3 py-1 rounded-full shadow-xs">
+          <span className="text-[#0E234B] bg-[#FFC72C] px-3 py-1 rounded-full shadow-xs">
             Interactive Speaking & AI Coaching Platform
           </span>
         </footer>
@@ -3221,30 +3154,30 @@ export default function App() {
   return (
     <div className="min-h-screen w-full overflow-x-hidden bg-slate-50 text-slate-800 flex flex-col">
       {loadingAudioState && (
-        <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-sm bg-[#0D2558] text-white border-2 border-[#FFD11A] px-4 py-3.5 rounded-2xl shadow-2xl space-y-2">
+        <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-sm bg-[#0E234B] text-white border-2 border-[#FFC72C] px-4 py-3.5 rounded-2xl shadow-2xl space-y-2">
           <div className="flex items-center justify-between gap-3">
             <div className="flex items-center gap-2">
               <span className="inline-flex items-end gap-0.5 h-4">
-                <span className="w-1 h-2 bg-[#FFD11A] rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
-                <span className="w-1 h-4 bg-[#FFD11A] rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
-                <span className="w-1 h-2.5 bg-[#FFD11A] rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
+                <span className="w-1 h-2 bg-[#FFC72C] rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
+                <span className="w-1 h-4 bg-[#FFC72C] rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
+                <span className="w-1 h-2.5 bg-[#FFC72C] rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
               </span>
               <span className="text-xs font-extrabold text-white">Generating Gemini AI Voice...</span>
             </div>
-            <span className="text-xs font-black text-[#FFD11A] tabular-nums">
+            <span className="text-xs font-black text-[#FFC72C] tabular-nums">
               {loadingAudioState.percent}%
             </span>
           </div>
           <div className="w-full h-2 bg-white/15 rounded-full overflow-hidden">
             <div
-              className="h-full bg-[#FFD11A] rounded-full transition-all duration-200 ease-out"
+              className="h-full bg-[#FFC72C] rounded-full transition-all duration-200 ease-out"
               style={{ width: `${loadingAudioState.percent}%` }}
             />
           </div>
         </div>
       )}
       {ttsWarning && (
-        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 max-w-lg w-[92%] bg-rose-600 text-white border-2 border-[#FFD11A] px-4 py-3 rounded-2xl shadow-2xl flex items-start justify-between gap-3">
+        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 max-w-lg w-[92%] bg-rose-600 text-white border-2 border-[#FFC72C] px-4 py-3 rounded-2xl shadow-2xl flex items-start justify-between gap-3">
           <div className="text-xs font-bold leading-snug">{ttsWarning}</div>
           <button
             type="button"
@@ -3256,7 +3189,7 @@ export default function App() {
         </div>
       )}
       {xpToast && (
-        <div className="fixed bottom-5 right-5 z-50 bg-[#0D2558] text-[#FFD11A] border-2 border-[#FFD11A] px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 animate-bounce">
+        <div className="fixed bottom-5 right-5 z-50 bg-[#0E234B] text-[#FFC72C] border-2 border-[#FFC72C] px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 animate-bounce">
           <Zap className="w-5 h-5" />
           <div>
             <p className="text-xs font-black">+{xpToast.points} XP Earned!</p>
@@ -3266,18 +3199,18 @@ export default function App() {
       )}
 
       {/* Branded Navy & Gold Top Header */}
-      <header className="relative bg-[#0D2558] text-white shadow-md overflow-hidden">
+      <header className="relative bg-[#0E234B] text-white shadow-md overflow-hidden">
         <TeacherBrunoBrandWaves />
         <div className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#0D2558] border border-white/25 text-white flex items-center justify-center p-1 shadow-sm shrink-0">
+            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#0E234B] border border-white/25 text-white flex items-center justify-center p-1 shadow-sm shrink-0">
               <TeacherBrunoLogo className="w-full h-full text-white" />
             </div>
             <div>
               <h1 className="font-black text-sm sm:text-base tracking-wide uppercase leading-none text-white">
                 TEACHER BRUNO
               </h1>
-              <p className="text-[11px] sm:text-xs text-[#FFD11A] font-extrabold mt-0.5">
+              <p className="text-[11px] sm:text-xs text-[#FFC72C] font-extrabold mt-0.5">
                 {authSession === "teacher" ? "Teacher Bruno Admin Portal" : activeStudent.name}
               </p>
             </div>
@@ -3286,7 +3219,7 @@ export default function App() {
           {/* Center Controls */}
           <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 order-3 sm:order-2 w-full sm:w-auto justify-between sm:justify-center">
             {authSession === "teacher" ? (
-              <div className="flex items-center gap-1.5 bg-[#0D2558]/90 px-2.5 py-1.5 rounded-xl border border-white/20 flex-1 sm:flex-initial">
+              <div className="flex items-center gap-1.5 bg-[#0E234B]/90 px-2.5 py-1.5 rounded-xl border border-white/20 flex-1 sm:flex-initial">
                 <span className="text-[11px] font-medium text-blue-200 hidden md:inline">Student:</span>
                 <select
                   value={selectedStudentId}
@@ -3309,26 +3242,26 @@ export default function App() {
                 </select>
               </div>
             ) : (
-              <div className="flex items-center gap-1.5 bg-[#0D2558]/90 px-2.5 py-1.5 rounded-xl border border-white/20">
-                <UserCheck className="w-3.5 h-3.5 text-[#FFD11A]" />
+              <div className="flex items-center gap-1.5 bg-[#0E234B]/90 px-2.5 py-1.5 rounded-xl border border-white/20">
+                <UserCheck className="w-3.5 h-3.5 text-[#FFC72C]" />
                 <span className="text-xs font-bold text-white truncate max-w-[110px] sm:max-w-none">
                   {activeStudent.name}
                 </span>
               </div>
             )}
 
-            <div className="flex items-center gap-1.5 sm:gap-2 bg-[#091A3E] px-2.5 py-1.5 rounded-xl border border-[#FFD11A]/50 text-[11px] sm:text-xs font-extrabold">
+            <div className="flex items-center gap-1.5 sm:gap-2 bg-[#0A1B3A] px-2.5 py-1.5 rounded-xl border border-[#FFC72C]/50 text-[11px] sm:text-xs font-extrabold">
               <span className="flex items-center gap-1 text-orange-400">
                 <Flame className="w-3.5 h-3.5" /> {activeStudent.streak || 1}d
               </span>
               <span className="text-white/25">|</span>
-              <span className="flex items-center gap-1 text-[#FFD11A]">
+              <span className="flex items-center gap-1 text-[#FFC72C]">
                 <Zap className="w-3.5 h-3.5" /> {activeStudent.xp || 0} XP
               </span>
             </div>
 
-            <div className="flex items-center gap-1 bg-[#0D2558]/90 px-2.5 py-1.5 rounded-xl border border-white/20">
-              <Volume2 className="w-3.5 h-3.5 text-[#FFD11A] shrink-0" />
+            <div className="flex items-center gap-1 bg-[#0E234B]/90 px-2.5 py-1.5 rounded-xl border border-white/20">
+              <Volume2 className="w-3.5 h-3.5 text-[#FFC72C] shrink-0" />
               <select
                 value={selectedVoice}
                 onChange={(e) => setSelectedVoice(e.target.value)}
@@ -3351,7 +3284,7 @@ export default function App() {
                   setNewGeminiKeyDraft(customGeminiKey || resolveGeminiApiKey() || "");
                   setShowChangePassModal(true);
                 }}
-                className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#0D2558]/90 hover:bg-[#091A3E] text-[11px] sm:text-xs font-bold text-[#FFD11A] border border-white/20 transition-colors"
+                className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#0E234B]/90 hover:bg-[#0A1B3A] text-[11px] sm:text-xs font-bold text-[#FFC72C] border border-white/20 transition-colors"
               >
                 <KeyRound className="w-3.5 h-3.5" />
                 <span className="hidden sm:inline">Admin PIN & API</span>
@@ -3361,7 +3294,7 @@ export default function App() {
 
             <button
               onClick={handleLogout}
-              className="flex items-center gap-1 px-3 sm:px-3.5 py-1.5 rounded-xl bg-[#0D2558] hover:bg-[#091A3E] text-[#FFD11A] border border-[#FFD11A]/60 text-xs sm:text-sm font-extrabold shadow-xs transition-all"
+              className="flex items-center gap-1 px-3 sm:px-3.5 py-1.5 rounded-xl bg-[#0E234B] hover:bg-[#0A1B3A] text-[#FFC72C] border border-[#FFC72C]/60 text-xs sm:text-sm font-extrabold shadow-xs transition-all"
             >
               <LogOut className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               <span>Log Out</span>
@@ -3379,11 +3312,11 @@ export default function App() {
           <div className="space-y-6">
             <div className="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#0D2558] bg-[#FFD11A]/40 px-3 py-1 rounded-full mb-2">
+                <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#0E234B] bg-[#FFC72C]/40 px-3 py-1 rounded-full mb-2">
                   <ShieldCheck className="w-3.5 h-3.5" />
                   <span>Cloud Sync: {cloudSyncStatus === "synced" ? "Connected & Live" : "Active"}</span>
                 </div>
-                <h2 className="text-xl sm:text-2xl font-black text-[#0D2558]">
+                <h2 className="text-xl sm:text-2xl font-black text-[#0E234B]">
                   Teacher Bruno Control Center
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-500">
@@ -3404,7 +3337,7 @@ export default function App() {
                     onClick={() => setTeacherSubTab(t.id)}
                     className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold whitespace-nowrap shrink-0 transition-all ${
                       teacherSubTab === t.id
-                        ? "bg-[#0D2558] text-[#FFD11A] shadow-sm"
+                        ? "bg-[#0E234B] text-[#FFC72C] shadow-sm"
                         : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                     }`}
                   >
@@ -3417,7 +3350,7 @@ export default function App() {
             {teacherSubTab === "students" && (
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 <div className="lg:col-span-5 bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
-                  <h3 className="font-black text-lg text-[#0D2558] flex items-center gap-2">
+                  <h3 className="font-black text-lg text-[#0E234B] flex items-center gap-2">
                     <Plus className="w-5 h-5" /> Add New Student
                   </h3>
                   <form
@@ -3488,7 +3421,7 @@ export default function App() {
                     </div>
                     <button
                       type="submit"
-                      className="w-full py-3 rounded-xl bg-[#0D2558] hover:bg-[#173b85] text-[#FFD11A] font-extrabold text-sm shadow-sm"
+                      className="w-full py-3 rounded-xl bg-[#0E234B] hover:bg-[#14336B] text-[#FFC72C] font-extrabold text-sm shadow-sm"
                     >
                       Save Student Profile
                     </button>
@@ -3496,7 +3429,7 @@ export default function App() {
                 </div>
 
                 <div className="lg:col-span-7 bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
-                  <h3 className="font-black text-lg text-[#0D2558]">
+                  <h3 className="font-black text-lg text-[#0E234B]">
                     Enrolled Students ({students.length})
                   </h3>
                   <div className="space-y-3">
@@ -3518,14 +3451,14 @@ export default function App() {
                           key={stu.id}
                           className={`p-4 rounded-2xl border space-y-3 transition-all ${
                             stu.id === selectedStudentId
-                              ? "border-[#0D2558] bg-[#0D2558]/5"
+                              ? "border-[#0E234B] bg-[#0E234B]/5"
                               : "border-slate-200 bg-slate-50"
                           }`}
                         >
                           {isEditing ? (
                             <div className="space-y-3 bg-white p-3.5 rounded-xl border border-slate-300">
                               <div className="flex items-center justify-between">
-                                <span className="text-xs font-black uppercase text-[#0D2558]">
+                                <span className="text-xs font-black uppercase text-[#0E234B]">
                                   Editing Student Profile
                                 </span>
                                 <button
@@ -3651,7 +3584,7 @@ export default function App() {
                               <div className="space-y-1">
                                 <div className="flex items-center gap-2 flex-wrap">
                                   <span className="font-black text-slate-900">{stu.name}</span>
-                                  <span className="px-2 py-0.5 rounded-md bg-[#0D2558] text-[#FFD11A] text-xs font-extrabold">
+                                  <span className="px-2 py-0.5 rounded-md bg-[#0E234B] text-[#FFC72C] text-xs font-extrabold">
                                     {stu.level}
                                   </span>
                                   <span className="text-xs font-mono text-slate-500">
@@ -3679,7 +3612,7 @@ export default function App() {
                                     setProgressUnitFilter(stu.level || "A1");
                                     setTeacherSubTab("progress");
                                   }}
-                                  className="px-3 py-1.5 rounded-xl bg-[#0D2558] text-[#FFD11A] text-xs font-extrabold hover:bg-[#173b85]"
+                                  className="px-3 py-1.5 rounded-xl bg-[#0E234B] text-[#FFC72C] text-xs font-extrabold hover:bg-[#14336B]"
                                 >
                                   View Progress
                                 </button>
@@ -3696,7 +3629,7 @@ export default function App() {
                                       streak: Number(stu.streak) || 1
                                     });
                                   }}
-                                  className="px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-bold text-[#0D2558] hover:bg-slate-100"
+                                  className="px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-bold text-[#0E234B] hover:bg-slate-100"
                                 >
                                   Edit Info
                                 </button>
@@ -3747,7 +3680,7 @@ export default function App() {
                 <div className="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-5">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <h3 className="font-black text-lg text-[#0D2558]">
+                      <h3 className="font-black text-lg text-[#0E234B]">
                         Academic Progression & Grades: {activeStudent.name}
                       </h3>
                       <p className="text-xs text-slate-500">
@@ -3760,7 +3693,7 @@ export default function App() {
                         setCertificateLevel(progressUnitFilter);
                         setShowCertificateModal(true);
                       }}
-                      className="px-4 py-2 rounded-xl bg-[#FFD11A] hover:bg-yellow-300 text-[#0D2558] text-xs font-black inline-flex items-center gap-1.5 shadow-xs"
+                      className="px-4 py-2 rounded-xl bg-[#FFC72C] hover:bg-yellow-300 text-[#0E234B] text-xs font-black inline-flex items-center gap-1.5 shadow-xs"
                     >
                       <FileBadge className="w-4 h-4" /> Preview Unit {progressUnitFilter} Certificate
                     </button>
@@ -3772,7 +3705,7 @@ export default function App() {
                       <p className="text-[11px] font-extrabold uppercase text-slate-400">
                         Current Level & XP
                       </p>
-                      <p className="text-lg font-black text-[#0D2558] mt-0.5">
+                      <p className="text-lg font-black text-[#0E234B] mt-0.5">
                         {activeStudent.level} • {activeStudent.xp || 0} XP
                       </p>
                     </div>
@@ -3788,7 +3721,7 @@ export default function App() {
                       <p className="text-[11px] font-extrabold uppercase text-slate-400">
                         Overall Average Grade
                       </p>
-                      <p className="text-lg font-black text-[#0D2558] mt-0.5">
+                      <p className="text-lg font-black text-[#0E234B] mt-0.5">
                         {overallAvg !== null ? `${overallAvg}%` : "No Grades Yet"}
                       </p>
                     </div>
@@ -3796,7 +3729,7 @@ export default function App() {
                       <p className="text-[11px] font-extrabold uppercase text-slate-400">
                         Voice Submissions
                       </p>
-                      <p className="text-lg font-black text-[#0D2558] mt-0.5">
+                      <p className="text-lg font-black text-[#0E234B] mt-0.5">
                         {(activeStudent.submissions || []).length} Recordings
                       </p>
                     </div>
@@ -3817,19 +3750,19 @@ export default function App() {
                           onClick={() => setProgressUnitFilter(lvl)}
                           className={`p-3 rounded-2xl border text-left transition-all space-y-1.5 ${
                             progressUnitFilter === lvl
-                              ? "border-[#0D2558] bg-[#0D2558] text-white shadow-xs"
+                              ? "border-[#0E234B] bg-[#0E234B] text-white shadow-xs"
                               : "border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-800"
                           }`}
                         >
                           <div className="flex items-center justify-between text-xs font-black">
                             <span>Unit {lvl}</span>
-                            <span className={progressUnitFilter === lvl ? "text-[#FFD11A]" : "text-slate-500"}>
+                            <span className={progressUnitFilter === lvl ? "text-[#FFC72C]" : "text-slate-500"}>
                               {doneInLvl}/10
                             </span>
                           </div>
                           <div className="w-full h-2 rounded-full bg-black/15 overflow-hidden">
                             <div
-                              className="h-full bg-[#FFD11A] rounded-full transition-all"
+                              className="h-full bg-[#FFC72C] rounded-full transition-all"
                               style={{ width: `${pct}%` }}
                             />
                           </div>
@@ -3861,7 +3794,7 @@ export default function App() {
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div className="space-y-1 min-w-0">
                               <div className="flex items-center gap-2 flex-wrap">
-                                <span className="px-2 py-0.5 rounded bg-[#0D2558] text-[#FFD11A] text-[10px] font-black">
+                                <span className="px-2 py-0.5 rounded bg-[#0E234B] text-[#FFC72C] text-[10px] font-black">
                                   L{lesson.number}
                                 </span>
                                 <span className="font-black text-sm text-slate-900">
@@ -3891,7 +3824,7 @@ export default function App() {
                                 onClick={() =>
                                   setExpandedProgressLessonId(isExpanded ? null : lesson.id)
                                 }
-                                className="px-3 py-1.5 rounded-xl bg-[#0D2558]/10 hover:bg-[#0D2558]/20 text-[#0D2558] text-xs font-extrabold"
+                                className="px-3 py-1.5 rounded-xl bg-[#0E234B]/10 hover:bg-[#0E234B]/20 text-[#0E234B] text-xs font-extrabold"
                               >
                                 {isExpanded
                                   ? "Hide Student Work ▲"
@@ -3972,7 +3905,7 @@ export default function App() {
 
                           {isExpanded && (
                             <div className="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 sm:p-4 space-y-3">
-                              <h5 className="text-xs font-black uppercase text-[#0D2558]">
+                              <h5 className="text-xs font-black uppercase text-[#0E234B]">
                                 Everything {activeStudent.name} Did in Lesson {lesson.number}
                               </h5>
 
@@ -3990,7 +3923,7 @@ export default function App() {
                                         className="bg-white p-3 rounded-xl border border-slate-200 space-y-2"
                                       >
                                         <div className="flex flex-wrap items-center justify-between gap-2">
-                                          <span className="text-xs font-black text-[#0D2558]">
+                                          <span className="text-xs font-black text-[#0E234B]">
                                             🎙️ {sub.promptTitle} • {sub.submittedAt}
                                           </span>
                                           {sub.aiEvaluation && (
@@ -4020,8 +3953,8 @@ export default function App() {
                                         )}
 
                                         {sub.teacherFeedback && (
-                                          <div className="bg-[#0D2558] text-white p-3 rounded-xl space-y-1.5">
-                                            <p className="text-[11px] font-extrabold text-[#FFD11A]">
+                                          <div className="bg-[#0E234B] text-white p-3 rounded-xl space-y-1.5">
+                                            <p className="text-[11px] font-extrabold text-[#FFC72C]">
                                               🎧 Teacher Bruno's Improvement Audio ({sub.teacherFeedback.sentAt})
                                             </p>
                                             <p className="text-xs text-blue-100">{sub.teacherFeedback.note}</p>
@@ -4057,7 +3990,7 @@ export default function App() {
                                             <button
                                               type="button"
                                               onClick={() => handleStartTeacherReply(sub.id, activeStudent.id)}
-                                              className="px-3.5 py-1.5 rounded-xl bg-[#0D2558] hover:bg-[#173b85] text-[#FFD11A] text-xs font-extrabold inline-flex items-center justify-center gap-1.5"
+                                              className="px-3.5 py-1.5 rounded-xl bg-[#0E234B] hover:bg-[#14336B] text-[#FFC72C] text-xs font-extrabold inline-flex items-center justify-center gap-1.5"
                                             >
                                               <Mic className="w-3.5 h-3.5" />
                                               {sub.teacherFeedback
@@ -4077,7 +4010,7 @@ export default function App() {
                                     >
                                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                                         <div className="space-y-0.5">
-                                          <span className="font-black text-[#0D2558]">
+                                          <span className="font-black text-[#0E234B]">
                                             {act.type === "quiz"
                                               ? "✅ Listening Quiz"
                                               : act.type === "draft"
@@ -4097,8 +4030,8 @@ export default function App() {
                                       </div>
 
                                       {act.teacherFeedback && (
-                                        <div className="bg-[#0D2558] text-white p-3 rounded-xl space-y-1.5">
-                                          <p className="text-[11px] font-extrabold text-[#FFD11A]">
+                                        <div className="bg-[#0E234B] text-white p-3 rounded-xl space-y-1.5">
+                                          <p className="text-[11px] font-extrabold text-[#FFC72C]">
                                             🎧 Teacher Bruno's Improvement Audio ({act.teacherFeedback.sentAt})
                                           </p>
                                           <p className="text-xs text-blue-100">{act.teacherFeedback.note}</p>
@@ -4134,7 +4067,7 @@ export default function App() {
                                           <button
                                             type="button"
                                             onClick={() => handleStartTeacherActivityReply(act.id, activeStudent.id)}
-                                            className="px-3.5 py-1.5 rounded-xl bg-[#0D2558] hover:bg-[#173b85] text-[#FFD11A] text-xs font-extrabold inline-flex items-center justify-center gap-1.5"
+                                            className="px-3.5 py-1.5 rounded-xl bg-[#0E234B] hover:bg-[#14336B] text-[#FFC72C] text-xs font-extrabold inline-flex items-center justify-center gap-1.5"
                                           >
                                             <Mic className="w-3.5 h-3.5" />
                                             {act.teacherFeedback
@@ -4156,7 +4089,7 @@ export default function App() {
 
                   {/* Full Chronological Activity Feed Across All Lessons */}
                   <div className="pt-2 space-y-2.5">
-                    <h4 className="font-black text-sm text-[#0D2558]">
+                    <h4 className="font-black text-sm text-[#0E234B]">
                       Recent Activity Timeline ({(activeStudent.activityLog || []).length} total actions)
                     </h4>
                     {(activeStudent.activityLog || []).length === 0 ? (
@@ -4175,7 +4108,7 @@ export default function App() {
                               <div className="space-y-0.5">
                                 <div className="flex items-center gap-2 flex-wrap">
                                   {les && (
-                                    <span className="px-2 py-0.5 rounded bg-[#0D2558] text-[#FFD11A] text-[10px] font-black">
+                                    <span className="px-2 py-0.5 rounded bg-[#0E234B] text-[#FFC72C] text-[10px] font-black">
                                       {les.level} L{les.number}
                                     </span>
                                   )}
@@ -4200,7 +4133,7 @@ export default function App() {
               <div className="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h3 className="font-black text-lg text-[#0D2558]">
+                    <h3 className="font-black text-lg text-[#0E234B]">
                       Lesson Access for {activeStudent.name}
                     </h3>
                     <p className="text-xs text-slate-500">
@@ -4214,7 +4147,7 @@ export default function App() {
                         onClick={() => setSelectedLevelFilter(lvl)}
                         className={`px-3.5 py-2 rounded-xl text-xs font-black ${
                           selectedLevelFilter === lvl
-                            ? "bg-[#0D2558] text-[#FFD11A]"
+                            ? "bg-[#0E234B] text-[#FFC72C]"
                             : "bg-slate-100 text-slate-600"
                         }`}
                       >
@@ -4332,7 +4265,7 @@ export default function App() {
               <div className="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-5">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div>
-                    <h3 className="font-black text-lg text-[#0D2558]">
+                    <h3 className="font-black text-lg text-[#0E234B]">
                       Assign Weekly Homework for {activeStudent.name}
                     </h3>
                     <p className="text-xs text-slate-500">
@@ -4346,7 +4279,7 @@ export default function App() {
                         onClick={() => setSelectedLevelFilter(lvl)}
                         className={`px-3.5 py-2 rounded-xl text-xs font-black ${
                           selectedLevelFilter === lvl
-                            ? "bg-[#0D2558] text-[#FFD11A]"
+                            ? "bg-[#0E234B] text-[#FFC72C]"
                             : "bg-slate-100 text-slate-600"
                         }`}
                       >
@@ -4363,7 +4296,7 @@ export default function App() {
                       <div
                         key={lesson.id}
                         className={`p-4 rounded-2xl border flex items-center justify-between gap-3 ${
-                          isHw ? "bg-amber-50 border-[#FFD11A]" : "bg-slate-50 border-slate-200"
+                          isHw ? "bg-amber-50 border-[#FFC72C]" : "bg-slate-50 border-slate-200"
                         }`}
                       >
                         <div className="min-w-0">
@@ -4394,7 +4327,7 @@ export default function App() {
                           }}
                           className={`px-3 py-2 rounded-xl text-xs font-extrabold shrink-0 ${
                             isHw
-                              ? "bg-[#0D2558] text-[#FFD11A]"
+                              ? "bg-[#0E234B] text-[#FFC72C]"
                               : "bg-white border border-slate-300 text-slate-700 hover:bg-slate-100"
                           }`}
                         >
@@ -4429,7 +4362,7 @@ export default function App() {
                 <div className="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-5">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <h3 className="font-black text-lg text-[#0D2558]">
+                      <h3 className="font-black text-lg text-[#0E234B]">
                         Student Voice Recordings & Teacher Bruno Voice Feedback
                       </h3>
                       <p className="text-xs text-slate-500">
@@ -4442,7 +4375,7 @@ export default function App() {
                         onClick={() => setSubmissionsScope("selected")}
                         className={`px-3 py-1.5 rounded-lg text-xs font-extrabold ${
                           submissionsScope === "selected"
-                            ? "bg-[#0D2558] text-[#FFD11A]"
+                            ? "bg-[#0E234B] text-[#FFC72C]"
                             : "text-slate-600"
                         }`}
                       >
@@ -4453,7 +4386,7 @@ export default function App() {
                         onClick={() => setSubmissionsScope("all")}
                         className={`px-3 py-1.5 rounded-lg text-xs font-extrabold ${
                           submissionsScope === "all"
-                            ? "bg-[#0D2558] text-[#FFD11A]"
+                            ? "bg-[#0E234B] text-[#FFC72C]"
                             : "text-slate-600"
                         }`}
                       >
@@ -4480,7 +4413,7 @@ export default function App() {
                             <div className="flex flex-wrap items-center justify-between gap-2">
                               <div>
                                 <div className="flex items-center gap-2 flex-wrap">
-                                  <span className="px-2.5 py-0.5 rounded-md bg-[#0D2558] text-[#FFD11A] text-xs font-black">
+                                  <span className="px-2.5 py-0.5 rounded-md bg-[#0E234B] text-[#FFC72C] text-xs font-black">
                                     {sub.studentName} ({sub.studentLevel})
                                   </span>
                                   {lesObj && (
@@ -4488,7 +4421,7 @@ export default function App() {
                                       {lesObj.level} Lesson {lesObj.number}
                                     </span>
                                   )}
-                                  <span className="text-xs font-black text-[#0D2558] uppercase">
+                                  <span className="text-xs font-black text-[#0E234B] uppercase">
                                     {sub.promptTitle} • {sub.submittedAt}
                                   </span>
                                 </div>
@@ -4527,8 +4460,8 @@ export default function App() {
                             )}
 
                             {sub.teacherFeedback && (
-                              <div className="bg-[#0D2558] text-white p-3.5 rounded-xl space-y-2">
-                                <p className="text-xs font-extrabold text-[#FFD11A]">
+                              <div className="bg-[#0E234B] text-white p-3.5 rounded-xl space-y-2">
+                                <p className="text-xs font-extrabold text-[#FFC72C]">
                                   🎧 Teacher Bruno's Voice Reply Sent ({sub.teacherFeedback.sentAt})
                                 </p>
                                 <p className="text-xs text-blue-100">{sub.teacherFeedback.note}</p>
@@ -4565,7 +4498,7 @@ export default function App() {
                                 <button
                                   type="button"
                                   onClick={() => handleStartTeacherReply(sub.id, sub.studentId)}
-                                  className="px-4 py-2 rounded-xl bg-[#0D2558] hover:bg-[#173b85] text-[#FFD11A] text-xs font-extrabold flex items-center justify-center gap-1.5"
+                                  className="px-4 py-2 rounded-xl bg-[#0E234B] hover:bg-[#14336B] text-[#FFC72C] text-xs font-extrabold flex items-center justify-center gap-1.5"
                                 >
                                   <Mic className="w-3.5 h-3.5" /> Record Voice Correction
                                 </button>
@@ -4588,21 +4521,21 @@ export default function App() {
             {/* Left Sidebar: Student Progress Card, Homework & Lesson Selector */}
             <aside className="lg:col-span-4 space-y-5">
               {/* Student Gamification & Rank Card */}
-              <div className="bg-[#0D2558] text-white rounded-3xl p-5 shadow-md border-2 border-[#0D2558] space-y-3">
+              <div className="bg-[#0E234B] text-white rounded-3xl p-5 shadow-md border-2 border-[#0E234B] space-y-3">
                 <div className="flex items-center justify-between">
                   <div>
-                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#FFD11A]">
+                    <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#FFC72C]">
                       Current Rank
                     </span>
                     <h2 className="text-lg font-black">{studentRank}</h2>
                   </div>
-                  <div className="w-11 h-11 rounded-2xl bg-[#FFD11A] text-[#0D2558] flex items-center justify-center font-black">
+                  <div className="w-11 h-11 rounded-2xl bg-[#FFC72C] text-[#0E234B] flex items-center justify-center font-black">
                     <Trophy className="w-6 h-6" />
                   </div>
                 </div>
                 <div className="w-full bg-white/15 h-2.5 rounded-full overflow-hidden">
                   <div
-                    className="bg-[#FFD11A] h-full rounded-full transition-all"
+                    className="bg-[#FFC72C] h-full rounded-full transition-all"
                     style={{ width: `${Math.min(100, ((activeStudent.xp || 0) % 300) / 3)}%` }}
                   />
                 </div>
@@ -4616,7 +4549,7 @@ export default function App() {
                       setCertificateLevel(selectedLevelFilter || activeStudent.level || "A1");
                       setShowCertificateModal(true);
                     }}
-                    className="px-2.5 py-1 rounded-xl bg-[#FFD11A] hover:bg-yellow-300 text-[#0D2558] text-[11px] font-black inline-flex items-center gap-1 transition-all"
+                    className="px-2.5 py-1 rounded-xl bg-[#FFC72C] hover:bg-yellow-300 text-[#0E234B] text-[11px] font-black inline-flex items-center gap-1 transition-all"
                   >
                     <FileBadge className="w-3.5 h-3.5" /> Certificate
                   </button>
@@ -4625,8 +4558,8 @@ export default function App() {
 
               {/* This Week's Homework Checklist */}
               {(activeStudent.homeworkLessons || []).length > 0 && (
-                <div className="bg-amber-50 border-2 border-[#FFD11A] rounded-3xl p-4 space-y-2.5">
-                  <h3 className="text-xs font-black uppercase tracking-wider text-[#0D2558] flex items-center gap-1.5">
+                <div className="bg-amber-50 border-2 border-[#FFC72C] rounded-3xl p-4 space-y-2.5">
+                  <h3 className="text-xs font-black uppercase tracking-wider text-[#0E234B] flex items-center gap-1.5">
                     <Pin className="w-4 h-4" /> This Week's Homework
                   </h3>
                   <div className="space-y-1.5">
@@ -4641,7 +4574,7 @@ export default function App() {
                             setCurrentLessonId(hwLesson.id);
                             setActiveTab("speaking");
                           }}
-                          className="w-full text-left px-3 py-2 rounded-xl bg-white hover:bg-[#FFD11A]/20 border border-amber-200 text-xs font-bold text-[#0D2558] flex items-center justify-between"
+                          className="w-full text-left px-3 py-2 rounded-xl bg-white hover:bg-[#FFC72C]/20 border border-amber-200 text-xs font-bold text-[#0E234B] flex items-center justify-between"
                         >
                           <span className="truncate">
                             {hwLesson.level} L{hwLesson.number}: {hwLesson.title}
@@ -4657,7 +4590,7 @@ export default function App() {
               {/* CEFR Level Filter & Lesson List */}
               <div className="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4">
                 <div className="flex items-center justify-between">
-                  <h3 className="font-black text-sm text-[#0D2558]">Curriculum (A1 – C1)</h3>
+                  <h3 className="font-black text-sm text-[#0E234B]">Curriculum (A1 – C1)</h3>
                   <span className="text-xs font-bold text-slate-400">50 Lessons</span>
                 </div>
 
@@ -4672,7 +4605,7 @@ export default function App() {
                       }}
                       className={`py-2 rounded-xl text-xs font-black transition-all ${
                         selectedLevelFilter === lvl
-                          ? "bg-[#0D2558] text-[#FFD11A] shadow-xs"
+                          ? "bg-[#0E234B] text-[#FFC72C] shadow-xs"
                           : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                       }`}
                     >
@@ -4703,7 +4636,7 @@ export default function App() {
                         }}
                         className={`w-full text-left p-3 rounded-2xl border transition-all flex items-center justify-between gap-2 ${
                           isSelected
-                            ? "bg-[#0D2558] text-white border-[#0D2558] shadow-sm"
+                            ? "bg-[#0E234B] text-white border-[#0E234B] shadow-sm"
                             : unlocked
                             ? "bg-white hover:bg-slate-50 border-slate-200 text-slate-800"
                             : "bg-slate-100/80 border-slate-200 text-slate-400 cursor-not-allowed"
@@ -4715,7 +4648,7 @@ export default function App() {
                             <div className="flex items-center gap-1.5 flex-wrap">
                               <span
                                 className={`text-[10px] font-extrabold uppercase ${
-                                  isSelected ? "text-[#FFD11A]" : "text-slate-400"
+                                  isSelected ? "text-[#FFC72C]" : "text-slate-400"
                                 }`}
                               >
                                 Lesson {lesson.number}
@@ -4726,7 +4659,7 @@ export default function App() {
                                 </span>
                               )}
                               {isHw && (
-                                <span className="px-1.5 py-0.5 rounded bg-[#FFD11A] text-[#0D2558] text-[9px] font-black">
+                                <span className="px-1.5 py-0.5 rounded bg-[#FFC72C] text-[#0E234B] text-[9px] font-black">
                                   HOMEWORK
                                 </span>
                               )}
@@ -4748,16 +4681,16 @@ export default function App() {
               <div className="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-12 h-12 rounded-2xl bg-[#0D2558] text-[#FFD11A] flex items-center justify-center text-2xl shrink-0">
+                    <div className="w-12 h-12 rounded-2xl bg-[#0E234B] text-[#FFC72C] flex items-center justify-center text-2xl shrink-0">
                       <LessonIcon name={currentLesson.iconName} />
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="px-2.5 py-0.5 rounded-full bg-[#FFD11A] text-[#0D2558] text-xs font-black">
+                        <span className="px-2.5 py-0.5 rounded-full bg-[#FFC72C] text-[#0E234B] text-xs font-black">
                           Level {currentLesson.level} • Lesson {currentLesson.number}
                         </span>
                       </div>
-                      <h2 className="text-lg sm:text-2xl font-black text-[#0D2558] mt-1">
+                      <h2 className="text-lg sm:text-2xl font-black text-[#0E234B] mt-1">
                         {currentLesson.title}
                       </h2>
                     </div>
@@ -4780,7 +4713,7 @@ export default function App() {
                       onClick={() => setActiveTab(tab.id)}
                       className={`px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 transition-all ${
                         activeTab === tab.id
-                          ? "bg-[#0D2558] text-[#FFD11A] shadow-xs"
+                          ? "bg-[#0E234B] text-[#FFC72C] shadow-xs"
                           : "bg-slate-100 text-slate-600 hover:bg-slate-200/70"
                       }`}
                     >
@@ -4794,7 +4727,7 @@ export default function App() {
               {activeTab === "warmup" && (
                 <div className="space-y-5">
                   <div className="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
-                    <h3 className="font-black text-base sm:text-lg text-[#0D2558] flex items-center gap-2">
+                    <h3 className="font-black text-base sm:text-lg text-[#0E234B] flex items-center gap-2">
                       <MessageSquare className="w-5 h-5" /> Warm-Up Conversation Questions
                     </h3>
                     <p className="text-xs text-slate-500">
@@ -4806,7 +4739,7 @@ export default function App() {
                           key={idx}
                           className={`p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-all ${
                             selectedWarmupIdx === idx
-                              ? "bg-[#0D2558]/5 border-[#0D2558]"
+                              ? "bg-[#0E234B]/5 border-[#0E234B]"
                               : "bg-slate-50 border-slate-200"
                           }`}
                         >
@@ -4816,7 +4749,7 @@ export default function App() {
                               type="button"
                               onClick={() => playNaturalVoice(q, `wu-${idx}`)}
                               disabled={loadingAudioState?.id === `wu-${idx}`}
-                              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0D2558] text-[#FFD11A] text-xs font-extrabold disabled:opacity-80"
+                              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#0E234B] text-[#FFC72C] text-xs font-extrabold disabled:opacity-80"
                             >
                               <Play className="w-3.5 h-3.5" />
                               <span>
@@ -4861,7 +4794,7 @@ export default function App() {
                   </div>
 
                   <div className="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
-                    <h3 className="font-black text-base sm:text-lg text-[#0D2558] flex items-center gap-2">
+                    <h3 className="font-black text-base sm:text-lg text-[#0E234B] flex items-center gap-2">
                       <BookOpen className="w-5 h-5" /> Key Vocabulary & Pronunciation
                     </h3>
                     <div className="grid grid-cols-1 gap-3">
@@ -4870,13 +4803,13 @@ export default function App() {
                           key={idx}
                           className={`p-4 rounded-2xl border space-y-2 transition-all ${
                             selectedVocabIdx === idx
-                              ? "border-[#0D2558] bg-[#0D2558]/5"
+                              ? "border-[#0E234B] bg-[#0E234B]/5"
                               : "border-slate-200 bg-slate-50/70"
                           }`}
                         >
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div>
-                              <span className="font-black text-base text-[#0D2558]">{item.word}</span>
+                              <span className="font-black text-base text-[#0E234B]">{item.word}</span>
                               <span className="ml-2 text-xs font-mono text-slate-500">{item.phonetics}</span>
                             </div>
                             <div className="flex items-center gap-2">
@@ -4884,7 +4817,7 @@ export default function App() {
                                 type="button"
                                 onClick={() => playNaturalVoice(`${item.word}. ${item.example}`, `voc-${idx}`)}
                                 disabled={loadingAudioState?.id === `voc-${idx}`}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0D2558] text-[#FFD11A] text-xs font-extrabold disabled:opacity-80"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0E234B] text-[#FFC72C] text-xs font-extrabold disabled:opacity-80"
                               >
                                 <Volume2 className="w-3.5 h-3.5" />
                                 <span>
@@ -4939,7 +4872,7 @@ export default function App() {
               {/* TAB 2: EXPRESSIONS & MINI PRACTICE */}
               {activeTab === "expressions" && (
                 <div className="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-5">
-                  <h3 className="font-black text-base sm:text-lg text-[#0D2558] flex items-center gap-2">
+                  <h3 className="font-black text-base sm:text-lg text-[#0E234B] flex items-center gap-2">
                     <Sparkles className="w-5 h-5" /> Natural Native Expressions
                   </h3>
                   <div className="space-y-3">
@@ -4948,18 +4881,18 @@ export default function App() {
                         key={idx}
                         className={`p-4 rounded-2xl border space-y-2 transition-all ${
                           selectedExprIdx === idx
-                            ? "border-[#0D2558] bg-[#0D2558]/5"
+                            ? "border-[#0E234B] bg-[#0E234B]/5"
                             : "border-slate-200 bg-slate-50"
                         }`}
                       >
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="font-black text-base text-[#0D2558]">"{exp.phrase}"</span>
+                          <span className="font-black text-base text-[#0E234B]">"{exp.phrase}"</span>
                           <div className="flex items-center gap-2">
                             <button
                               type="button"
                               onClick={() => playNaturalVoice(`${exp.phrase}. ${exp.example}`, `exp-${idx}`)}
                               disabled={loadingAudioState?.id === `exp-${idx}`}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0D2558] text-[#FFD11A] text-xs font-extrabold disabled:opacity-80"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#0E234B] text-[#FFC72C] text-xs font-extrabold disabled:opacity-80"
                             >
                               <Volume2 className="w-3.5 h-3.5" />
                               <span>
@@ -5015,7 +4948,7 @@ export default function App() {
                 <div className="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-5">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <h3 className="font-black text-base sm:text-lg text-[#0D2558] flex items-center gap-2">
+                      <h3 className="font-black text-base sm:text-lg text-[#0E234B] flex items-center gap-2">
                         <Radio className="w-5 h-5" /> Active Listening Comprehension
                       </h3>
                       <p className="text-xs text-slate-500">
@@ -5026,7 +4959,7 @@ export default function App() {
                       <button
                         onClick={() => playNaturalVoice(currentLesson.listeningScript, "listen-normal", 1.0)}
                         disabled={loadingAudioState?.id === "listen-normal"}
-                        className="px-4 py-2.5 rounded-xl bg-[#0D2558] text-[#FFD11A] text-xs font-extrabold flex items-center gap-1.5 disabled:opacity-80"
+                        className="px-4 py-2.5 rounded-xl bg-[#0E234B] text-[#FFC72C] text-xs font-extrabold flex items-center gap-1.5 disabled:opacity-80"
                       >
                         <Play className="w-4 h-4" />
                         <span>
@@ -5109,8 +5042,8 @@ export default function App() {
                             )?.teacherFeedback;
                             if (!matchingQuizFeedback) return null;
                             return (
-                              <div className="bg-[#0D2558] text-white p-3.5 rounded-xl space-y-1.5">
-                                <p className="text-xs font-extrabold text-[#FFD11A]">
+                              <div className="bg-[#0E234B] text-white p-3.5 rounded-xl space-y-1.5">
+                                <p className="text-xs font-extrabold text-[#FFC72C]">
                                   🎧 Teacher Bruno's Improvement Audio for Question #{qIdx + 1} ({matchingQuizFeedback.sentAt})
                                 </p>
                                 <p className="text-xs text-blue-100">{matchingQuizFeedback.note}</p>
@@ -5129,7 +5062,7 @@ export default function App() {
                   </div>
 
                   <details className="bg-slate-50 rounded-2xl border border-slate-200 p-4 text-xs">
-                    <summary className="font-extrabold text-[#0D2558] cursor-pointer">
+                    <summary className="font-extrabold text-[#0E234B] cursor-pointer">
                       Show Audio Transcript (After Listening)
                     </summary>
                     <p className="mt-2 text-slate-700 leading-relaxed">"{currentLesson.listeningScript}"</p>
@@ -5153,7 +5086,7 @@ export default function App() {
                 <div className="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <h3 className="font-black text-base sm:text-lg text-[#0D2558]">
+                      <h3 className="font-black text-base sm:text-lg text-[#0E234B]">
                         4. Interactive Sentence Builder & AI Coach
                       </h3>
                       <p className="text-xs sm:text-sm text-slate-600">
@@ -5164,7 +5097,7 @@ export default function App() {
                       type="button"
                       onClick={() => playNaturalVoice(currentLesson.speakingPrompt, "practice-prompt-tts")}
                       disabled={loadingAudioState?.id === "practice-prompt-tts"}
-                      className="px-4 py-2 rounded-xl bg-[#0D2558] text-[#FFD11A] text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0 disabled:opacity-80"
+                      className="px-4 py-2 rounded-xl bg-[#0E234B] text-[#FFC72C] text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0 disabled:opacity-80"
                     >
                       <Volume2 className="w-3.5 h-3.5" />
                       <span>
@@ -5180,7 +5113,7 @@ export default function App() {
                   </div>
 
                   <div className="bg-slate-50 p-4 rounded-2xl border border-slate-200 space-y-3">
-                    <p className="text-xs font-extrabold text-[#0D2558]">
+                    <p className="text-xs font-extrabold text-[#0E234B]">
                       Speaking Challenge: "{currentLesson.speakingPrompt}"
                     </p>
                     <textarea
@@ -5192,7 +5125,7 @@ export default function App() {
                         setPracticeAiFeedback(null);
                       }}
                       placeholder="Write 2–4 natural sentences using today's vocabulary and expressions..."
-                      className="w-full p-3.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0D2558]"
+                      className="w-full p-3.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0E234B]"
                     />
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <button
@@ -5218,7 +5151,7 @@ export default function App() {
                             });
                           }
                         }}
-                        className="px-5 py-2.5 rounded-xl bg-[#0D2558] disabled:opacity-60 text-[#FFD11A] text-xs font-extrabold inline-flex items-center gap-1.5"
+                        className="px-5 py-2.5 rounded-xl bg-[#0E234B] disabled:opacity-60 text-[#FFC72C] text-xs font-extrabold inline-flex items-center gap-1.5"
                       >
                         {isCheckingDraft ? (
                           <>
@@ -5234,7 +5167,7 @@ export default function App() {
                       <button
                         type="button"
                         onClick={() => setActiveTab("speaking")}
-                        className="px-5 py-2.5 rounded-xl bg-[#FFD11A] text-[#0D2558] text-xs font-black flex items-center gap-1.5"
+                        className="px-5 py-2.5 rounded-xl bg-[#FFC72C] text-[#0E234B] text-xs font-black flex items-center gap-1.5"
                       >
                         <span>Open Full Speaking Studio</span>
                         <ArrowRight className="w-4 h-4" />
@@ -5252,13 +5185,13 @@ export default function App() {
                             onClick={() =>
                               playNaturalVoice(practiceAiFeedback.upgradedVersion, "draft-tts")
                             }
-                            className="px-3 py-1 rounded-lg bg-[#0D2558] text-[#FFD11A] text-[11px] font-extrabold inline-flex items-center gap-1"
+                            className="px-3 py-1 rounded-lg bg-[#0E234B] text-[#FFC72C] text-[11px] font-extrabold inline-flex items-center gap-1"
                           >
                             <Volume2 className="w-3 h-3" /> Hear Natural Version
                           </button>
                         </div>
                         <p className="text-xs text-slate-600">{practiceAiFeedback.feedback}</p>
-                        <p className="text-xs font-bold text-[#0D2558] bg-slate-50 p-2.5 rounded-xl border border-slate-200">
+                        <p className="text-xs font-bold text-[#0E234B] bg-slate-50 p-2.5 rounded-xl border border-slate-200">
                           Native Upgrade: "{practiceAiFeedback.upgradedVersion}"
                         </p>
                       </div>
@@ -5273,8 +5206,8 @@ export default function App() {
                       )?.teacherFeedback;
                       if (!latestDraftFeedback) return null;
                       return (
-                        <div className="mt-3 bg-[#0D2558] text-white p-4 rounded-2xl space-y-2">
-                          <p className="text-xs font-extrabold text-[#FFD11A]">
+                        <div className="mt-3 bg-[#0E234B] text-white p-4 rounded-2xl space-y-2">
+                          <p className="text-xs font-extrabold text-[#FFC72C]">
                             🎧 Teacher Bruno's Improvement Audio on Your Written Answer ({latestDraftFeedback.sentAt})
                           </p>
                           <p className="text-xs text-blue-100">{latestDraftFeedback.note}</p>
@@ -5308,7 +5241,7 @@ export default function App() {
                   <div className="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-5">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
-                        <h3 className="font-black text-lg sm:text-xl text-[#0D2558] flex items-center gap-2">
+                        <h3 className="font-black text-lg sm:text-xl text-[#0E234B] flex items-center gap-2">
                           <Mic className="w-5 h-5 text-rose-600" /> 5. Speaking Studio & AI Grader
                         </h3>
                         <p className="text-xs sm:text-sm text-slate-500">
@@ -5338,7 +5271,7 @@ export default function App() {
                           onClick={() => setStudioMode(mode.id)}
                           className={`px-3.5 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap shrink-0 transition-all ${
                             studioMode === mode.id
-                              ? "bg-[#0D2558] text-[#FFD11A] shadow-xs"
+                              ? "bg-[#0E234B] text-[#FFC72C] shadow-xs"
                               : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                           }`}
                         >
@@ -5350,9 +5283,9 @@ export default function App() {
                     {/* MODE 1: MAIN LESSON SPEAKING RECORDER */}
                     {studioMode === "recorder" && (
                       <div className="space-y-4">
-                        <div className="p-4 rounded-2xl bg-[#0D2558] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div className="p-4 rounded-2xl bg-[#0E234B] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                           <div>
-                            <span className="text-[11px] font-black uppercase tracking-wider text-[#FFD11A]">
+                            <span className="text-[11px] font-black uppercase tracking-wider text-[#FFC72C]">
                               Main Lesson Speaking Challenge
                             </span>
                             <p className="text-sm sm:text-base font-bold mt-1">
@@ -5365,7 +5298,7 @@ export default function App() {
                               playNaturalVoice(currentLesson.speakingPrompt, "studio-main-tts")
                             }
                             disabled={loadingAudioState?.id === "studio-main-tts"}
-                            className="px-4 py-2.5 rounded-xl bg-[#FFD11A] text-[#0D2558] text-xs font-black inline-flex items-center gap-1.5 shrink-0 self-start sm:self-center disabled:opacity-80"
+                            className="px-4 py-2.5 rounded-xl bg-[#FFC72C] text-[#0E234B] text-xs font-black inline-flex items-center gap-1.5 shrink-0 self-start sm:self-center disabled:opacity-80"
                           >
                             <Volume2 className="w-4 h-4" />
                             <span>
@@ -5396,7 +5329,7 @@ export default function App() {
                       <div className="space-y-4">
                         <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
                           <div className="space-y-1 flex-1 min-w-[200px]">
-                            <label className="block text-xs font-extrabold text-[#0D2558]">
+                            <label className="block text-xs font-extrabold text-[#0E234B]">
                               Choose Real-Life Conversation Scenario:
                             </label>
                             <select
@@ -5426,7 +5359,7 @@ export default function App() {
                               ]);
                               playNaturalVoice(sc.openingLine, "rp-open");
                             }}
-                            className="px-4 py-2.5 rounded-xl bg-[#0D2558] text-[#FFD11A] text-xs font-extrabold inline-flex items-center gap-1.5"
+                            className="px-4 py-2.5 rounded-xl bg-[#0E234B] text-[#FFC72C] text-xs font-extrabold inline-flex items-center gap-1.5"
                           >
                             <Play className="w-3.5 h-3.5" />
                             <span>Start / Hear Opening Line</span>
@@ -5445,14 +5378,14 @@ export default function App() {
                                 key={idx}
                                 className={`p-3.5 rounded-2xl text-xs space-y-1.5 ${
                                   turn.isStudent
-                                    ? "bg-[#0D2558] text-white ml-6"
+                                    ? "bg-[#0E234B] text-white ml-6"
                                     : "bg-white border border-slate-200 text-slate-800 mr-6"
                                 }`}
                               >
                                 <div className="flex items-center justify-between gap-2">
                                   <span
                                     className={`font-black ${
-                                      turn.isStudent ? "text-[#FFD11A]" : "text-[#0D2558]"
+                                      turn.isStudent ? "text-[#FFC72C]" : "text-[#0E234B]"
                                     }`}
                                   >
                                     {turn.speaker}
@@ -5461,7 +5394,7 @@ export default function App() {
                                     <button
                                       type="button"
                                       onClick={() => playNaturalVoice(turn.text, `rp-turn-${idx}`)}
-                                      className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#0D2558] font-bold text-[11px] inline-flex items-center gap-1"
+                                      className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[#0E234B] font-bold text-[11px] inline-flex items-center gap-1"
                                     >
                                       <Volume2 className="w-3 h-3" /> Replay AI Voice
                                     </button>
@@ -5481,7 +5414,7 @@ export default function App() {
                         {/* Role-Play Mic Control */}
                         <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
                           {isRoleplayThinking ? (
-                            <div className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-slate-100 text-[#0D2558] text-xs font-extrabold">
+                            <div className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-slate-100 text-[#0E234B] text-xs font-extrabold">
                               <Loader2 className="w-4 h-4" /> AI Partner is listening & replying...
                             </div>
                           ) : isRoleplayRecording ? (
@@ -5508,16 +5441,16 @@ export default function App() {
                     {/* MODE 3: 15-SECOND "THINK IN ENGLISH" SPEED CHALLENGE */}
                     {studioMode === "speed" && (
                       <div className="space-y-4">
-                        <div className="p-5 rounded-2xl bg-gradient-to-r from-[#0D2558] to-[#173b85] text-white space-y-3">
+                        <div className="p-5 rounded-2xl bg-gradient-to-r from-[#0E234B] to-[#14336B] text-white space-y-3">
                           <div className="flex items-center justify-between">
-                            <span className="text-xs font-black uppercase tracking-wider text-[#FFD11A] flex items-center gap-1.5">
+                            <span className="text-xs font-black uppercase tracking-wider text-[#FFC72C] flex items-center gap-1.5">
                               <Clock className="w-4 h-4" /> Think in English • 15-Second Reflex Drill
                             </span>
                             <span
                               className={`px-3 py-1 rounded-full text-sm font-black ${
                                 speedTimer <= 5
                                   ? "bg-rose-600 text-white animate-pulse"
-                                  : "bg-[#FFD11A] text-[#0D2558]"
+                                  : "bg-[#FFC72C] text-[#0E234B]"
                               }`}
                             >
                               00:{String(speedTimer).padStart(2, "0")}
@@ -5535,7 +5468,7 @@ export default function App() {
                                 setIsSpeedRunning(true);
                                 playNaturalVoice(prompt, "speed-tts");
                               }}
-                              className="px-4 py-2 rounded-xl bg-[#FFD11A] text-[#0D2558] text-xs font-black inline-flex items-center gap-1.5"
+                              className="px-4 py-2 rounded-xl bg-[#FFC72C] text-[#0E234B] text-xs font-black inline-flex items-center gap-1.5"
                             >
                               <Play className="w-3.5 h-3.5" /> Hear Prompt & Start 15s Timer
                             </button>
@@ -5569,7 +5502,7 @@ export default function App() {
                       <div className="space-y-4">
                         <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="text-xs font-black text-[#0D2558] uppercase">
+                            <span className="text-xs font-black text-[#0E234B] uppercase">
                               Native Shadowing Sentence
                             </span>
                             <div className="flex items-center gap-2">
@@ -5589,7 +5522,7 @@ export default function App() {
                                   setShadowingRate(1.0);
                                   playNaturalVoice(currentLesson.listeningScript, "shadow-fast", 1.0);
                                 }}
-                                className="px-3 py-1.5 rounded-xl bg-[#0D2558] text-[#FFD11A] text-xs font-extrabold"
+                                className="px-3 py-1.5 rounded-xl bg-[#0E234B] text-[#FFC72C] text-xs font-extrabold"
                               >
                                 ⚡ 1.0x Native Speed
                               </button>
@@ -5636,7 +5569,7 @@ export default function App() {
                       return (
                         <div className="space-y-4">
                           <div className="flex items-center justify-between text-xs font-extrabold text-slate-500">
-                            <span className="inline-flex items-center gap-1.5 text-[#0D2558]">
+                            <span className="inline-flex items-center gap-1.5 text-[#0E234B]">
                               <Layers className="w-4 h-4" /> Lesson {currentLesson.number} Active Recall Deck
                             </span>
                             <span>
@@ -5648,15 +5581,15 @@ export default function App() {
                             onClick={() => setFlashcardFlipped(!flashcardFlipped)}
                             className={`cursor-pointer rounded-3xl p-6 sm:p-8 min-h-[210px] flex flex-col items-center justify-center text-center border-2 transition-all shadow-sm ${
                               flashcardFlipped
-                                ? "bg-white border-[#0D2558] text-slate-800"
-                                : "bg-gradient-to-br from-[#0D2558] to-[#173b85] border-[#0D2558] text-white"
+                                ? "bg-white border-[#0E234B] text-slate-800"
+                                : "bg-gradient-to-br from-[#0E234B] to-[#14336B] border-[#0E234B] text-white"
                             }`}
                           >
                             <span
                               className={`text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full mb-3 ${
                                 flashcardFlipped
-                                  ? "bg-[#FFD11A] text-[#0D2558]"
-                                  : "bg-white/15 text-[#FFD11A]"
+                                  ? "bg-[#FFC72C] text-[#0E234B]"
+                                  : "bg-white/15 text-[#FFC72C]"
                               }`}
                             >
                               {flashcardFlipped ? "Meaning & Example" : `${card.type} • Tap to Flip`}
@@ -5671,7 +5604,7 @@ export default function App() {
                               </>
                             ) : (
                               <div className="space-y-2 max-w-md">
-                                <p className="text-sm sm:text-base font-extrabold text-[#0D2558]">
+                                <p className="text-sm sm:text-base font-extrabold text-[#0E234B]">
                                   {card.back}
                                 </p>
                                 <p className="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200">
@@ -5685,7 +5618,7 @@ export default function App() {
                             <button
                               type="button"
                               onClick={() => playNaturalVoice(`${card.front}. ${card.example}`, "fc-tts")}
-                              className="px-4 py-2.5 rounded-xl bg-[#0D2558] text-[#FFD11A] text-xs font-extrabold inline-flex items-center gap-1.5"
+                              className="px-4 py-2.5 rounded-xl bg-[#0E234B] text-[#FFC72C] text-xs font-extrabold inline-flex items-center gap-1.5"
                             >
                               <Volume2 className="w-3.5 h-3.5" /> Hear Pronunciation (AI)
                             </button>
@@ -5749,14 +5682,14 @@ export default function App() {
                                   You said: <span className="line-through">{m.original}</span>
                                 </p>
                                 <div className="flex flex-wrap items-center justify-between gap-2">
-                                  <p className="text-sm font-black text-[#0D2558]">
+                                  <p className="text-sm font-black text-[#0E234B]">
                                     Natural English: "{m.corrected}"
                                   </p>
                                   <div className="flex items-center gap-2">
                                     <button
                                       type="button"
                                       onClick={() => playNaturalVoice(m.corrected, `fix-${m.id}`)}
-                                      className="px-3 py-1.5 rounded-xl bg-[#0D2558] text-[#FFD11A] text-xs font-extrabold inline-flex items-center gap-1"
+                                      className="px-3 py-1.5 rounded-xl bg-[#0E234B] text-[#FFC72C] text-xs font-extrabold inline-flex items-center gap-1"
                                     >
                                       <Volume2 className="w-3.5 h-3.5" /> Hear It (AI)
                                     </button>
@@ -5798,7 +5731,7 @@ export default function App() {
                   {/* STUDENT'S RECENT AI EVALUATIONS & TEACHER BRUNO'S VOICE REPLIES */}
                   {(activeStudent.submissions || []).length > 0 && (
                     <div className="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
-                      <h4 className="font-black text-base text-[#0D2558] flex items-center gap-2">
+                      <h4 className="font-black text-base text-[#0E234B] flex items-center gap-2">
                         <Award className="w-5 h-5 text-emerald-600" /> Your AI Evaluations & Teacher Bruno's Voice Feedback
                       </h4>
                       <div className="space-y-3">
@@ -5808,7 +5741,7 @@ export default function App() {
                             className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5"
                           >
                             <div className="flex flex-wrap items-center justify-between gap-2">
-                              <span className="text-xs font-black text-[#0D2558]">
+                              <span className="text-xs font-black text-[#0E234B]">
                                 {sub.promptTitle} • {sub.submittedAt}
                               </span>
                               {sub.aiEvaluation && (
@@ -5839,8 +5772,8 @@ export default function App() {
                             )}
 
                             {sub.teacherFeedback && (
-                              <div className="bg-[#0D2558] text-white p-3.5 rounded-xl space-y-2">
-                                <p className="text-xs font-extrabold text-[#FFD11A]">
+                              <div className="bg-[#0E234B] text-white p-3.5 rounded-xl space-y-2">
+                                <p className="text-xs font-extrabold text-[#FFC72C]">
                                   🎧 Teacher Bruno's Voice Reply ({sub.teacherFeedback.sentAt})
                                 </p>
                                 <p className="text-xs text-blue-100">{sub.teacherFeedback.note}</p>
@@ -5912,11 +5845,11 @@ export default function App() {
             }}
             className="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto"
           >
-            <div className="bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto p-4 sm:p-7 shadow-2xl border-4 border-[#0D2558] relative space-y-4">
+            <div className="bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto p-4 sm:p-7 shadow-2xl border-4 border-[#0E234B] relative space-y-4">
               {/* Unit Level Selector Bar + Top Exit Button */}
               <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200 print:hidden">
                 <div className="flex items-center gap-1.5 flex-wrap">
-                  <span className="text-xs font-black text-[#0D2558] mr-1">Select Unit:</span>
+                  <span className="text-xs font-black text-[#0E234B] mr-1">Select Unit:</span>
                   {["A1", "A2", "B1", "B2", "C1"].map((lvl) => (
                     <button
                       key={lvl}
@@ -5924,7 +5857,7 @@ export default function App() {
                       onClick={() => setCertificateLevel(lvl)}
                       className={`px-3 py-1.5 rounded-xl text-xs font-black transition-all ${
                         certificateLevel === lvl
-                          ? "bg-[#0D2558] text-[#FFD11A]"
+                          ? "bg-[#0E234B] text-[#FFC72C]"
                           : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                       }`}
                     >
@@ -5954,19 +5887,19 @@ export default function App() {
               </div>
 
               {/* Printable Official Certificate Sheet */}
-              <div className="border-4 border-double border-[#0D2558] rounded-2xl p-5 sm:p-7 bg-gradient-to-b from-slate-50 via-white to-amber-50/30 space-y-5 text-center">
+              <div className="border-4 border-double border-[#0E234B] rounded-2xl p-5 sm:p-7 bg-gradient-to-b from-slate-50 via-white to-amber-50/30 space-y-5 text-center">
                 <div className="flex flex-col items-center space-y-2">
-                  <div className="w-16 h-16 rounded-2xl bg-[#0D2558] text-white p-2 flex items-center justify-center shadow-md">
+                  <div className="w-16 h-16 rounded-2xl bg-[#0E234B] text-white p-2 flex items-center justify-center shadow-md">
                     <TeacherBrunoLogo className="w-full h-full text-white" />
                   </div>
-                  <p className="text-[11px] font-black uppercase tracking-widest text-[#0D2558]">
+                  <p className="text-[11px] font-black uppercase tracking-widest text-[#0E234B]">
                     Teacher Bruno • English Conversation Academy
                   </p>
-                  <h3 className="text-xl sm:text-3xl font-black text-[#0D2558]">
+                  <h3 className="text-xl sm:text-3xl font-black text-[#0E234B]">
                     Official Unit {certificateLevel} Academic Transcript & Certificate
                   </h3>
                   <p className="text-xs text-slate-500">This certifies that</p>
-                  <p className="text-2xl sm:text-3xl font-black text-[#0D2558] underline decoration-[#FFD11A] decoration-4 underline-offset-4">
+                  <p className="text-2xl sm:text-3xl font-black text-[#0E234B] underline decoration-[#FFC72C] decoration-4 underline-offset-4">
                     {activeStudent.name}
                   </p>
                 </div>
@@ -5975,7 +5908,7 @@ export default function App() {
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-left">
                   <div className="bg-white border border-slate-200 rounded-xl p-3">
                     <p className="text-[10px] font-extrabold uppercase text-slate-400">CEFR Unit</p>
-                    <p className="text-sm sm:text-base font-black text-[#0D2558]">
+                    <p className="text-sm sm:text-base font-black text-[#0E234B]">
                       Level {certificateLevel} ({completedCount}/{totalUnitLessons})
                     </p>
                   </div>
@@ -5993,13 +5926,13 @@ export default function App() {
                   </div>
                   <div className="bg-white border border-slate-200 rounded-xl p-3">
                     <p className="text-[10px] font-extrabold uppercase text-slate-400">Current Rank & XP</p>
-                    <p className="text-sm sm:text-base font-black text-[#0D2558]">
+                    <p className="text-sm sm:text-base font-black text-[#0E234B]">
                       {studentRank} ({activeStudent.xp || 0} XP)
                     </p>
                   </div>
                   <div className="bg-white border border-slate-200 rounded-xl p-3">
                     <p className="text-[10px] font-extrabold uppercase text-slate-400">Speaking Drills</p>
-                    <p className="text-sm sm:text-base font-black text-[#0D2558]">
+                    <p className="text-sm sm:text-base font-black text-[#0E234B]">
                       {totalUnitSubmissions} Recorded • {activeStudent.streak || 1}d Streak
                     </p>
                   </div>
@@ -6007,7 +5940,7 @@ export default function App() {
 
                 {/* Detailed Lesson-by-Lesson Breakdown Table */}
                 <div className="text-left space-y-2">
-                  <h4 className="text-xs font-black uppercase tracking-wider text-[#0D2558]">
+                  <h4 className="text-xs font-black uppercase tracking-wider text-[#0E234B]">
                     Unit {certificateLevel} Curriculum & Lesson Performance Record
                   </h4>
                   <div className="border border-slate-200 rounded-2xl overflow-hidden bg-white divide-y divide-slate-200">
@@ -6020,7 +5953,7 @@ export default function App() {
                       >
                         <div className="space-y-1 min-w-0 flex-1">
                           <div className="flex items-center gap-2 flex-wrap">
-                            <span className="px-2 py-0.5 rounded bg-[#0D2558] text-[#FFD11A] text-[10px] font-black">
+                            <span className="px-2 py-0.5 rounded bg-[#0E234B] text-[#FFC72C] text-[10px] font-black">
                               Lesson {lesson.number}
                             </span>
                             <span className="font-black text-xs sm:text-sm text-slate-900">
@@ -6073,7 +6006,7 @@ export default function App() {
                 <div className="pt-2 flex flex-wrap items-center justify-between gap-3 text-[11px] font-bold text-slate-500 border-t border-slate-200">
                   <span>Issued on: {new Date().toLocaleDateString()}</span>
                   <span>Verification ID: TB-{activeStudent.id.toUpperCase()}-{certificateLevel}</span>
-                  <span className="text-[#0D2558] font-black">Signed: Teacher Bruno</span>
+                  <span className="text-[#0E234B] font-black">Signed: Teacher Bruno</span>
                 </div>
               </div>
 
@@ -6101,7 +6034,7 @@ export default function App() {
                   onClick={() => window.print()}
                   className={`px-5 py-2.5 rounded-xl text-xs font-black inline-flex items-center gap-1.5 transition-all ${
                     isUnitFullyCompleted
-                      ? "bg-[#0D2558] hover:bg-[#173b85] text-[#FFD11A] shadow-md cursor-pointer"
+                      ? "bg-[#0E234B] hover:bg-[#14336B] text-[#FFC72C] shadow-md cursor-pointer"
                       : "bg-slate-200 text-slate-400 cursor-not-allowed"
                   }`}
                 >
@@ -6129,8 +6062,8 @@ export default function App() {
       {/* Teacher Admin Password & Gemini API Key Modal */}
       {showChangePassModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-[#0D2558] space-y-4">
-            <h3 className="text-lg font-black text-[#0D2558] flex items-center gap-2">
+          <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-[#0E234B] space-y-4">
+            <h3 className="text-lg font-black text-[#0E234B] flex items-center gap-2">
               <KeyRound className="w-5 h-5" /> Teacher Admin Settings & Gemini API
             </h3>
             <p className="text-xs text-slate-500">
@@ -6180,7 +6113,7 @@ export default function App() {
                   saveAdminSettingsToCloud(cleanPass, cleanKey);
                   setShowChangePassModal(false);
                 }}
-                className="px-5 py-2 rounded-xl bg-[#0D2558] text-[#FFD11A] text-xs font-extrabold"
+                className="px-5 py-2 rounded-xl bg-[#0E234B] text-[#FFC72C] text-xs font-extrabold"
               >
                 Save & Sync Settings
               </button>
