@@ -1,7 +1,7 @@
+// api/push.js
 import { createRequire } from "module";
-const webpush = createRequire(import.meta.url)("web-push");
-
-export default async function handler(req, res) {
+var webpush = createRequire(import.meta.url)("web-push");
+async function handler(req, res) {
   try {
     if (req.method !== "POST") return res.status(405).json({ error: "method" });
     const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
@@ -24,3 +24,6 @@ export default async function handler(req, res) {
     return res.status(502).json({ error: String(e && e.message || e), status: e.statusCode || null });
   }
 }
+export {
+  handler as default
+};
