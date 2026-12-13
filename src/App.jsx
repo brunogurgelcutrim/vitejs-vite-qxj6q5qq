@@ -1940,9 +1940,6 @@ const SpeakingRecorderCard = ({
   );
 
   const mediaRecorderRef = useRef(null);
-  const audioDocCacheRef = useRef({});
-  const persistInFlightRef = useRef(0);
-  const [saveToast, setSaveToast] = useState(null);
   const chunksRef = useRef([]);
   const timerRef = useRef(null);
 
@@ -2245,6 +2242,9 @@ export default function App() {
   const [showPasswordInput, setShowPasswordInput] = useState(false);
 
   const [students, setStudents] = useState(INITIAL_STUDENTS);
+  const persistInFlightRef = useRef(0);
+  const audioDocCacheRef = useRef({});
+  const [saveToast, setSaveToast] = useState(null);
   const [selectedStudentId, setSelectedStudentId] = useState("stu-1");
   const [teacherPassword, setTeacherPassword] = useState(DEFAULT_TEACHER_PASSWORD);
   const [customGeminiKey, setCustomGeminiKey] = useState("");
