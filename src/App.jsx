@@ -67,6 +67,20 @@ const LESSON_ICON_MAP = {
   Sun: "☀️"
 };
 
+
+const MessageCircle = ({ className = "w-5 h-5" }) => (
+  <SvgIcon className={className}><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" /></SvgIcon>
+);
+const Users = ({ className = "w-5 h-5" }) => (
+  <SvgIcon className={className}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></SvgIcon>
+);
+const GraduationCap = ({ className = "w-5 h-5" }) => (
+  <SvgIcon className={className}><path d="M22 10 12 5 2 10l10 5 10-5Z" /><path d="M6 12.5V16c0 1.7 2.7 3 6 3s6-1.3 6-3v-3.5" /><path d="M22 10v6" /></SvgIcon>
+);
+const InstagramIcon = ({ className = "w-5 h-5" }) => (
+  <SvgIcon className={className}><rect width="20" height="20" x="2" y="2" rx="5" ry="5" /><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" /><line x1="17.5" x2="17.51" y1="6.5" y2="6.5" /></SvgIcon>
+);
+
 const LessonIcon = ({ name, className = "" }) => (
   <EmojiGlyph glyph={LESSON_ICON_MAP[name] || "📘"} className={className} />
 );
@@ -2311,26 +2325,26 @@ const LinksPage = () => {
       label: "Fale comigo no WhatsApp",
       sub: "Tire dúvidas e garanta sua vaga 2027",
       href: "https://wa.me/5584998158863",
-      icon: "💬",
+      icon: MessageCircle,
       primary: true
     },
     {
       label: "Vamos conhecer seu filho melhor",
       sub: "Formulário das turmas infantis 2027",
       href: "https://docs.google.com/forms/d/e/1FAIpQLSdC3YdqhB5hLyNXPc6VckED3iuryHX0Ed6EOoSbinO3kIWvog/viewform",
-      icon: "🧒"
+      icon: Users
     },
     {
       label: "Plataforma de inglês para adultos",
       sub: "Área do aluno — lições, áudios e certificados",
       href: "/",
-      icon: "🎓"
+      icon: GraduationCap
     },
     {
       label: "@teacherbrunocutrim no Instagram",
       sub: "Dicas, bastidores e novidades das turmas",
       href: "https://instagram.com/teacherbrunocutrim",
-      icon: "📸"
+      icon: InstagramIcon
     }
   ];
   return (
@@ -2356,7 +2370,9 @@ const LinksPage = () => {
                   : "flex items-center gap-4 w-full px-5 py-4 rounded-2xl bg-white/10 border border-white/25 text-white backdrop-blur-sm hover:bg-white/20 hover:scale-[1.02] active:scale-[0.98] transition-all"
               }
             >
-              <span className="text-2xl shrink-0" aria-hidden="true">{link.icon}</span>
+              <span className={`shrink-0 w-11 h-11 rounded-xl flex items-center justify-center ${link.primary ? "bg-[#0E234B] text-[#FFC72C]" : "bg-[#FFC72C]/20 text-[#FFC72C]"}`}>
+                <link.icon className="w-5 h-5" />
+              </span>
               <span className="min-w-0 text-left">
                 <span className="block font-black text-[15px] leading-tight">{link.label}</span>
                 <span className={`block text-xs mt-0.5 ${link.primary ? "text-[#0E234B]/70 font-bold" : "text-blue-200"}`}>
