@@ -3925,14 +3925,16 @@ export default function App() {
 
 
       {/* Install app banner */}
-      {!isStandaloneApp && !installDismissed && (installPrompt || isIOSDevice) && (
+      {!isStandaloneApp && !installDismissed && (
         <div className="bg-[#0E234B] border-t border-white/15 text-white px-4 py-3">
           <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm font-extrabold flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-[#FFC72C]" />
               {installPrompt
                 ? "Install the Teacher Bruno app on your home screen!"
-                : "Install the app: tap Share, then \"Add to Home Screen\""}
+                : isIOSDevice
+                ? "Install the app: tap the Share button below, then \"Add to Home Screen\""
+                : "Install the app: tap the ⋮ menu in Chrome, then \"Install app\" / \"Add to Home screen\""}
             </p>
             <div className="flex items-center gap-2">
               {installPrompt && (
@@ -3988,6 +3990,15 @@ export default function App() {
                   {answeredTotal}/{questionsTotal} questions answered in Unit {level} • {pct}%
                 </p>
               </div>
+              {!pushEnabled && (
+                <button
+                  onClick={enablePushNotifications}
+                  className="shrink-0 flex items-center gap-2 px-3.5 py-2.5 rounded-2xl bg-[#0E234B] text-[#FFC72C] text-sm font-black hover:bg-[#14336B] transition-colors"
+                >
+                  <Bell className="w-5 h-5" />
+                  Turn on notifications
+                </button>
+              )}
               <div className={`shrink-0 flex items-center gap-2 px-3.5 py-2.5 rounded-2xl border ${practicedToday ? "bg-emerald-50 border-emerald-200 text-emerald-800" : "bg-amber-50 border-amber-200 text-amber-800"}`}>
                 <Flame className={`w-5 h-5 ${practicedToday ? "text-emerald-500" : "text-orange-500"}`} />
                 <div className="text-left leading-tight">
