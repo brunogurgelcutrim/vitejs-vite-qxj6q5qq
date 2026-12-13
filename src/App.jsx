@@ -77,7 +77,7 @@ const LessonIcon = ({ name, className = "" }) => (
 const TeacherBrunoLogo = ({ className = "w-11 h-12", showText = false }) => (
   <span className={`inline-flex flex-col items-center justify-center select-none ${className}`} aria-label="Teacher Bruno Logo">
     <img
-      src="/teacher-bruno-logo.png"
+      src="/teacher-bruno-logo-full.png"
       alt="Teacher Bruno"
       className="w-full h-full object-contain"
       draggable="false"
@@ -3226,7 +3226,7 @@ export default function App() {
 
         <header className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-8 pt-5 pb-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-[#0E234B] border-2 border-white/20 text-white flex items-center justify-center shadow-lg p-1.5 shrink-0">
+            <div className="h-16 sm:h-20 shrink-0 flex items-center">
               <TeacherBrunoLogo className="w-full h-full text-white" />
             </div>
             <div>
@@ -3535,7 +3535,7 @@ export default function App() {
         <TeacherBrunoBrandWaves />
         <div className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5">
-            <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-[#0E234B] border border-white/25 text-white flex items-center justify-center p-1 shadow-sm shrink-0">
+            <div className="h-12 sm:h-14 shrink-0 flex items-center">
               <TeacherBrunoLogo className="w-full h-full text-white" />
             </div>
             <div>
@@ -6314,7 +6314,7 @@ export default function App() {
               {/* Printable Official Certificate Sheet */}
               <div className="border-4 border-double border-[#0E234B] rounded-2xl p-5 sm:p-7 bg-gradient-to-b from-slate-50 via-white to-amber-50/30 space-y-5 text-center">
                 <div className="flex flex-col items-center space-y-2">
-                  <div className="w-16 h-16 rounded-2xl bg-[#0E234B] text-white p-2 flex items-center justify-center shadow-md">
+                  <div className="h-24 flex items-center justify-center">
                     <TeacherBrunoLogo className="w-full h-full text-white" />
                   </div>
                   <p className="text-[11px] font-black uppercase tracking-widest text-[#0E234B]">
