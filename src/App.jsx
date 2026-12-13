@@ -2384,6 +2384,7 @@ export default function App() {
               const docId = doc.name.split("/").pop();
               return { ...parsed, id: parsed.id || docId };
             });
+            if (isMounted) setStudents(loaded);
             const hydrated = await Promise.all(loaded.map((s) => hydrateStudentAudios(s)));
             if (isMounted) setStudents(hydrated);
           }
