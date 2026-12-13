@@ -92,7 +92,7 @@ const TeacherBrunoLogo = ({ className = "h-12", showText = false }) => (
   </span>
 );
 
-const TeacherBrunoBrandWaves = () => (
+const TeacherBrunoBrandWaves = ({ subtle = false }) => (
   <svg
     className="absolute inset-0 w-full h-full pointer-events-none select-none"
     viewBox="0 0 1440 320"
@@ -108,6 +108,7 @@ const TeacherBrunoBrandWaves = () => (
     <path
       d="M225 320 C340 225, 520 275, 670 185 C785 115, 860 135, 955 95 C1015 70, 965 25, 1015 0 L1440 0 L1440 320 Z"
       fill="#FFC72C"
+      fillOpacity={subtle ? 0.14 : 1}
     />
     {/* Bottom Gold Accent Strip */}
     <rect x="0" y="311" width="1440" height="9" fill="#FFC72C" />
@@ -2334,7 +2335,7 @@ const LinksPage = () => {
   ];
   return (
     <div className="min-h-screen w-full overflow-x-hidden bg-[#0E234B] text-white relative flex flex-col">
-      <TeacherBrunoBrandWaves />
+      <TeacherBrunoBrandWaves subtle />
       <main className="relative z-10 w-full max-w-md mx-auto px-5 pt-10 pb-8 flex flex-col items-center flex-1">
         <TeacherBrunoLogo className="h-36 sm:h-44" />
         <p className="mt-3 text-center text-sm sm:text-base text-blue-100 font-semibold leading-relaxed">
