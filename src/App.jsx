@@ -2337,6 +2337,23 @@ const SpeakingRecorderCard = ({
 // MAIN APPLICATION COMPONENT
 // ============================================================================
 
+
+const VAPID_PUBLIC_KEY = "BCX7RTRDK5AfhpPxM5ujqk8_xyTBz9hPdjd8zONdP7AqSMGgYFgq7_ODn0VCmW7FXF-ZTS0Nl1DobWVJjmZuXng";
+const urlBase64ToUint8Array = (base64String) => {
+  const padding = "=".repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, "+").replace(/_/g, "/");
+  const raw = atob(base64);
+  return Uint8Array.from([...raw].map((c) => c.charCodeAt(0)));
+};
+const sendPushToStudent = (student, title, body) => {
+  if (!student || !student.pushSubscription) return;
+  fetch("/api/push", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ subscription: student.pushSubscription, title, body })
+  }).catch(() => {});
+};
+
 // A lesson only counts as done when EVERY warm-up question was answered.
 const getLessonQuestionProgress = (student, lesson) => {
   const questions = lesson.warmupQuestions || [];
@@ -2440,6 +2457,37 @@ export default function App() {
   const audioDocCacheRef = useRef({});
   const [saveToast, setSaveToast] = useState(null);
   const [showNotifications, setShowNotifications] = useState(false);
+  const [pushEnabled, setPushEnabled] = useState(
+    typeof Notification !== "undefined" && Notification.permission === "granted"
+  );
+  const enablePushNotifications = async () => {
+    try {
+      if (!("serviceWorker" in navigator) || !("PushManager" in window)) {
+        setSaveToast("Install the app first to enable notifications.");
+        return;
+      }
+      const permission = await Notification.requestPermission();
+      if (permission !== "granted") return;
+      const registration = await navigator.serviceWorker.ready;
+      const subscription = await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(VAPID_PUBLIC_KEY)
+      });
+      const subJson = subscription.toJSON();
+      setStudents((prev) =>
+        prev.map((stu) => {
+          if (stu.id !== activeStudent.id) return stu;
+          const updated = { ...stu, pushSubscription: subJson };
+          persistStudentToCloud(updated);
+          return updated;
+        })
+      );
+      setPushEnabled(true);
+      setSaveToast("🔔 Notifications on! Teacher Bruno will ping you here.");
+    } catch (e) {
+      setSaveToast("Could not enable notifications on this device.");
+    }
+  };
   const [installPrompt, setInstallPrompt] = useState(null);
   const [installDismissed, setInstallDismissed] = useState(() => {
     try { return localStorage.getItem("tb-install-dismissed") === "1"; } catch (e) { return false; }
@@ -3139,6 +3187,7 @@ export default function App() {
             const updatedStu = { ...stu, submissions: updatedSubs };
             persistStudentToCloud(updatedStu).then((ok) => {
               setSaveToast(ok ? "✅ Voice reply sent to your student!" : "⚠️ Could not save — check connection and try again.");
+              if (ok) sendPushToStudent(activeStudent, "Teacher Bruno replied! 🎧", "You have a new voice message waiting in the app.");
               setTimeout(() => setSaveToast(null), 5000);
             });
             return updatedStu;
@@ -3201,6 +3250,7 @@ export default function App() {
             const updatedStu = { ...stu, activityLog: updatedLogs };
             persistStudentToCloud(updatedStu).then((ok) => {
               setSaveToast(ok ? "✅ Voice reply sent to your student!" : "⚠️ Could not save — check connection and try again.");
+              if (ok) sendPushToStudent(activeStudent, "Teacher Bruno replied! 🎧", "You have a new voice message waiting in the app.");
               setTimeout(() => setSaveToast(null), 5000);
             });
             return updatedStu;
@@ -3799,6 +3849,14 @@ export default function App() {
                   <div className="fixed right-3 top-[72px] z-[70] w-[86vw] max-w-sm bg-white text-[#0E234B] rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
                     <div className="flex items-center justify-between px-4 py-3 bg-[#0E234B] text-white">
                       <p className="text-sm font-black flex items-center gap-2"><Bell className="w-4 h-4 text-[#FFC72C]" /> Notifications</p>
+                      {!pushEnabled && (
+                        <button
+                          onClick={enablePushNotifications}
+                          className="text-[11px] font-extrabold bg-[#FFC72C] text-[#0E234B] px-2.5 py-1 rounded-lg hover:bg-amber-300"
+                        >
+                          Enable phone notifications
+                        </button>
+                      )}
                       {getUnreadTeacherReplies(activeStudent).length > 0 && (
                         <button
                           onClick={markTeacherRepliesSeen}
