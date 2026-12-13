@@ -145,6 +145,38 @@ const FIRESTORE_BASE_URL = `https://firestore.googleapis.com/v1/projects/${EMBED
 const FIRESTORE_STUDENTS_URL = `${FIRESTORE_BASE_URL}/tb_students`;
 const FIRESTORE_ADMIN_URL = `${FIRESTORE_BASE_URL}/tb_settings/admin`;
 
+
+// Firebase Anonymous Auth: every visitor gets a token so Firestore rules
+// can require authentication and block direct unauthenticated access.
+let cachedAuthToken = null;
+let cachedAuthExpiry = 0;
+const getFirebaseAuthToken = async () => {
+  if (cachedAuthToken && Date.now() < cachedAuthExpiry) return cachedAuthToken;
+  try {
+    const res = await fetch(
+      `https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${EMBEDDED_FIREBASE_CONFIG.apiKey}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ returnSecureToken: true })
+      }
+    );
+    if (!res.ok) return null;
+    const data = await res.json();
+    cachedAuthToken = data.idToken;
+    cachedAuthExpiry = Date.now() + (Number(data.expiresIn || 3600) - 120) * 1000;
+    return cachedAuthToken;
+  } catch (e) {
+    return null;
+  }
+};
+const firestoreFetch = async (url, options = {}) => {
+  const token = await getFirebaseAuthToken();
+  const headers = { ...(options.headers || {}) };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  return fetch(url, { ...options, headers });
+};
+
 const toFirestoreValue = (val) => {
   if (val === null || val === undefined) return { nullValue: null };
   if (typeof val === "boolean") return { booleanValue: val };
@@ -2537,7 +2569,7 @@ export default function App() {
       try {
         // Settings first: teacher login must never wait on student audio hydration
         try {
-          const settingsRes = await fetch(FIRESTORE_ADMIN_URL);
+          const settingsRes = await firestoreFetch(FIRESTORE_ADMIN_URL);
           if (settingsRes.ok) {
             const sDoc = await settingsRes.json();
             const parsedSettings = fromFirestoreDocument(sDoc);
@@ -2548,7 +2580,7 @@ export default function App() {
             }
           }
         } catch (e) {}
-        const res = await fetch(`${FIRESTORE_STUDENTS_URL}?pageSize=100`);
+        const res = await firestoreFetch(`${FIRESTORE_STUDENTS_URL}?pageSize=100`);
         if (res.ok) {
           const data = await res.json();
           if (isMounted && Array.isArray(data.documents) && data.documents.length > 0) {
@@ -2565,7 +2597,7 @@ export default function App() {
           }
           if (isMounted) setCloudSyncStatus("synced");
         }
-        const settingsRes = await fetch(FIRESTORE_ADMIN_URL);
+        const settingsRes = await firestoreFetch(FIRESTORE_ADMIN_URL);
         if (settingsRes.ok) {
           const sDoc = await settingsRes.json();
           const parsedSettings = fromFirestoreDocument(sDoc);
@@ -2648,7 +2680,7 @@ export default function App() {
       const { clean, audios } = extractAudios(studentObj);
       for (const a of audios) {
         if (audioDocCacheRef.current[a.audioId] === a.audioDataUrl) continue;
-        const r = await fetch(
+        const r = await firestoreFetch(
           `${FIRESTORE_STUDENTS_URL}/${encodeURIComponent(studentObj.id)}/audios/${encodeURIComponent(a.audioId)}`,
           {
             method: "PATCH",
@@ -2659,7 +2691,7 @@ export default function App() {
         if (!r.ok) throw new Error(`audio save failed: ${r.status}`);
         audioDocCacheRef.current[a.audioId] = a.audioDataUrl;
       }
-      const res = await fetch(`${FIRESTORE_STUDENTS_URL}/${encodeURIComponent(studentObj.id)}`, {
+      const res = await firestoreFetch(`${FIRESTORE_STUDENTS_URL}/${encodeURIComponent(studentObj.id)}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(toFirestoreFields(clean))
@@ -2688,7 +2720,7 @@ export default function App() {
     for (const audioId of needed) {
       if (audioDocCacheRef.current[audioId]) continue;
       try {
-        const r = await fetch(
+        const r = await firestoreFetch(
           `${FIRESTORE_STUDENTS_URL}/${encodeURIComponent(stu.id)}/audios/${encodeURIComponent(audioId)}`
         );
         if (r.ok) {
@@ -2715,7 +2747,7 @@ export default function App() {
 
   const removeStudentFromCloud = async (studentId) => {
     try {
-      await fetch(`${FIRESTORE_STUDENTS_URL}/${encodeURIComponent(studentId)}`, {
+      await firestoreFetch(`${FIRESTORE_STUDENTS_URL}/${encodeURIComponent(studentId)}`, {
         method: "DELETE"
       });
       setCloudSyncStatus("synced");
@@ -2726,7 +2758,7 @@ export default function App() {
 
   const saveAdminSettingsToCloud = async (newPass, newKey) => {
     try {
-      await fetch(FIRESTORE_ADMIN_URL, {
+      await firestoreFetch(FIRESTORE_ADMIN_URL, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(
