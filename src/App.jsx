@@ -2289,6 +2289,17 @@ const SpeakingRecorderCard = ({
 // ============================================================================
 // MAIN APPLICATION COMPONENT
 // ============================================================================
+
+// A lesson only counts as done when EVERY warm-up question was answered.
+const getLessonQuestionProgress = (student, lesson) => {
+  const questions = lesson.warmupQuestions || [];
+  const subs = (student.submissions || []).filter((s) => s.lessonId === lesson.id);
+  const answered = questions.filter((q, idx) =>
+    subs.some((s) => s.promptQuestion === q || s.promptTitle === `Warm-Up Question #${idx + 1}`)
+  ).length;
+  return { answered, total: questions.length, isComplete: questions.length > 0 && answered === questions.length };
+};
+
 export default function App() {
   const [authSession, setAuthSession] = useState(null); // null | 'student' | 'teacher'
   const [loginRoleTab, setLoginRoleTab] = useState("student");
@@ -2855,7 +2866,26 @@ export default function App() {
         const prevGrades = s.lessonGrades || {};
         const bestLessonGrade = Math.max(Number(prevGrades[targetLessonId]) || 0, evalScore);
         const completedSet = new Set(s.completedLessons || []);
-        completedSet.add(targetLessonId);
+        const targetLesson = LESSONS.find((l) => l.id === targetLessonId);
+        const subsAfterSave = [
+          submissionObj,
+          ...(s.submissions || []).filter(
+            (old) =>
+              !(
+                old.lessonId === submissionObj.lessonId &&
+                (old.promptQuestion === submissionObj.promptQuestion ||
+                  old.promptTitle === submissionObj.promptTitle)
+              )
+          )
+        ];
+        if (
+          targetLesson &&
+          getLessonQuestionProgress({ ...s, submissions: subsAfterSave }, targetLesson).isComplete
+        ) {
+          completedSet.add(targetLessonId);
+        } else {
+          completedSet.delete(targetLessonId);
+        }
 
         const updated = {
           ...s,
@@ -6208,12 +6238,15 @@ export default function App() {
               : bestSubScore > 0
               ? bestSubScore
               : null;
-          const isCompleted = completedSet.has(lesson.id) && recordedGrade !== null;
+          const qProgress = getLessonQuestionProgress(activeStudent, lesson);
+          const isCompleted = qProgress.isComplete && recordedGrade !== null;
           return {
             lesson,
             isCompleted,
             grade: recordedGrade,
-            attemptsCount: lessonSubs.length
+            attemptsCount: lessonSubs.length,
+            questionsAnswered: qProgress.answered,
+            questionsTotal: qProgress.total
           };
         });
 
@@ -6336,7 +6369,7 @@ export default function App() {
                     Unit {certificateLevel} Curriculum & Lesson Performance Record
                   </h4>
                   <div className="border border-slate-200 rounded-2xl overflow-hidden bg-white divide-y divide-slate-200">
-                    {unitRows.map(({ lesson, isCompleted, grade, attemptsCount }) => (
+                    {unitRows.map(({ lesson, isCompleted, grade, attemptsCount, questionsAnswered, questionsTotal }) => (
                       <div
                         key={lesson.id}
                         className={`p-3 sm:p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${
@@ -6384,7 +6417,7 @@ export default function App() {
                                 Grade: —
                               </span>
                               <span className="text-[10px] font-bold text-amber-700">
-                                Incomplete
+                                Incomplete — {questionsAnswered}/{questionsTotal} questions answered
                               </span>
                             </>
                           )}
