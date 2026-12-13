@@ -47,6 +47,7 @@ const Pin = ({ className = "" }) => <EmojiGlyph glyph="📌" className={classNam
 const Radio = ({ className = "" }) => <EmojiGlyph glyph="📻" className={className} />;
 const FileBadge = ({ className = "" }) => <EmojiGlyph glyph="📜" className={className} />;
 const Layers = ({ className = "" }) => <EmojiGlyph glyph="🗂️" className={className} />;
+const Bell = ({ className = "" }) => <EmojiGlyph glyph="🔔" className={className} />;
 
 const LESSON_ICON_MAP = {
   Coffee: "☕",
@@ -1925,8 +1926,12 @@ const SpeakingRecorderCard = ({
   lessonId,
   level,
   onSaveSubmission,
-  onPlayVoice
+  onPlayVoice,
+  existingSubmissions = []
 }) => {
+  const myPreviousAnswers = (existingSubmissions || []).filter(
+    (s) => s.promptQuestion === promptQuestion || s.promptTitle === promptTitle
+  );
   const [isRecording, setIsRecording] = useState(false);
   const [recordSeconds, setRecordSeconds] = useState(0);
   const [recordedUrl, setRecordedUrl] = useState(null);
@@ -2067,6 +2072,53 @@ const SpeakingRecorderCard = ({
               )}
             </div>
           </div>
+        </div>
+      )}
+
+
+      {myPreviousAnswers.length > 0 && (
+        <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-3">
+          <p className="text-sm font-black text-emerald-800 flex items-center gap-2">
+            ✅ You already answered this — your work is saved here forever
+          </p>
+          {myPreviousAnswers.map((sub) => (
+            <div key={sub.id} className="bg-white rounded-xl border border-emerald-100 p-3.5 space-y-2 text-left">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="text-xs font-extrabold text-[#0E234B]">🎙️ Your recording • {sub.submittedAt}</span>
+                {sub.aiEvaluation && (
+                  <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-black">
+                    AI Score: {sub.aiEvaluation.score}/100
+                  </span>
+                )}
+              </div>
+              <StudentAudioPlayer audioDataUrl={sub.audioDataUrl} audioUrl={sub.audioUrl} className="h-9 w-full max-w-md" />
+              {sub.aiEvaluation && (
+                <div className="text-xs space-y-1 text-slate-600">
+                  {sub.aiEvaluation.transcript && (
+                    <p><strong className="text-slate-700">You said:</strong> "{sub.aiEvaluation.transcript}"</p>
+                  )}
+                  {sub.aiEvaluation.feedback && <p>{sub.aiEvaluation.feedback}</p>}
+                  {sub.aiEvaluation.correctedSentence && (
+                    <p className="text-emerald-700 font-semibold">✨ Even better: "{sub.aiEvaluation.correctedSentence}"</p>
+                  )}
+                </div>
+              )}
+              {sub.teacherFeedback ? (
+                <div className="bg-[#0E234B] text-white p-3 rounded-xl space-y-1.5">
+                  <p className="text-[11px] font-extrabold text-[#FFC72C]">
+                    🎧 Teacher Bruno replied ({sub.teacherFeedback.sentAt})
+                  </p>
+                  <p className="text-xs text-blue-100">{sub.teacherFeedback.note}</p>
+                  {sub.teacherFeedback.audioDataUrl && (
+                    <StudentAudioPlayer audioDataUrl={sub.teacherFeedback.audioDataUrl} className="h-8 w-full max-w-md" />
+                  )}
+                </div>
+              ) : (
+                <p className="text-[11px] font-bold text-slate-400">⏳ Waiting for Teacher Bruno's voice reply…</p>
+              )}
+            </div>
+          ))}
+          <p className="text-[11px] font-bold text-emerald-700">Want to improve? Record again below — every attempt stays saved.</p>
         </div>
       )}
 
@@ -2245,6 +2297,7 @@ export default function App() {
   const persistInFlightRef = useRef(0);
   const audioDocCacheRef = useRef({});
   const [saveToast, setSaveToast] = useState(null);
+  const [showNotifications, setShowNotifications] = useState(false);
   const [selectedStudentId, setSelectedStudentId] = useState("stu-1");
   const [teacherPassword, setTeacherPassword] = useState(DEFAULT_TEACHER_PASSWORD);
   const [customGeminiKey, setCustomGeminiKey] = useState("");
@@ -2999,6 +3052,17 @@ export default function App() {
     return [...fromSubs, ...fromActs];
   };
 
+  const getAllTeacherReplies = (stu) => {
+    if (!stu) return [];
+    const fromSubs = (stu.submissions || [])
+      .filter((s) => s.teacherFeedback)
+      .map((s) => ({ id: `sub-${s.id}`, title: s.promptTitle || "Speaking recording", note: s.teacherFeedback.note, sentAt: s.teacherFeedback.sentAt, unread: s.teacherFeedback.seenByStudent !== true }));
+    const fromActs = (stu.activityLog || [])
+      .filter((a) => a.teacherFeedback)
+      .map((a) => ({ id: `act-${a.id}`, title: a.title || "Activity", note: a.teacherFeedback.note, sentAt: a.teacherFeedback.sentAt, unread: a.teacherFeedback.seenByStudent !== true }));
+    return [...fromSubs, ...fromActs];
+  };
+
   const markTeacherRepliesSeen = () => {
     setStudents((prev) =>
       prev.map((stu) => {
@@ -3454,6 +3518,59 @@ export default function App() {
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2 order-2 sm:order-3">
+            {authSession === "student" && (
+              <div className="relative">
+                <button
+                  onClick={() => setShowNotifications((v) => !v)}
+                  aria-label="Notifications"
+                  className="relative flex items-center justify-center w-9 h-9 rounded-xl bg-[#0E234B]/90 hover:bg-[#0A1B3A] border border-white/20 transition-colors"
+                >
+                  <Bell className="text-base" />
+                  {getUnreadTeacherReplies(activeStudent).length > 0 && (
+                    <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-black flex items-center justify-center border-2 border-[#0E234B]">
+                      {getUnreadTeacherReplies(activeStudent).length}
+                    </span>
+                  )}
+                </button>
+                {showNotifications && (
+                  <div className="absolute right-0 top-11 z-50 w-[86vw] max-w-sm bg-white text-[#0E234B] rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+                    <div className="flex items-center justify-between px-4 py-3 bg-[#0E234B] text-white">
+                      <p className="text-sm font-black">🔔 Notifications</p>
+                      {getUnreadTeacherReplies(activeStudent).length > 0 && (
+                        <button
+                          onClick={markTeacherRepliesSeen}
+                          className="text-[11px] font-extrabold text-[#FFC72C] hover:underline"
+                        >
+                          Mark all as read
+                        </button>
+                      )}
+                    </div>
+                    <div className="max-h-[60vh] overflow-y-auto divide-y divide-slate-100">
+                      {getAllTeacherReplies(activeStudent).length === 0 ? (
+                        <p className="px-4 py-6 text-sm text-slate-500 text-center">
+                          No notifications yet. When Teacher Bruno replies to your recordings, it will appear here.
+                        </p>
+                      ) : (
+                        getAllTeacherReplies(activeStudent).map((n) => (
+                          <div key={n.id} className={`px-4 py-3 flex gap-3 ${n.unread ? "bg-amber-50" : "bg-white"}`}>
+                            <span className="text-lg shrink-0">🎧</span>
+                            <div className="min-w-0">
+                              <p className="text-xs font-extrabold">
+                                Teacher Bruno replied to "{n.title}"
+                                {n.unread && <span className="ml-2 px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[9px] font-black align-middle">NEW</span>}
+                              </p>
+                              <p className="text-xs text-slate-600 mt-0.5">{n.note}</p>
+                              <p className="text-[10px] text-slate-400 font-bold mt-1">{n.sentAt} • Open the lesson to listen</p>
+                            </div>
+                          </div>
+                        ))
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+
             {authSession === "teacher" && (
               <button
                 onClick={() => {
@@ -4966,6 +5083,7 @@ export default function App() {
                         level={currentLesson.level}
                         onSaveSubmission={handleSaveStudentSubmission}
                         onPlayVoice={playNaturalVoice}
+                        existingSubmissions={(activeStudent.submissions || []).filter((s) => s.lessonId === currentLesson.id)}
                       />
                     </div>
                   </div>
@@ -5040,6 +5158,7 @@ export default function App() {
                         level={currentLesson.level}
                         onSaveSubmission={handleSaveStudentSubmission}
                         onPlayVoice={playNaturalVoice}
+                        existingSubmissions={(activeStudent.submissions || []).filter((s) => s.lessonId === currentLesson.id)}
                       />
                     </div>
                   </div>
@@ -5115,6 +5234,7 @@ export default function App() {
                       level={currentLesson.level}
                       onSaveSubmission={handleSaveStudentSubmission}
                       onPlayVoice={playNaturalVoice}
+                        existingSubmissions={(activeStudent.submissions || []).filter((s) => s.lessonId === currentLesson.id)}
                     />
                   </div>
                 </div>
@@ -5253,6 +5373,7 @@ export default function App() {
                       level={currentLesson.level}
                       onSaveSubmission={handleSaveStudentSubmission}
                       onPlayVoice={playNaturalVoice}
+                        existingSubmissions={(activeStudent.submissions || []).filter((s) => s.lessonId === currentLesson.id)}
                     />
                   </div>
                 </div>
@@ -5407,6 +5528,7 @@ export default function App() {
                       level={currentLesson.level}
                       onSaveSubmission={handleSaveStudentSubmission}
                       onPlayVoice={playNaturalVoice}
+                        existingSubmissions={(activeStudent.submissions || []).filter((s) => s.lessonId === currentLesson.id)}
                     />
                   </div>
                 </div>
@@ -5497,6 +5619,7 @@ export default function App() {
                           level={currentLesson.level}
                           onSaveSubmission={handleSaveStudentSubmission}
                           onPlayVoice={playNaturalVoice}
+                        existingSubmissions={(activeStudent.submissions || []).filter((s) => s.lessonId === currentLesson.id)}
                         />
                       </div>
                     )}
@@ -5670,6 +5793,7 @@ export default function App() {
                           level={currentLesson.level}
                           onSaveSubmission={handleSaveStudentSubmission}
                           onPlayVoice={playNaturalVoice}
+                        existingSubmissions={(activeStudent.submissions || []).filter((s) => s.lessonId === currentLesson.id)}
                         />
                       </div>
                     )}
@@ -5720,6 +5844,7 @@ export default function App() {
                           level={currentLesson.level}
                           onSaveSubmission={handleSaveStudentSubmission}
                           onPlayVoice={playNaturalVoice}
+                        existingSubmissions={(activeStudent.submissions || []).filter((s) => s.lessonId === currentLesson.id)}
                         />
                       </div>
                     )}
