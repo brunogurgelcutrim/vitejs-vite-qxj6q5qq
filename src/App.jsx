@@ -3701,10 +3701,10 @@ export default function App() {
 
       {/* Branded Navy & Gold Top Header */}
       <header className="relative bg-[#0E234B] text-white shadow-md overflow-hidden">
-        <TeacherBrunoBrandWaves subtle />
-        <div className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2.5">
-          <div className="flex items-center gap-2.5">
-            <div className="h-12 sm:h-14 shrink-0 flex items-center">
+        <TeacherBrunoBrandWaves />
+        <div className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2.5">
+          <div className="flex items-center gap-2.5 order-1">
+            <div className="h-11 sm:h-14 shrink-0 flex items-center">
               <TeacherBrunoLogo className="h-full" />
             </div>
             <p className="hidden sm:block text-xs text-[#FFC72C] font-extrabold leading-tight">
@@ -3713,9 +3713,9 @@ export default function App() {
           </div>
 
           {/* Center Controls */}
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 order-3 sm:order-2 w-full sm:w-auto justify-between sm:justify-center">
+          <div className="grid grid-cols-3 sm:flex items-center gap-2 order-3 sm:order-2 w-full sm:w-auto">
             {authSession === "teacher" ? (
-              <div className="flex items-center gap-1.5 bg-[#0E234B]/90 px-2.5 py-1.5 rounded-xl border border-white/20 flex-1 sm:flex-initial">
+              <div className="flex items-center justify-center gap-1.5 bg-[#0E234B]/95 h-10 px-2.5 rounded-xl border border-white/25 shadow-sm min-w-0">
                 <span className="text-[11px] font-medium text-blue-200 hidden md:inline">Student:</span>
                 <select
                   value={selectedStudentId}
@@ -3738,7 +3738,7 @@ export default function App() {
                 </select>
               </div>
             ) : (
-              <div className="flex items-center gap-1.5 bg-[#0E234B]/90 px-2.5 py-1.5 rounded-xl border border-white/20">
+              <div className="flex items-center justify-center gap-1.5 bg-[#0E234B]/95 h-10 px-2.5 rounded-xl border border-white/25 shadow-sm min-w-0">
                 <UserCheck className="w-3.5 h-3.5 text-[#FFC72C]" />
                 <span className="text-xs font-bold text-white truncate max-w-[110px] sm:max-w-none">
                   {activeStudent.name}
@@ -3746,7 +3746,7 @@ export default function App() {
               </div>
             )}
 
-            <div className="flex items-center gap-1.5 sm:gap-2 bg-[#0A1B3A] px-2.5 py-1.5 rounded-xl border border-[#FFC72C]/50 text-[11px] sm:text-xs font-extrabold">
+            <div className="flex items-center justify-center gap-1.5 bg-[#0E234B]/95 h-10 px-2.5 rounded-xl border border-white/25 shadow-sm text-xs font-extrabold whitespace-nowrap">
               <span className="flex items-center gap-1 text-orange-400">
                 <Flame className="w-3.5 h-3.5" /> {activeStudent.streak || 1}d
               </span>
@@ -3756,12 +3756,12 @@ export default function App() {
               </span>
             </div>
 
-            <div className="flex items-center gap-1 bg-[#0E234B]/90 px-2.5 py-1.5 rounded-xl border border-white/20">
+            <div className="flex items-center justify-center gap-1.5 bg-[#0E234B]/95 h-10 px-2.5 rounded-xl border border-white/25 shadow-sm min-w-0">
               <Volume2 className="w-3.5 h-3.5 text-[#FFC72C] shrink-0" />
               <select
                 value={selectedVoice}
                 onChange={(e) => setSelectedVoice(e.target.value)}
-                className="bg-transparent text-[11px] sm:text-xs font-bold text-white focus:outline-none cursor-pointer max-w-[95px] sm:max-w-none"
+                className="bg-transparent text-xs font-bold text-white focus:outline-none cursor-pointer w-full min-w-0 truncate"
               >
                 {TTS_VOICES.map((v) => (
                   <option key={v.id} value={v.id} className="text-slate-900">
@@ -3772,13 +3772,13 @@ export default function App() {
             </div>
           </div>
 
-          <div className="flex items-center gap-1.5 sm:gap-2 order-2 sm:order-3">
+          <div className="flex items-center gap-2 order-2 sm:order-3 ml-auto sm:ml-0">
             {authSession === "student" && (
               <div className="relative">
                 <button
                   onClick={() => setShowNotifications((v) => !v)}
                   aria-label="Notifications"
-                  className="relative flex items-center justify-center w-9 h-9 rounded-xl bg-[#0E234B]/90 hover:bg-[#0A1B3A] border border-white/20 transition-colors"
+                  className="relative flex items-center justify-center w-10 h-10 rounded-xl bg-[#0E234B]/95 hover:bg-[#0A1B3A] border border-white/25 shadow-sm transition-colors"
                 >
                   <Bell className="w-5 h-5 text-[#FFC72C]" />
                   {getUnreadTeacherReplies(activeStudent).length > 0 && (
@@ -3848,7 +3848,7 @@ export default function App() {
 
             <button
               onClick={handleLogout}
-              className="flex items-center gap-1 px-3 sm:px-3.5 py-1.5 rounded-xl bg-[#0E234B] hover:bg-[#0A1B3A] text-[#FFC72C] border border-[#FFC72C]/60 text-xs sm:text-sm font-extrabold shadow-xs transition-all"
+              className="flex items-center gap-1.5 h-10 px-3.5 rounded-xl bg-[#0E234B]/95 hover:bg-[#0A1B3A] text-[#FFC72C] border border-white/25 text-sm font-extrabold shadow-sm transition-all"
             >
               <LogOut className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               <span>Log Out</span>
