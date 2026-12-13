@@ -2300,7 +2300,84 @@ const getLessonQuestionProgress = (student, lesson) => {
   return { answered, total: questions.length, isComplete: questions.length > 0 && answered === questions.length };
 };
 
+
+// ============================================================================
+// TEACHER BRUNO LINKS PAGE — our own Linktree, no ads, our identity
+// ============================================================================
+const LinksPage = () => {
+  const links = [
+    {
+      label: "Fale comigo no WhatsApp",
+      sub: "Tire dúvidas e garanta sua vaga 2027",
+      href: "https://wa.me/5584998158863",
+      icon: "💬",
+      primary: true
+    },
+    {
+      label: "Vamos conhecer seu filho melhor",
+      sub: "Formulário das turmas infantis 2027",
+      href: "https://docs.google.com/forms/d/e/1FAIpQLSdC3YdqhB5hLyNXPc6VckED3iuryHX0Ed6EOoSbinO3kIWvog/viewform",
+      icon: "🧒"
+    },
+    {
+      label: "Plataforma de inglês para adultos",
+      sub: "Área do aluno — lições, áudios e certificados",
+      href: "/",
+      icon: "🎓"
+    },
+    {
+      label: "@teacherbrunocutrim no Instagram",
+      sub: "Dicas, bastidores e novidades das turmas",
+      href: "https://instagram.com/teacherbrunocutrim",
+      icon: "📸"
+    }
+  ];
+  return (
+    <div className="min-h-screen w-full overflow-x-hidden bg-[#0E234B] text-white relative flex flex-col">
+      <TeacherBrunoBrandWaves />
+      <main className="relative z-10 w-full max-w-md mx-auto px-5 pt-10 pb-8 flex flex-col items-center flex-1">
+        <TeacherBrunoLogo className="h-36 sm:h-44" />
+        <p className="mt-3 text-center text-sm sm:text-base text-blue-100 font-semibold leading-relaxed">
+          Inglês para crianças e adultos em Mossoró
+          <br />
+          <span className="text-[#FFC72C] font-extrabold">13 anos nos EUA • 15 anos de sala de aula</span>
+        </p>
+        <div className="w-full mt-8 space-y-3.5">
+          {links.map((link) => (
+            <a
+              key={link.label}
+              href={link.href}
+              target={link.href.startsWith("http") ? "_blank" : undefined}
+              rel="noreferrer"
+              className={
+                link.primary
+                  ? "flex items-center gap-4 w-full px-5 py-4 rounded-2xl bg-[#FFC72C] text-[#0E234B] shadow-xl hover:bg-amber-300 hover:scale-[1.02] active:scale-[0.98] transition-all"
+                  : "flex items-center gap-4 w-full px-5 py-4 rounded-2xl bg-white/10 border border-white/25 text-white backdrop-blur-sm hover:bg-white/20 hover:scale-[1.02] active:scale-[0.98] transition-all"
+              }
+            >
+              <span className="text-2xl shrink-0" aria-hidden="true">{link.icon}</span>
+              <span className="min-w-0 text-left">
+                <span className="block font-black text-[15px] leading-tight">{link.label}</span>
+                <span className={`block text-xs mt-0.5 ${link.primary ? "text-[#0E234B]/70 font-bold" : "text-blue-200"}`}>
+                  {link.sub}
+                </span>
+              </span>
+              <ArrowRight className="w-5 h-5 ml-auto shrink-0" />
+            </a>
+          ))}
+        </div>
+        <p className="mt-auto pt-10 text-[11px] font-bold text-blue-300/80 text-center">
+          Turmas 2027 começam 18 de janeiro • Mossoró/RN
+        </p>
+      </main>
+    </div>
+  );
+};
+
 export default function App() {
+  if (typeof window !== "undefined" && window.location.pathname.replace(/\/$/, "") === "/links") {
+    return <LinksPage />;
+  }
   const [authSession, setAuthSession] = useState(null); // null | 'student' | 'teacher'
   const [loginRoleTab, setLoginRoleTab] = useState("student");
   const [loginStudentName, setLoginStudentName] = useState("");
