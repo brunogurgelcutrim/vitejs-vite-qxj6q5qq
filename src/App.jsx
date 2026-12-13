@@ -3701,7 +3701,7 @@ export default function App() {
 
       {/* Branded Navy & Gold Top Header */}
       <header className="relative bg-[#0E234B] text-white shadow-md overflow-hidden">
-        <TeacherBrunoBrandWaves />
+        <TeacherBrunoBrandWaves subtle />
         <div className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5">
             <div className="h-12 sm:h-14 shrink-0 flex items-center">
