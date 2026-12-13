@@ -2441,6 +2441,14 @@ export default function App() {
   const [saveToast, setSaveToast] = useState(null);
   const [showNotifications, setShowNotifications] = useState(false);
   const [installPrompt, setInstallPrompt] = useState(null);
+  const [installDismissed, setInstallDismissed] = useState(() => {
+    try { return localStorage.getItem("tb-install-dismissed") === "1"; } catch (e) { return false; }
+  });
+  const isStandaloneApp =
+    typeof window !== "undefined" &&
+    (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true);
+  const isIOSDevice =
+    typeof navigator !== "undefined" && /iphone|ipad|ipod/i.test(navigator.userAgent);
   useEffect(() => {
     const handler = (e) => { e.preventDefault(); setInstallPrompt(e); };
     window.addEventListener("beforeinstallprompt", handler);
@@ -3856,6 +3864,85 @@ export default function App() {
           </div>
         </div>
       </header>
+
+
+      {/* Install app banner */}
+      {!isStandaloneApp && !installDismissed && (installPrompt || isIOSDevice) && (
+        <div className="bg-[#0E234B] border-t border-white/15 text-white px-4 py-3">
+          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm font-extrabold flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-[#FFC72C]" />
+              {installPrompt
+                ? "Install the Teacher Bruno app on your home screen!"
+                : "Install the app: tap Share, then \"Add to Home Screen\""}
+            </p>
+            <div className="flex items-center gap-2">
+              {installPrompt && (
+                <button
+                  onClick={async () => { installPrompt.prompt(); await installPrompt.userChoice; setInstallPrompt(null); }}
+                  className="text-xs font-black bg-[#FFC72C] text-[#0E234B] px-3.5 py-2 rounded-xl hover:bg-amber-300 transition-colors"
+                >
+                  Install App
+                </button>
+              )}
+              <button
+                onClick={() => { setInstallDismissed(true); try { localStorage.setItem("tb-install-dismissed", "1"); } catch (e) {} }}
+                className="text-xs font-bold text-blue-200 hover:text-white px-2 py-2"
+              >
+                Not now
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Student progress + streak card */}
+      {authSession === "student" && (() => {
+        const level = activeStudent.level || "A1";
+        const unitLessons = LESSONS.filter((l) => l.level === level);
+        let answeredTotal = 0;
+        let questionsTotal = 0;
+        unitLessons.forEach((lesson) => {
+          const p = getLessonQuestionProgress(activeStudent, lesson);
+          answeredTotal += p.answered;
+          questionsTotal += p.total;
+        });
+        const pct = questionsTotal > 0 ? Math.round((answeredTotal / questionsTotal) * 100) : 0;
+        const remaining = questionsTotal - answeredTotal;
+        const lastAct = activeStudent.lastActivityAt ? new Date(activeStudent.lastActivityAt) : null;
+        const practicedToday = lastAct && lastAct.toDateString() === new Date().toDateString();
+        return (
+          <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-5">
+            <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-4">
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-black text-[#0E234B]">
+                  {remaining === 0
+                    ? `Unit ${level} complete — your certificate is unlocked!`
+                    : `You're ${remaining} question${remaining === 1 ? "" : "s"} away from your Unit ${level} certificate`}
+                </p>
+                <div className="mt-2 h-3 rounded-full bg-slate-100 overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-[#0E234B] to-[#FFC72C] transition-all duration-700"
+                    style={{ width: `${Math.max(pct, 2)}%` }}
+                  />
+                </div>
+                <p className="mt-1.5 text-[11px] font-bold text-slate-500">
+                  {answeredTotal}/{questionsTotal} questions answered in Unit {level} • {pct}%
+                </p>
+              </div>
+              <div className={`shrink-0 flex items-center gap-2 px-3.5 py-2.5 rounded-2xl border ${practicedToday ? "bg-emerald-50 border-emerald-200 text-emerald-800" : "bg-amber-50 border-amber-200 text-amber-800"}`}>
+                <Flame className={`w-5 h-5 ${practicedToday ? "text-emerald-500" : "text-orange-500"}`} />
+                <div className="text-left leading-tight">
+                  <p className="text-sm font-black">{activeStudent.streak || 1}-day streak</p>
+                  <p className="text-[11px] font-bold opacity-80">
+                    {practicedToday ? "Practiced today. Great job!" : "Practice today to keep it alive!"}
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
 
       {/* Main Content Layout */}
       <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 flex-1">
