@@ -2314,6 +2314,12 @@ export default function App() {
   const audioDocCacheRef = useRef({});
   const [saveToast, setSaveToast] = useState(null);
   const [showNotifications, setShowNotifications] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState(null);
+  useEffect(() => {
+    const handler = (e) => { e.preventDefault(); setInstallPrompt(e); };
+    window.addEventListener("beforeinstallprompt", handler);
+    return () => window.removeEventListener("beforeinstallprompt", handler);
+  }, []);
   const [selectedStudentId, setSelectedStudentId] = useState("stu-1");
   const [teacherPassword, setTeacherPassword] = useState(DEFAULT_TEACHER_PASSWORD);
   const [customGeminiKey, setCustomGeminiKey] = useState("");
@@ -3265,9 +3271,20 @@ export default function App() {
             </span>
           </div>
 
-          <div className="flex items-center gap-1.5 bg-[#0E234B]/90 border border-white/20 px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-extrabold text-[#FFC72C] shadow-sm shrink-0">
-            <Sparkles className="w-3.5 h-3.5 text-[#FFC72C]" />
-            <span>A1 • A2 • B1 • B2 • C1</span>
+          <div className="flex items-center gap-2 shrink-0">
+            <div className="hidden sm:flex items-center gap-1.5 bg-[#0E234B]/90 border border-white/20 px-3 py-1.5 rounded-full text-xs font-extrabold text-[#FFC72C] shadow-sm">
+              <Sparkles className="w-3.5 h-3.5 text-[#FFC72C]" />
+              <span>A1 • A2 • B1 • B2 • C1</span>
+            </div>
+            {installPrompt && (
+              <button
+                type="button"
+                onClick={async () => { installPrompt.prompt(); await installPrompt.userChoice; setInstallPrompt(null); }}
+                className="px-3.5 py-2 rounded-full bg-[#FFC72C] text-[#0E234B] text-xs font-black shadow-md hover:bg-amber-300 transition-colors"
+              >
+                📲 Install App
+              </button>
+            )}
           </div>
         </header>
 
