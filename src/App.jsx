@@ -488,7 +488,9 @@ const StudentAudioPlayer = ({ audioDataUrl, audioUrl, className = "h-9 w-full ma
     setPlayError(false);
     let createdBlobUrl = null;
 
-    if (audioDataUrl && typeof audioDataUrl === "string" && audioDataUrl.startsWith("data:")) {
+    if (audioDataUrl && typeof audioDataUrl === "string" && audioDataUrl.startsWith("data:audio/mp4")) {
+      setResolvedSrc(audioDataUrl);
+    } else if (audioDataUrl && typeof audioDataUrl === "string" && audioDataUrl.startsWith("data:")) {
       try {
         const commaIdx = audioDataUrl.indexOf(",");
         const header = audioDataUrl.slice(0, commaIdx);
@@ -1939,6 +1941,8 @@ const SpeakingRecorderCard = ({
 
   const mediaRecorderRef = useRef(null);
   const audioDocCacheRef = useRef({});
+  const persistInFlightRef = useRef(0);
+  const [saveToast, setSaveToast] = useState(null);
   const chunksRef = useRef([]);
   const timerRef = useRef(null);
 
@@ -2384,9 +2388,11 @@ export default function App() {
               const docId = doc.name.split("/").pop();
               return { ...parsed, id: parsed.id || docId };
             });
-            if (isMounted) setStudents(loaded);
-            const hydrated = await Promise.all(loaded.map((s) => hydrateStudentAudios(s)));
-            if (isMounted) setStudents(hydrated);
+            if (persistInFlightRef.current === 0) {
+              if (isMounted) setStudents(loaded);
+              const hydrated = await Promise.all(loaded.map((s) => hydrateStudentAudios(s)));
+              if (isMounted && persistInFlightRef.current === 0) setStudents(hydrated);
+            }
           }
           if (isMounted) setCloudSyncStatus("synced");
         }
@@ -2468,6 +2474,7 @@ export default function App() {
   };
 
   const persistStudentToCloud = async (studentObj) => {
+    persistInFlightRef.current += 1;
     try {
       const { clean, audios } = extractAudios(studentObj);
       for (const a of audios) {
@@ -2494,6 +2501,8 @@ export default function App() {
     } catch (e) {
       setCloudSyncStatus("offline");
       return false;
+    } finally {
+      persistInFlightRef.current = Math.max(0, persistInFlightRef.current - 1);
     }
   };
 
@@ -2890,7 +2899,10 @@ export default function App() {
                 : sub
             );
             const updatedStu = { ...stu, submissions: updatedSubs };
-            persistStudentToCloud(updatedStu);
+            persistStudentToCloud(updatedStu).then((ok) => {
+              setSaveToast(ok ? "✅ Voice reply sent to your student!" : "⚠️ Could not save — check connection and try again.");
+              setTimeout(() => setSaveToast(null), 5000);
+            });
             return updatedStu;
           })
         );
@@ -2949,7 +2961,10 @@ export default function App() {
                 : act
             );
             const updatedStu = { ...stu, activityLog: updatedLogs };
-            persistStudentToCloud(updatedStu);
+            persistStudentToCloud(updatedStu).then((ok) => {
+              setSaveToast(ok ? "✅ Voice reply sent to your student!" : "⚠️ Could not save — check connection and try again.");
+              setTimeout(() => setSaveToast(null), 5000);
+            });
             return updatedStu;
           })
         );
@@ -3343,6 +3358,11 @@ export default function App() {
           >
             ✕
           </button>
+        </div>
+      )}
+      {saveToast && (
+        <div className="fixed top-4 left-1/2 -translate-x-1/2 z-50 max-w-lg w-[92%] bg-[#0E234B] text-white border-2 border-[#FFC72C] px-4 py-3 rounded-2xl shadow-2xl text-sm font-extrabold text-center">
+          {saveToast}
         </div>
       )}
       {xpToast && (
