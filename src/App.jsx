@@ -17,6 +17,19 @@ import {
   getLessonStars,
   getBadges
 } from "./gamification.js";
+import {
+  normalizeReviewItems,
+  dueReviewItems,
+  reviewStats,
+  applyReviewResult,
+  buildReviewPrompt,
+  generateShadowSentences,
+  patternTag,
+  dayKeyOf,
+  addDays,
+  SRS_INTERVALS,
+  REVIEW_SUCCESS_SCORE
+} from "./fluency.js";
 
 // ============================================================================
 // SAFE CHILD & ICON HELPERS (ZERO EXTERNAL DEPENDENCIES)
@@ -804,7 +817,7 @@ const fetchGeminiTtsUrl = async (text, voiceName = "Aoede", onProgress = null) =
 };
 
 
-const evaluateStudentAudioWithGemini = async (audioBlob, promptQuestion, level = "A1") => {
+const evaluateStudentAudioWithGemini = async (audioBlob, promptQuestion, level = "A1", mode = "answer") => {
   const key = resolveGeminiApiKey();
   if (!key) {
     return {
@@ -820,7 +833,23 @@ const evaluateStudentAudioWithGemini = async (audioBlob, promptQuestion, level =
     const wavBlob = await convertAudioBlobToUniversalWav(audioBlob);
     const base64Audio = await blobToBase64(wavBlob);
     const mimeType = wavBlob.type || "audio/wav";
-    const systemPrompt = `Grade this ${level} student's spoken English answer to: "${promptQuestion}".
+    const systemPrompt = mode === "shadow"
+      ? `The ${level} student is SHADOWING this exact sentence: "${promptQuestion}". Grade how accurately and naturally they repeated it: exact words, rhythm, linking, intonation, fluency.
+Return ONLY JSON:
+- "score": 0-100 (word accuracy + rhythm/intonation match)
+- "transcript": exact words spoken
+- "whatWentWell": 1 short encouraging sentence about their rhythm/pronunciation
+- "feedback": 1-2 short sentences: the main rhythm/pronunciation fix and how to copy the native melody
+- "correctedSentence": the target sentence again, exactly`
+      : mode === "review"
+      ? `The ${level} student is REVIEWING a past correction. Exercise: "${promptQuestion}". Grade whether they used the corrected pattern correctly and naturally in their own speech.
+Return ONLY JSON:
+- "score": 0-100 (pattern used correctly + clarity/grammar)
+- "transcript": exact words spoken
+- "whatWentWell": 1 short encouraging sentence, specific
+- "feedback": 1-2 short sentences: whether the pattern landed, and the main fix if not
+- "correctedSentence": natural improved version of their sentence`
+      : `Grade this ${level} student's spoken English answer to: "${promptQuestion}".
 Return ONLY JSON:
 - "score": 0-100 (clarity, grammar, naturalness)
 - "transcript": exact words spoken
@@ -2069,7 +2098,13 @@ const SpeakingRecorderCard = ({
   onSaveSubmission,
   onPlayVoice,
   existingSubmissions = [],
-  hideGuidance = false
+  hideGuidance = false,
+  hidePrompt = false,
+  evaluationMode = "answer",
+  xpReward = 30,
+  submissionKind = null,
+  reviewItemId = null,
+  onGraded = null
 }) => {
   const myPreviousAnswers = (existingSubmissions || []).filter(
     (s) => s.promptQuestion === promptQuestion || s.promptTitle === promptTitle
@@ -2175,7 +2210,8 @@ const SpeakingRecorderCard = ({
     const aiEvaluation = await evaluateStudentAudioWithGemini(
       cleanWavBlob,
       promptQuestion,
-      level
+      level,
+      evaluationMode
     );
     setIsEvaluating(false);
     const submissionEntry = {
@@ -2188,11 +2224,15 @@ const SpeakingRecorderCard = ({
       durationSeconds: recordSeconds,
       submittedAt: new Date().toLocaleString(),
       submittedAtIso: new Date().toISOString(),
-      aiEvaluation
+      aiEvaluation,
+      xpReward,
+      kind: submissionKind,
+      reviewItemId
     };
     if (onSaveSubmission) {
       onSaveSubmission(submissionEntry);
     }
+    if (onGraded) onGraded(submissionEntry);
     setSubmittedResult(submissionEntry);
     setRecordedUrl(null);
     setRecordedBlob(null);
@@ -2200,7 +2240,7 @@ const SpeakingRecorderCard = ({
 
   return (
     <div className="space-y-3">
-      {promptQuestion && (
+      {promptQuestion && !hidePrompt && (
         <div className="bg-[#0E234B]/5 border border-[#0E234B]/15 rounded-xl p-3.5 space-y-2 text-xs sm:text-sm text-[#0E234B]">
           <p className="font-bold">Prompt: "{promptQuestion}"</p>
           {!hideGuidance && (
@@ -2347,7 +2387,7 @@ const SpeakingRecorderCard = ({
                   </>
                 ) : (
                   <>
-                    <Send className="w-4 h-4" /> Submit & Get AI Feedback (+30 XP)
+                    <Send className="w-4 h-4" /> Submit & Get AI Feedback (+{xpReward} XP)
                   </>
                 )}
               </button>
@@ -2815,6 +2855,10 @@ export default function App() {
   const [selectedVocabIdx, setSelectedVocabIdx] = useState(0);
   const [selectedExprIdx, setSelectedExprIdx] = useState(0);
   const [shadowingRate, setShadowingRate] = useState(1.0);
+  const [shadowExpandedIdx, setShadowExpandedIdx] = useState(0);
+  const [showShadowText, setShowShadowText] = useState(true);
+  const [generatingShadowFor, setGeneratingShadowFor] = useState(null);
+  const [reviewExpandedId, setReviewExpandedId] = useState(null);
 
   const activeStudent = useMemo(
     () => students.find((s) => s.id === selectedStudentId) || students[0],
@@ -3267,7 +3311,7 @@ export default function App() {
   const handleSaveStudentSubmission = (submissionObj) => {
     const targetLessonId = submissionObj.lessonId || currentLesson.id;
     const evalScore = Number(submissionObj.aiEvaluation?.score) || 88;
-    awardStudentXp(30, "Speaking Submission & AI Evaluation", {
+    awardStudentXp(Number(submissionObj.xpReward) || 30, "Speaking Submission & AI Evaluation", {
       type: "speaking",
       lessonId: targetLessonId,
       title: submissionObj.promptTitle || "Speaking Recording",
@@ -3285,7 +3329,9 @@ export default function App() {
         if (s.id !== activeStudent.id) return s;
         const existingSubs = s.submissions || [];
         const existingMistakes = s.mistakeBank || [];
+        const isFluencyDrill = submissionObj.kind === "review" || submissionObj.kind === "shadow";
         const newMistake =
+          !isFluencyDrill &&
           submissionObj.aiEvaluation?.correctedSentence &&
           submissionObj.aiEvaluation.correctedSentence.trim() !== ""
             ? [
@@ -3298,6 +3344,35 @@ export default function App() {
                 }
               ]
             : [];
+        // Mistake Repetition: every real correction becomes an SRS review
+        // item, first due tomorrow (1d), then 3d → 7d → 21d → mastered.
+        const existingReview = normalizeReviewItems(s);
+        let nextReviewItems = existingReview;
+        if (newMistake.length > 0) {
+          const corr = newMistake[0].corrected;
+          if (!existingReview.some((i) => i.corrected.trim().toLowerCase() === corr.trim().toLowerCase())) {
+            const today = dayKeyOf();
+            nextReviewItems = [
+              {
+                id: `rev-${Date.now()}`,
+                original: newMistake[0].original || "",
+                corrected: corr,
+                tip: newMistake[0].tip || "",
+                pattern: patternTag(newMistake[0].original, corr, newMistake[0].tip),
+                lessonId: targetLessonId,
+                stage: 0,
+                intervalDays: SRS_INTERVALS[0],
+                reps: 0,
+                mastered: false,
+                dueDay: addDays(today, SRS_INTERVALS[0]),
+                createdDay: today,
+                lastResult: null,
+                lastScore: null
+              },
+              ...existingReview
+            ].slice(0, 100);
+          }
+        }
 
         const prevGrades = s.lessonGrades || {};
         const bestLessonGrade = Math.max(Number(prevGrades[targetLessonId]) || 0, evalScore);
@@ -3343,7 +3418,8 @@ export default function App() {
                 )
             )
           ].slice(0, 1500),
-          mistakeBank: [...newMistake, ...existingMistakes].slice(0, 20)
+          mistakeBank: [...newMistake, ...existingMistakes].slice(0, 20),
+          reviewItems: nextReviewItems
         };
         persistStudentToCloud(updated);
         return updated;
@@ -3423,6 +3499,68 @@ export default function App() {
     } finally {
       setGeneratingPersonalFor(null);
     }
+  };
+
+  // --- Fluency: Shadowing sentences (cached per student+lesson) ---
+  const getShadowSentences = (stu, lesson) =>
+    ((stu.shadowSentences || {})[lesson.id] || {}).sentences || null;
+
+  const ensureShadowSentences = async (lesson, forceRegenerate = false) => {
+    if (!lesson || generatingShadowFor) return;
+    const existing = getShadowSentences(activeStudent, lesson);
+    if (existing && existing.length >= 8 && !forceRegenerate) return;
+    setGeneratingShadowFor(lesson.id);
+    try {
+      const { sentences, source } = await generateShadowSentences({
+        apiKey: resolveGeminiApiKey(),
+        answers: activeStudent.profileAnswers || {},
+        lesson,
+        studentName: activeStudent.name
+      });
+      setStudents((prev) =>
+        prev.map((stu) => {
+          if (stu.id !== activeStudent.id) return stu;
+          const updated = {
+            ...stu,
+            shadowSentences: {
+              ...(stu.shadowSentences || {}),
+              [lesson.id]: { sentences, source, generatedAt: new Date().toISOString() }
+            }
+          };
+          persistStudentToCloud(updated);
+          return updated;
+        })
+      );
+      prefetchQuestionAudio(sentences);
+    } finally {
+      setGeneratingShadowFor(null);
+    }
+  };
+
+  // --- Fluency: Mistake Repetition result (SRS scheduling) ---
+  const handleReviewGraded = (item) => (submissionEntry) => {
+    const score = Number(submissionEntry?.aiEvaluation?.score) || 0;
+    const success = score >= REVIEW_SUCCESS_SCORE;
+    const updatedItem = applyReviewResult(item, success, score);
+    setStudents((prev) =>
+      prev.map((stu) => {
+        if (stu.id !== activeStudent.id) return stu;
+        const items = normalizeReviewItems(stu).map((i) =>
+          i.id === item.id || i.corrected === item.corrected ? updatedItem : i
+        );
+        const updated = { ...stu, reviewItems: items };
+        persistStudentToCloud(updated);
+        return updated;
+      })
+    );
+    setSaveToast(
+      updatedItem.mastered
+        ? "🏆 Correction mastered! It leaves your review queue."
+        : success
+        ? `✅ Pattern nailed! Next review in ${updatedItem.intervalDays} day${updatedItem.intervalDays === 1 ? "" : "s"}.`
+        : "💪 Not yet — this one comes back tomorrow. Listen and shadow it once more!"
+    );
+    setTimeout(() => setSaveToast(null), 4500);
   };
 
   // Live AI Role-Play Voice Turn
@@ -4363,6 +4501,45 @@ export default function App() {
         );
       })()}
 
+      {/* Mistake Repetition: corrections due today */}
+      {authSession === "student" && (() => {
+        const stats = reviewStats(activeStudent);
+        if (stats.total === 0) return null;
+        return (
+          <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-5">
+            <div className="bg-[#0E234B] text-white rounded-3xl shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-4">
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-black flex items-center gap-2">
+                  <RotateCcw className="w-5 h-5 text-[#FFC72C]" /> Review your corrections
+                  {stats.due > 0 && (
+                    <span className="px-2.5 py-0.5 rounded-full bg-[#FFC72C] text-[#0E234B] text-xs font-black">
+                      {stats.due} due today
+                    </span>
+                  )}
+                </p>
+                <p className="text-[11px] font-bold text-blue-200 mt-1">
+                  {stats.due > 0
+                    ? "Your past corrections come back until they're automatic. Quick wins, real fluency!"
+                    : `All caught up! ${stats.upcoming} coming up • ${stats.mastered} mastered 🏆`}
+                  {stats.topPatterns.length > 0 && ` • Focus: ${stats.topPatterns[0].pattern}`}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab("speaking");
+                  setStudioMode("fixit");
+                  setTimeout(() => document.getElementById("speaking-studio")?.scrollIntoView({ behavior: "smooth", block: "start" }), 80);
+                }}
+                className="shrink-0 px-4 py-2.5 rounded-2xl bg-[#FFC72C] text-[#0E234B] text-sm font-black hover:bg-amber-300 transition-colors"
+              >
+                {stats.due > 0 ? `Start review (${stats.due})` : "See my corrections"}
+              </button>
+            </div>
+          </div>
+        );
+      })()}
+
       {/* Weekly League + Badges */}
       {authSession === "student" && (() => {
         const board = getWeeklyLeaderboard(students);
@@ -4715,6 +4892,11 @@ export default function App() {
                                   <strong>{completedCount}/50</strong> lessons completed •{" "}
                                   {(stu.unlockedLessons || []).length} unlocked •{" "}
                                   {(stu.submissions || []).length} voice recordings
+                                </p>
+                                <p className="text-xs text-slate-500">
+                                  🔁 Reviews: {reviewStats(stu).due} due • {reviewStats(stu).upcoming} upcoming • {reviewStats(stu).mastered} mastered
+                                  {reviewStats(stu).topPatterns.length > 0 &&
+                                    ` • Top patterns: ${reviewStats(stu).topPatterns.map((t) => `${t.pattern} (${t.count})`).join(", ")}`}
                                 </p>
                               </div>
 
@@ -6439,7 +6621,7 @@ export default function App() {
 
               {/* TAB 5: SPEAKING STUDIO & AI GRADER */}
               {activeTab === "speaking" && (
-                <div className="space-y-5">
+                <div className="space-y-5" id="speaking-studio">
                   <div className="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-5">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div>
@@ -6462,9 +6644,7 @@ export default function App() {
                         { id: "flashcards", label: "🗂️ Smart Flashcards" },
                         {
                           id: "fixit",
-                          label: `🩹 Fix-It Bank (${
-                            (activeStudent.mistakeBank || []).filter((m) => !m.mastered).length
-                          })`
+                          label: `🔁 Review Corrections (${dueReviewItems(activeStudent).length} due)`
                         }
                       ].map((mode) => (
                         <button
@@ -6701,56 +6881,94 @@ export default function App() {
                       </div>
                     )}
 
-                    {/* MODE 4: SHADOWING & RHYTHM LAB */}
-                    {studioMode === "shadowing" && (
+                    {/* MODE 4: SHADOWING LAB — personal sentences, listen → echo → AI rhythm grade */}
+                    {studioMode === "shadowing" && (() => {
+                      const sentences = getShadowSentences(activeStudent, currentLesson);
+                      return (
                       <div className="space-y-4">
-                        <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                        <div className="p-4 rounded-2xl bg-[#0E234B] text-white space-y-3">
                           <div className="flex flex-wrap items-center justify-between gap-2">
-                            <span className="text-xs font-black text-[#0E234B] uppercase">
-                              Native Shadowing Sentence
+                            <span className="text-xs font-black uppercase tracking-wider text-[#FFC72C]">
+                              🎵 Shadowing Lab — Lesson {currentLesson.number}
                             </span>
                             <div className="flex items-center gap-2">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setShadowingRate(0.8);
-                                  playNaturalVoice(currentLesson.listeningScript, "shadow-slow", 0.8);
-                                }}
-                                className="px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-extrabold text-slate-700"
-                              >
-                                🐢 0.8x Slow Echo
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setShadowingRate(1.0);
-                                  playNaturalVoice(currentLesson.listeningScript, "shadow-fast", 1.0);
-                                }}
-                                className="px-3 py-1.5 rounded-xl bg-[#0E234B] text-[#FFC72C] text-xs font-extrabold"
-                              >
-                                ⚡ 1.0x Native Speed
+                              {[0.8, 1.0].map((r) => (
+                                <button key={r} type="button" onClick={() => setShadowingRate(r)}
+                                  className={`px-3 py-1.5 rounded-xl text-xs font-extrabold ${shadowingRate === r ? "bg-[#FFC72C] text-[#0E234B]" : "bg-white/10 text-white"}`}>
+                                  {r === 0.8 ? "🐢 0.8x" : "⚡ 1.0x"}
+                                </button>
+                              ))}
+                              <button type="button" onClick={() => setShowShadowText(!showShadowText)}
+                                className="px-3 py-1.5 rounded-xl bg-white/10 text-white text-xs font-extrabold inline-flex items-center gap-1">
+                                {showShadowText ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                                {showShadowText ? "Hide text" : "Show text"}
                               </button>
                             </div>
                           </div>
-                          <p className="text-sm font-bold text-slate-800 bg-white p-3.5 rounded-xl border border-slate-200">
-                            "{currentLesson.listeningScript}"
+                          <p className="text-xs text-blue-100">
+                            Listen to the melody, then shadow it — speak <strong>with</strong> the voice, copying rhythm and intonation.
+                            Sentences mix this lesson with your life. Hide the text to train your ear! (+15 XP each)
                           </p>
-                          <p className="text-xs text-slate-500">
-                            Step 1: Listen to the melody and pauses ({shadowingRate}x). Step 2: Record yourself matching the exact rhythm and intonation!
-                          </p>
+                          {!sentences && (
+                            <button type="button" disabled={generatingShadowFor === currentLesson.id}
+                              onClick={() => ensureShadowSentences(currentLesson)}
+                              className="w-full sm:w-auto px-5 py-3 rounded-2xl bg-[#FFC72C] text-[#0E234B] text-sm font-black disabled:opacity-60">
+                              {generatingShadowFor === currentLesson.id ? "Creating your sentences…" : "✨ Create My Shadowing Sentences"}
+                            </button>
+                          )}
                         </div>
-
-                        <SpeakingRecorderCard
-                          promptTitle="Shadowing & Intonation Echo"
-                          promptQuestion={currentLesson.listeningScript}
-                          lessonId={currentLesson.id}
-                          level={currentLesson.level}
-                          onSaveSubmission={handleSaveStudentSubmission}
-                          onPlayVoice={playNaturalVoice}
-                        existingSubmissions={(activeStudent.submissions || []).filter((s) => s.lessonId === currentLesson.id)}
-                        />
+                        {sentences && sentences.map((sentence, idx) => {
+                          const expanded = shadowExpandedIdx === idx;
+                          const done = (activeStudent.submissions || []).some(
+                            (sub) => sub.promptTitle === `Shadowing • Lesson ${currentLesson.number} #${idx + 1}`
+                          );
+                          return (
+                            <div key={idx} className={`rounded-2xl border overflow-hidden ${expanded ? "border-[#0E234B] bg-white" : "border-slate-200 bg-slate-50"}`}>
+                              <div className="flex items-center gap-3 p-3.5">
+                                <button type="button" aria-expanded={expanded}
+                                  onClick={() => setShadowExpandedIdx(expanded ? -1 : idx)}
+                                  className="flex-1 min-w-0 flex items-center gap-3 text-left">
+                                  <span className="w-8 h-8 rounded-full bg-[#0E234B] text-[#FFC72C] text-xs font-black flex items-center justify-center shrink-0">{idx + 1}</span>
+                                  <span className="flex-1 min-w-0">
+                                    <span className="block text-sm font-bold text-slate-800">
+                                      {showShadowText ? `"${sentence}"` : "🎧 Listen first — text hidden"}
+                                    </span>
+                                    <span className="text-[11px] font-extrabold text-[#0E234B]">
+                                      {done ? "✅ Shadowed — tap to do it again" : expanded ? "Close" : "Tap to shadow"}
+                                    </span>
+                                  </span>
+                                  <ChevronDown className={`w-4 h-4 text-slate-400 shrink-0 transition-transform ${expanded ? "rotate-180" : ""}`} />
+                                </button>
+                                <button type="button"
+                                  onClick={() => playNaturalVoice(sentence, `shadow-${currentLesson.id}-${idx}`, shadowingRate)}
+                                  className="px-3.5 py-2 rounded-xl bg-[#0E234B] text-[#FFC72C] text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0">
+                                  <Volume2 className="w-3.5 h-3.5" /> Listen
+                                </button>
+                              </div>
+                              {expanded && (
+                                <div className="px-3.5 pb-3.5">
+                                  <SpeakingRecorderCard
+                                    promptTitle={`Shadowing • Lesson ${currentLesson.number} #${idx + 1}`}
+                                    promptQuestion={sentence}
+                                    lessonId={currentLesson.id}
+                                    level={currentLesson.level}
+                                    onSaveSubmission={handleSaveStudentSubmission}
+                                    onPlayVoice={playNaturalVoice}
+                                    existingSubmissions={(activeStudent.submissions || []).filter((sub) => sub.lessonId === currentLesson.id)}
+                                    hideGuidance
+                                    hidePrompt
+                                    evaluationMode="shadow"
+                                    xpReward={15}
+                                    submissionKind="shadow"
+                                  />
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
                       </div>
-                    )}
+                      );
+                    })()}
 
                     {/* MODE 4B: INTERACTIVE VOCABULARY & EXPRESSION FLASHCARDS */}
                     {studioMode === "flashcards" && (() => {
@@ -6862,75 +7080,114 @@ export default function App() {
                       );
                     })()}
 
-                    {/* MODE 5: PERSONAL FIX-IT MISTAKE BANK */}
-                    {studioMode === "fixit" && (
+                    {/* MODE 5: MISTAKE REPETITION — spaced repetition of AI corrections */}
+                    {studioMode === "fixit" && (() => {
+                      const stats = reviewStats(activeStudent);
+                      const due = dueReviewItems(activeStudent);
+                      const all = normalizeReviewItems(activeStudent);
+                      const upcoming = all.filter((i) => !i.mastered && !due.some((d) => d.id === i.id));
+                      const mastered = all.filter((i) => i.mastered);
+                      return (
                       <div className="space-y-4">
-                        <p className="text-xs text-slate-600">
-                          Every sentence corrected by our AI Grader is saved here automatically. Listen to the natural version and master it for +25 XP!
-                        </p>
-                        {(activeStudent.mistakeBank || []).length === 0 ? (
+                        <div className="p-4 rounded-2xl bg-[#0E234B] text-white space-y-1.5">
+                          <p className="text-sm font-black">🔁 Review your corrections</p>
+                          <p className="text-xs text-blue-100">
+                            Every AI correction comes back on a schedule — tomorrow, then 3, 7 and 21 days —
+                            until it's automatic. Score {REVIEW_SUCCESS_SCORE}+ to move forward. (+15 XP each)
+                          </p>
+                          <p className="text-[11px] font-extrabold text-[#FFC72C]">
+                            {stats.due} due today • {stats.upcoming} upcoming • {stats.mastered} mastered
+                            {stats.topPatterns.length > 0 && ` • Focus: ${stats.topPatterns.map((t) => t.pattern).join(" · ")}`}
+                          </p>
+                        </div>
+                        {all.length === 0 && (
                           <div className="p-6 rounded-2xl bg-slate-50 border border-slate-200 text-center text-xs text-slate-500">
-                            No saved corrections yet! Record answers in any lesson—whenever AI suggests a smoother phrase, it will appear right here.
+                            No corrections yet! Record answers in any lesson — whenever AI suggests a smoother phrase, it will appear here for review.
                           </div>
-                        ) : (
-                          <div className="space-y-3">
-                            {(activeStudent.mistakeBank || []).map((m) => (
-                              <div
-                                key={m.id}
-                                className={`p-4 rounded-2xl border space-y-2 ${
-                                  m.mastered
-                                    ? "bg-emerald-50/70 border-emerald-200"
-                                    : "bg-amber-50/60 border-amber-200"
-                                }`}
-                              >
-                                <p className="text-xs text-slate-500">
-                                  You said: <span className="line-through">{m.original}</span>
-                                </p>
-                                <div className="flex flex-wrap items-center justify-between gap-2">
-                                  <p className="text-sm font-black text-[#0E234B]">
-                                    Natural English: "{m.corrected}"
-                                  </p>
-                                  <div className="flex items-center gap-2">
-                                    <button
-                                      type="button"
-                                      onClick={() => playNaturalVoice(m.corrected, `fix-${m.id}`)}
-                                      className="px-3 py-1.5 rounded-xl bg-[#0E234B] text-[#FFC72C] text-xs font-extrabold inline-flex items-center gap-1"
-                                    >
-                                      <Volume2 className="w-3.5 h-3.5" /> Hear It (AI)
-                                    </button>
-                                    {!m.mastered && (
-                                      <button
-                                        type="button"
-                                        onClick={() => {
-                                          awardStudentXp(25, "Mastered a Fix-It Sentence!");
-                                          setStudents((prev) =>
-                                            prev.map((s) => {
-                                              if (s.id !== activeStudent.id) return s;
-                                              const updated = {
-                                                ...s,
-                                                mistakeBank: (s.mistakeBank || []).map((item) =>
-                                                  item.id === m.id ? { ...item, mastered: true } : item
-                                                )
-                                              };
-                                              persistStudentToCloud(updated);
-                                              return updated;
-                                            })
-                                          );
-                                        }}
-                                        className="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold"
-                                      >
-                                        Mark Mastered (+25 XP)
-                                      </button>
-                                    )}
-                                  </div>
+                        )}
+                        {all.length > 0 && due.length === 0 && (
+                          <div className="p-6 rounded-2xl bg-emerald-50 border border-emerald-200 text-center text-sm font-black text-emerald-800">
+                            🎉 All caught up! Next reviews arrive on schedule.
+                          </div>
+                        )}
+                        {due.map((item) => {
+                          const ex = buildReviewPrompt(item, activeStudent.profileAnswers, activeStudent.name);
+                          const expanded = reviewExpandedId === item.id;
+                          return (
+                            <div key={item.id} className={`rounded-2xl border overflow-hidden ${expanded ? "border-[#0E234B] bg-white" : "border-amber-200 bg-amber-50/60"}`}>
+                              <div className="p-4 space-y-2">
+                                <div className="flex flex-wrap items-center gap-2">
+                                  <span className="px-2.5 py-0.5 rounded-full bg-[#FFC72C] text-[#0E234B] text-[11px] font-black">{item.pattern}</span>
+                                  <span className="text-[11px] font-bold text-slate-500">
+                                    Review #{(item.reps || 0) + 1} • next gap {SRS_INTERVALS[Math.min((item.stage || 0) + 1, SRS_INTERVALS.length - 1)]}d
+                                  </span>
                                 </div>
-                                {m.tip && <p className="text-xs text-slate-600">{m.tip}</p>}
+                                {item.original && <p className="text-xs text-slate-500">You said: <span className="line-through">{item.original}</span></p>}
+                                <p className="text-sm font-black text-[#0E234B]">Natural English: "{item.corrected}"</p>
+                                {item.tip && <p className="text-xs text-slate-600">{item.tip}</p>}
+                                <div className="flex flex-wrap gap-2 pt-1">
+                                  <button type="button" onClick={() => playNaturalVoice(ex.speakText, `rev-${item.id}`)}
+                                    className="px-3.5 py-2 rounded-xl bg-[#0E234B] text-[#FFC72C] text-xs font-extrabold inline-flex items-center gap-1.5">
+                                    <Volume2 className="w-3.5 h-3.5" /> Listen
+                                  </button>
+                                  <button type="button" aria-expanded={expanded}
+                                    onClick={() => setReviewExpandedId(expanded ? null : item.id)}
+                                    className="px-3.5 py-2 rounded-xl bg-[#FFC72C] text-[#0E234B] text-xs font-black">
+                                    {expanded ? "Close" : ex.kind === "shadow" ? "🎵 Shadow it" : "🗣️ Use it in my life"}
+                                  </button>
+                                </div>
+                              </div>
+                              {expanded && (
+                                <div className="px-4 pb-4 space-y-2">
+                                  <p className="text-xs font-bold text-slate-700 bg-slate-50 border border-slate-200 rounded-xl p-3">{ex.prompt}</p>
+                                  <SpeakingRecorderCard
+                                    promptTitle={`Review • ${item.pattern}`}
+                                    promptQuestion={ex.prompt}
+                                    lessonId={item.lessonId || currentLesson.id}
+                                    level={activeStudent.level || currentLesson.level}
+                                    onSaveSubmission={handleSaveStudentSubmission}
+                                    onPlayVoice={playNaturalVoice}
+                                    existingSubmissions={[]}
+                                    hideGuidance
+                                    hidePrompt
+                                    evaluationMode="review"
+                                    xpReward={15}
+                                    submissionKind="review"
+                                    reviewItemId={item.id}
+                                    onGraded={handleReviewGraded(item)}
+                                  />
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                        {upcoming.length > 0 && (
+                          <div className="space-y-2">
+                            <p className="text-xs font-black text-slate-500 uppercase tracking-wide">Coming up</p>
+                            {upcoming.map((item) => (
+                              <div key={item.id} className="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
+                                <p className="text-xs font-bold text-slate-700 min-w-0">
+                                  "{item.corrected}" <span className="text-slate-400">• {item.pattern}</span>
+                                </p>
+                                <span className="text-[11px] font-extrabold text-[#0E234B] shrink-0">Due {item.dueDay}</span>
+                              </div>
+                            ))}
+                          </div>
+                        )}
+                        {mastered.length > 0 && (
+                          <div className="space-y-2">
+                            <p className="text-xs font-black text-emerald-700 uppercase tracking-wide">🏆 Mastered ({mastered.length})</p>
+                            {mastered.map((item) => (
+                              <div key={item.id} className="p-3.5 rounded-2xl border border-emerald-200 bg-emerald-50/70">
+                                <p className="text-xs font-bold text-emerald-900">"{item.corrected}" <span className="text-emerald-600">• {item.pattern}</span></p>
                               </div>
                             ))}
                           </div>
                         )}
                       </div>
-                    )}
+                      );
+                    })()}
+
                   </div>
 
                   {/* STUDENT'S RECENT AI EVALUATIONS & TEACHER BRUNO'S VOICE REPLIES */}
