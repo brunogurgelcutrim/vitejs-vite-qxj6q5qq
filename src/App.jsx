@@ -116,6 +116,9 @@ const GraduationCap = ({ className = "w-5 h-5" }) => (
 const InstagramIcon = ({ className = "w-5 h-5" }) => (
   <SvgIcon className={className}><rect width="20" height="20" x="2" y="2" rx="5" ry="5" /><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" /><line x1="17.5" x2="17.51" y1="6.5" y2="6.5" /></SvgIcon>
 );
+const ClipboardCheck = ({ className = "w-5 h-5" }) => (
+  <SvgIcon className={className}><rect width="8" height="4" x="8" y="2" rx="1" ry="1" /><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /><path d="m9 14 2 2 4-4" /></SvgIcon>
+);
 
 const LessonIcon = ({ name, className = "" }) => (
   <EmojiGlyph glyph={LESSON_ICON_MAP[name] || "📘"} className={className} />
@@ -2625,11 +2628,17 @@ const CelebrationOverlay = ({ celebration, onClose }) => {
 const LinksPage = () => {
   const links = [
     {
+      label: "Matrícula 2027",
+      sub: "Garanta sua vaga — turmas começam 18 de janeiro",
+      href: "/matricula",
+      icon: ClipboardCheck,
+      primary: true
+    },
+    {
       label: "Fale comigo no WhatsApp",
       sub: "Tire dúvidas e garanta sua vaga 2027",
       href: "https://wa.me/5584998158863",
-      icon: MessageCircle,
-      primary: true
+      icon: MessageCircle
     },
     {
       label: "Vamos conhecer seu filho melhor",
