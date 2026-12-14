@@ -107,7 +107,7 @@ Create EXACTLY 20 personal speaking questions for the end of this lesson. Rules:
 - Vary the types: memories (past), routines (present), plans/dreams (future), opinions, recommendations, mini-stories, imagination.
 - Warm, fun, encouraging tone. One or two sentences per question. No numbering inside the text.
 Return ONLY valid JSON: {"questions": ["...", ...]} with exactly 20 strings.`;
-  const modelsToTry = ["gemini-3-flash-preview", "gemini-2.5-flash"];
+  const modelsToTry = ["gemini-3.5-flash-lite", "gemini-3-flash-preview"];
   for (const modelId of modelsToTry) {
     try {
       const res = await fetch(
@@ -117,7 +117,7 @@ Return ONLY valid JSON: {"questions": ["...", ...]} with exactly 20 strings.`;
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { responseMimeType: "application/json" }
+            generationConfig: { maxOutputTokens: 1500, responseMimeType: "application/json" }
           })
         }
       );

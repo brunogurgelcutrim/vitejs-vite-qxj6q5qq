@@ -94,10 +94,10 @@ const LessonIcon = ({ name, className = "" }) => (
 // ============================================================================
 // TEACHER BRUNO BRAND IDENTITY (NAVY #0E234B + GOLD #FFC72C + WINKING LOGO)
 // ============================================================================
-const TeacherBrunoLogo = ({ className = "h-12", showText = false }) => (
+const TeacherBrunoLogo = ({ className = "h-12", showText = false, variant = "white" }) => (
   <span className={`inline-flex flex-col items-center justify-center select-none shrink-0 ${className}`} aria-label="Teacher Bruno Logo">
     <img
-      src="/teacher-bruno-logo-full.png"
+      src={variant === "blue" ? "/teacher-bruno-logo-blue.png" : "/teacher-bruno-logo-full.png"}
       alt="Teacher Bruno"
       className="h-full w-auto object-contain"
       draggable="false"
@@ -342,6 +342,85 @@ const writePersistentTtsCache = async (cacheKey, wavBlob) => {
   }
 };
 
+const blobToBase64 = (blob) =>
+  new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const res = String(reader.result || "");
+      resolve(res.includes(",") ? res.split(",")[1] : res);
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+
+const base64ToUint8Array = (b64) => {
+  const binary = atob(b64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes;
+};
+
+// Shared TTS cache in Firestore (tb_settings/tts-<hash>[-n]): the exact same
+// generated WAV is stored once and served to every student/device, so repeat
+// plays are instant and cost zero Gemini tokens. Chunked to respect the
+// 1MiB Firestore document limit. Any failure falls back to live generation.
+const TTS_CHUNK_CHARS = 600000;
+const ttsCacheDocId = async (cacheKey) => {
+  try {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(cacheKey));
+    return "tts-" + [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("").slice(0, 40);
+  } catch (e) {
+    let h = 0;
+    for (let i = 0; i < cacheKey.length; i++) h = (h * 31 + cacheKey.charCodeAt(i)) >>> 0;
+    return `tts-h${h.toString(16)}-${cacheKey.length}`;
+  }
+};
+const readSharedTtsCache = async (cacheKey) => {
+  try {
+    const id = await ttsCacheDocId(cacheKey);
+    const res = await firestoreFetch(`${FIRESTORE_BASE_URL}/tb_settings/${id}`);
+    if (!res.ok) return null;
+    const doc = fromFirestoreDocument(await res.json());
+    if (!doc || !doc.chunks) return null;
+    let b64 = doc.data || "";
+    for (let i = 1; i < Number(doc.chunks); i++) {
+      const r = await firestoreFetch(`${FIRESTORE_BASE_URL}/tb_settings/${id}-${i}`);
+      if (!r.ok) return null;
+      b64 += fromFirestoreDocument(await r.json()).data || "";
+    }
+    if (!b64) return null;
+    const blob = new Blob([base64ToUint8Array(b64)], { type: "audio/wav" });
+    const url = URL.createObjectURL(blob);
+    GEMINI_TTS_CACHE.set(cacheKey, url);
+    writePersistentTtsCache(cacheKey, blob);
+    return url;
+  } catch (e) {
+    return null;
+  }
+};
+const writeSharedTtsCache = async (cacheKey, wavBlob) => {
+  try {
+    if (!wavBlob || wavBlob.size > 4000000) return;
+    const id = await ttsCacheDocId(cacheKey);
+    const b64 = await blobToBase64(wavBlob);
+    const chunks = Math.ceil(b64.length / TTS_CHUNK_CHARS);
+    for (let i = 0; i < chunks; i++) {
+      const docId = i === 0 ? id : `${id}-${i}`;
+      const fields = { data: b64.slice(i * TTS_CHUNK_CHARS, (i + 1) * TTS_CHUNK_CHARS) };
+      if (i === 0) { fields.chunks = chunks; fields.createdAt = new Date().toISOString(); }
+      await firestoreFetch(`${FIRESTORE_BASE_URL}/tb_settings/${docId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(toFirestoreFields(fields))
+      });
+    }
+  } catch (e) {
+    // Cache write is best-effort; playback already succeeded.
+  }
+};
+
 const extractCleanPcmFromGeminiBytes = (rawBytes, fallbackSampleRate = 24000) => {
   // Check if Gemini returned a complete RIFF/WAV file (e.g. gemini-3.8-flash-lite-tts)
   if (
@@ -476,14 +555,6 @@ const pcm16BytesToWavBlob = (rawResponseBytes, fallbackSampleRate = 24000) => {
   return new Blob([buffer], { type: "audio/wav" });
 };
 
-const base64ToUint8Array = (b64) => {
-  const binary = atob(b64);
-  const bytes = new Uint8Array(binary.length);
-  for (let i = 0; i < binary.length; i++) {
-    bytes[i] = binary.charCodeAt(i);
-  }
-  return bytes;
-};
 
 // Convert any recorded audio Blob (webm/ogg/mp4) into a compact, universal 16kHz mono WAV Blob
 // so playback works reliably across Chrome, Safari, iOS, and Firestore sync!
@@ -623,6 +694,11 @@ const fetchGeminiTtsUrl = async (text, voiceName = "Aoede", onProgress = null) =
     return { url: diskUrl, error: null };
   }
 
+  const sharedUrl = await readSharedTtsCache(cacheKey);
+  if (sharedUrl) {
+    return { url: sharedUrl, error: null };
+  }
+
   if (GEMINI_TTS_INFLIGHT.has(cacheKey)) {
     return GEMINI_TTS_INFLIGHT.get(cacheKey);
   }
@@ -693,6 +769,7 @@ const fetchGeminiTtsUrl = async (text, voiceName = "Aoede", onProgress = null) =
 
         GEMINI_TTS_CACHE.set(cacheKey, blobUrl);
         writePersistentTtsCache(cacheKey, wavBlob);
+        writeSharedTtsCache(cacheKey, wavBlob);
         if (onProgress) onProgress(100);
         return { url: blobUrl, error: null };
       } catch (e) {
@@ -709,16 +786,6 @@ const fetchGeminiTtsUrl = async (text, voiceName = "Aoede", onProgress = null) =
   return requestPromise;
 };
 
-const blobToBase64 = (blob) =>
-  new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      const res = String(reader.result || "");
-      resolve(res.includes(",") ? res.split(",")[1] : res);
-    };
-    reader.onerror = reject;
-    reader.readAsDataURL(blob);
-  });
 
 const evaluateStudentAudioWithGemini = async (audioBlob, promptQuestion, level = "A1") => {
   const key = resolveGeminiApiKey();
@@ -736,17 +803,15 @@ const evaluateStudentAudioWithGemini = async (audioBlob, promptQuestion, level =
     const wavBlob = await convertAudioBlobToUniversalWav(audioBlob);
     const base64Audio = await blobToBase64(wavBlob);
     const mimeType = wavBlob.type || "audio/wav";
-    const systemPrompt = `You are Teacher Bruno, a warm, attentive, expert English conversation and pronunciation coach for a ${level} student.
-Carefully listen to the student's spoken audio response to the prompt: "${promptQuestion}".
-Analyze their exact words, grammar, vocabulary choice, fluency, and pronunciation.
-Return ONLY valid JSON with these exact keys:
-- "score": number from 0 to 100 reflecting clarity, grammar, and naturalness
-- "transcript": exact transcription of what the student actually said in the audio
-- "whatWentWell": 1 encouraging sentence praising something specific they did well in this recording
-- "feedback": 2–3 specific, actionable sentences explaining HOW they can make their sentence better (e.g., fixing a grammar mistake, improving word choice, or refining pronunciation/intonation)
-- "correctedSentence": a natural, native-sounding improved version of the student's exact idea that they can practice repeating.`;
+    const systemPrompt = `Grade this ${level} student's spoken English answer to: "${promptQuestion}".
+Return ONLY JSON:
+- "score": 0-100 (clarity, grammar, naturalness)
+- "transcript": exact words spoken
+- "whatWentWell": 1 short encouraging sentence, specific
+- "feedback": 1-2 short sentences: the main fix (grammar/word choice/pronunciation) and how to say it better
+- "correctedSentence": natural improved version of their idea, easy to repeat`;
 
-    const modelsToTry = ["gemini-3-flash-preview", "gemini-2.5-flash"];
+    const modelsToTry = ["gemini-3.5-flash-lite", "gemini-3-flash-preview"];
     for (const modelId of modelsToTry) {
       const res = await fetchWithRetry(
         `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(key)}`,
@@ -763,6 +828,7 @@ Return ONLY valid JSON with these exact keys:
               }
             ],
             generationConfig: {
+              maxOutputTokens: 400,
               responseMimeType: "application/json",
               responseSchema: {
                 type: "OBJECT",
@@ -826,13 +892,13 @@ Return ONLY valid JSON with keys:
 - "upgradedVersion": a natural, native-sounding version of their draft at ${level}–B1 level.`;
 
     const res = await fetchWithRetry(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(key)}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(key)}`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { responseMimeType: "application/json" }
+          generationConfig: { maxOutputTokens: 300, responseMimeType: "application/json" }
         })
       }
     );
@@ -2047,7 +2113,14 @@ const SpeakingRecorderCard = ({
       setSubmittedResult(null);
       setRecordSeconds(0);
       timerRef.current = setInterval(() => {
-        setRecordSeconds((prev) => prev + 1);
+        setRecordSeconds((prev) => {
+          if (prev + 1 >= 60) {
+            // Friendly 60s cap: auto-stop so answers stay focused (and cheap to grade).
+            setTimeout(() => handleStopRecording(), 0);
+            return 60;
+          }
+          return prev + 1;
+        });
       }, 1000);
     } catch (err) {
       setIsRecording(false);
@@ -2200,8 +2273,19 @@ const SpeakingRecorderCard = ({
           <div className="w-full max-w-md space-y-3">
             <div className="flex items-center justify-center gap-2 text-rose-600 font-extrabold text-sm">
               <span className="w-3 h-3 rounded-full bg-rose-600 animate-ping" />
-              Recording... {formatTimer(recordSeconds)}
+              Recording... {formatTimer(recordSeconds)} / 01:00
             </div>
+            <div className="w-full h-2 rounded-full bg-slate-200 overflow-hidden">
+              <div
+                className={`h-full rounded-full transition-all duration-1000 ${recordSeconds >= 50 ? "bg-rose-500" : "bg-[#FFC72C]"}`}
+                style={{ width: `${Math.min(100, (recordSeconds / 60) * 100)}%` }}
+              />
+            </div>
+            <p className="text-[11px] font-bold text-slate-500">
+              {recordSeconds >= 50
+                ? "Almost there — wrap up your idea! 🎯"
+                : "Aim for 30–60 seconds. Short and clear wins!"}
+            </p>
             <button
               type="button"
               onClick={handleStopRecording}
@@ -2360,6 +2444,17 @@ const sendPushToStudent = (student, title, body) => {
   }).catch(() => {});
 };
 
+// The 20 personal questions are the FINAL TEST of each lesson and count
+// toward the certificate, together with the warm-up questions.
+const getPersonalTestProgress = (student, lesson) => {
+  const subs = (student.submissions || []).filter(
+    (s) => s.lessonId === lesson.id && String(s.promptTitle || "").startsWith("My 20 Questions")
+  );
+  const titles = new Set(subs.map((s) => s.promptTitle));
+  const answered = Math.min(20, titles.size);
+  return { answered, total: 20, isComplete: answered >= 20 };
+};
+
 // A lesson only counts as done when EVERY warm-up question was answered.
 const getLessonQuestionProgress = (student, lesson) => {
   const questions = lesson.warmupQuestions || [];
@@ -2368,6 +2463,21 @@ const getLessonQuestionProgress = (student, lesson) => {
     subs.some((s) => s.promptQuestion === q || s.promptTitle === `Warm-Up Question #${idx + 1}`)
   ).length;
   return { answered, total: questions.length, isComplete: questions.length > 0 && answered === questions.length };
+};
+
+// Combined lesson completion: warm-up + Final Test (20 personal questions).
+// Grandfathering: a lesson already in completedLessons (earned before the
+// Final Test existed) stays complete forever — never retroactively revoked.
+const getLessonCompletion = (student, lesson) => {
+  const warmup = getLessonQuestionProgress(student, lesson);
+  const finalTest = getPersonalTestProgress(student, lesson);
+  const grandfathered = (student.completedLessons || []).includes(lesson.id);
+  const isComplete = grandfathered || (warmup.isComplete && finalTest.isComplete);
+  const total = warmup.total + finalTest.total;
+  const answered = isComplete && grandfathered && !(warmup.isComplete && finalTest.isComplete)
+    ? total
+    : warmup.answered + finalTest.answered;
+  return { warmup, finalTest, grandfathered, isComplete, answered, total };
 };
 
 
@@ -3085,12 +3195,12 @@ export default function App() {
         ];
         if (
           targetLesson &&
-          getLessonQuestionProgress({ ...s, submissions: subsAfterSave }, targetLesson).isComplete
+          getLessonCompletion({ ...s, submissions: subsAfterSave }, targetLesson).isComplete
         ) {
           completedSet.add(targetLessonId);
-        } else {
-          completedSet.delete(targetLessonId);
         }
+        // Never delete: completion earned earlier (incl. before the Final
+        // Test existed) is grandfathered and cannot be revoked.
 
         const updated = {
           ...s,
@@ -3216,6 +3326,13 @@ export default function App() {
       roleplayRecorderRef.current = mr;
       mr.start();
       setIsRoleplayRecording(true);
+      // 60s cap on student role-play turns too (focused answers, lower cost).
+      setTimeout(() => {
+        if (roleplayRecorderRef.current === mr && mr.state !== "inactive") {
+          mr.stop();
+          setIsRoleplayRecording(false);
+        }
+      }, 60000);
     } catch (e) {
       setIsRoleplayRecording(false);
     }
@@ -4042,7 +4159,7 @@ export default function App() {
         let answeredTotal = 0;
         let questionsTotal = 0;
         unitLessons.forEach((lesson) => {
-          const p = getLessonQuestionProgress(activeStudent, lesson);
+          const p = getLessonCompletion(activeStudent, lesson);
           answeredTotal += p.answered;
           questionsTotal += p.total;
         });
@@ -4066,7 +4183,7 @@ export default function App() {
                   />
                 </div>
                 <p className="mt-1.5 text-[11px] font-bold text-slate-500">
-                  {answeredTotal}/{questionsTotal} questions answered in Unit {level} • {pct}%
+                  {answeredTotal}/{questionsTotal} questions answered in Unit {level} (warm-ups + Final Tests) • {pct}%
                 </p>
               </div>
               {!pushEnabled && (
@@ -5569,7 +5686,7 @@ export default function App() {
                     { id: "listening", label: "3. Listening Task" },
                     { id: "practice", label: "4. Interactive Practice" },
                     { id: "speaking", label: "5. Speaking Studio & AI Grader" },
-                    { id: "personal", label: "6. My 20 Questions ✨" }
+                    { id: "personal", label: "6. Final Test: My 20 Questions 🎓" }
                   ].map((tab) => (
                     <button
                       key={tab.id}
@@ -6681,10 +6798,10 @@ export default function App() {
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <div>
                           <h3 className="font-black text-lg sm:text-xl text-[#0E234B] flex items-center gap-2">
-                            <Sparkles className="w-5 h-5 text-[#FFC72C]" /> 6. My 20 Questions
+                            <Sparkles className="w-5 h-5 text-[#FFC72C]" /> 6. Final Test: My 20 Questions 🎓
                           </h3>
                           <p className="text-xs sm:text-sm text-slate-500">
-                            20 questions about <strong>your life</strong>, using this lesson's English. Answer each one with your voice — the AI grades you instantly and Teacher Bruno replies too!
+                            This is the <strong>final test</strong> of this lesson — it counts toward your certificate! 🏆 20 questions about <strong>your life</strong>, using this lesson's English. Answer each one with your voice — the AI grades you instantly and Teacher Bruno replies too!
                           </p>
                         </div>
                         {personalQs && (
@@ -6733,7 +6850,7 @@ export default function App() {
                           </div>
                           {answeredCount === 20 && (
                             <p className="text-sm font-black text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-center">
-                              🏆 All 20 answered — amazing work! Teacher Bruno will listen and reply.
+                              🏆 Final Test complete — all 20 answered! This lesson now counts toward your certificate. Teacher Bruno will listen and reply.
                             </p>
                           )}
                           <div className="space-y-2.5">
@@ -6872,15 +6989,18 @@ export default function App() {
               : bestSubScore > 0
               ? bestSubScore
               : null;
-          const qProgress = getLessonQuestionProgress(activeStudent, lesson);
-          const isCompleted = qProgress.isComplete && recordedGrade !== null;
+          const completion = getLessonCompletion(activeStudent, lesson);
+          const isCompleted = completion.isComplete && recordedGrade !== null;
           return {
             lesson,
             isCompleted,
             grade: recordedGrade,
             attemptsCount: lessonSubs.length,
-            questionsAnswered: qProgress.answered,
-            questionsTotal: qProgress.total
+            questionsAnswered: completion.answered,
+            questionsTotal: completion.total,
+            warmup: completion.warmup,
+            finalTest: completion.finalTest,
+            grandfathered: completion.grandfathered
           };
         });
 
@@ -6949,7 +7069,7 @@ export default function App() {
               <div className="border-4 border-double border-[#0E234B] rounded-2xl p-5 sm:p-7 bg-gradient-to-b from-slate-50 via-white to-amber-50/30 space-y-5 text-center">
                 <div className="flex flex-col items-center space-y-2">
                   <div className="h-24 flex items-center justify-center">
-                    <TeacherBrunoLogo className="h-full" />
+                    <TeacherBrunoLogo className="h-full" variant="blue" />
                   </div>
                   <p className="text-[11px] font-black uppercase tracking-widest text-[#0E234B]">
                     Teacher Bruno • English Conversation Academy
@@ -7003,7 +7123,7 @@ export default function App() {
                     Unit {certificateLevel} Curriculum & Lesson Performance Record
                   </h4>
                   <div className="border border-slate-200 rounded-2xl overflow-hidden bg-white divide-y divide-slate-200">
-                    {unitRows.map(({ lesson, isCompleted, grade, attemptsCount, questionsAnswered, questionsTotal }) => (
+                    {unitRows.map(({ lesson, isCompleted, grade, attemptsCount, questionsAnswered, questionsTotal, warmup, finalTest, grandfathered }) => (
                       <div
                         key={lesson.id}
                         className={`p-3 sm:p-3.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${
@@ -7042,7 +7162,7 @@ export default function App() {
                                 Grade: {grade}/100
                               </span>
                               <span className="text-[10px] font-extrabold text-emerald-600">
-                                ✓ Completed
+                                ✓ Completed{grandfathered && finalTest.answered < 20 ? "" : ` • Final Test ${finalTest.answered}/20`}
                               </span>
                             </>
                           ) : (
@@ -7051,7 +7171,7 @@ export default function App() {
                                 Grade: —
                               </span>
                               <span className="text-[10px] font-bold text-amber-700">
-                                Incomplete — {questionsAnswered}/{questionsTotal} questions answered
+                                Incomplete — warm-up {warmup.answered}/{warmup.total} • Final Test {finalTest.answered}/20
                               </span>
                             </>
                           )}
@@ -7078,7 +7198,7 @@ export default function App() {
                       PDF Certificate Locked ({completedCount}/{totalUnitLessons} lessons completed in Unit {certificateLevel})
                     </p>
                     <p>
-                      Complete and receive an AI grade on all {totalUnitLessons} lessons in Unit{" "}
+                      Complete the warm-ups + Final Test (My 20 Questions) and receive an AI grade on all {totalUnitLessons} lessons in Unit{" "}
                       <strong>{certificateLevel}</strong> to unlock your official printable PDF certificate.
                     </p>
                   </div>
