@@ -6,6 +6,17 @@ import {
   generatePersonalQuestions,
   PERSONAL_QUESTIONS_VERSION
 } from "./personalQuestions.js";
+import {
+  getLevel,
+  getStreakState,
+  applyXpAward,
+  applyDailyAnswer,
+  getDailyGoal,
+  getWeeklyLeaderboard,
+  currentWeeklyXp,
+  getLessonStars,
+  getBadges
+} from "./gamification.js";
 
 // ============================================================================
 // SAFE CHILD & ICON HELPERS (ZERO EXTERNAL DEPENDENCIES)
@@ -60,6 +71,10 @@ const Radio = ({ className = "" }) => (<SvgIcon className={className}><path d="M
 const FileBadge = ({ className = "" }) => (<SvgIcon className={className}><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><circle cx="12" cy="14" r="3"/><path d="m10.5 16.5-1 4 2.5-1.5 2.5 1.5-1-4"/></SvgIcon>);
 const Layers = ({ className = "" }) => (<SvgIcon className={className}><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></SvgIcon>);
 const Bell = ({ className = "" }) => (<SvgIcon className={className}><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></SvgIcon>);
+const Snowflake = ({ className = "" }) => (<SvgIcon className={className}><path d="M12 2v20"/><path d="m4 6 16 12"/><path d="m20 6-16 12"/><path d="m8 4 4 3 4-3"/><path d="m8 20 4-3 4 3"/></SvgIcon>);
+const SunIcon = ({ className = "" }) => (<SvgIcon className={className}><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></SvgIcon>);
+const MoonIcon = ({ className = "" }) => (<SvgIcon className={className}><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></SvgIcon>);
+const Medal = ({ className = "" }) => (<SvgIcon className={className}><circle cx="12" cy="15" r="6"/><path d="m8.5 9.5-3-7h4l2.5 5 2.5-5h4l-3 7"/></SvgIcon>);
 const Sparkles = ({ className = "" }) => (<SvgIcon className={className}><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></SvgIcon>);
 
 const LESSON_ICON_MAP = {
@@ -2172,6 +2187,7 @@ const SpeakingRecorderCard = ({
       audioDataUrl,
       durationSeconds: recordSeconds,
       submittedAt: new Date().toLocaleString(),
+      submittedAtIso: new Date().toISOString(),
       aiEvaluation
     };
     if (onSaveSubmission) {
@@ -2499,6 +2515,70 @@ const getLessonCompletion = (student, lesson) => {
 };
 
 
+const BADGE_ICONS = { mic: Mic, user: UserCheck, zap: Zap, trophy: Trophy, flame: Flame, cap: GraduationCap, star: Star, sun: SunIcon, moon: MoonIcon };
+
+const LessonStars = ({ stars, className = "w-3.5 h-3.5" }) => (
+  <span className="inline-flex items-center gap-0.5" aria-label={`${stars} of 3 stars`}>
+    {[1, 2, 3].map((n) => (
+      <Star key={n} className={`${className} ${n <= stars ? "text-[#FFC72C] fill-[#FFC72C]" : "text-slate-300"}`} />
+    ))}
+  </span>
+);
+
+const DailyGoalRing = ({ count, goal }) => {
+  const pct = Math.min(1, goal > 0 ? count / goal : 0);
+  const r = 26;
+  const circ = 2 * Math.PI * r;
+  return (
+    <div className="relative w-16 h-16 shrink-0" aria-label={`Daily goal ${count} of ${goal}`}>
+      <svg viewBox="0 0 64 64" className="w-16 h-16 -rotate-90">
+        <circle cx="32" cy="32" r={r} fill="none" stroke="#E2E8F0" strokeWidth="7" />
+        <circle cx="32" cy="32" r={r} fill="none" stroke={pct >= 1 ? "#059669" : "#FFC72C"} strokeWidth="7"
+          strokeLinecap="round" strokeDasharray={circ} strokeDashoffset={circ * (1 - pct)}
+          style={{ transition: "stroke-dashoffset .7s ease" }} />
+      </svg>
+      <div className="absolute inset-0 flex flex-col items-center justify-center leading-none">
+        <span className="text-sm font-black text-[#0E234B]">{Math.min(count, goal)}/{goal}</span>
+        <span className="text-[8px] font-extrabold uppercase tracking-wide text-slate-400 mt-0.5">today</span>
+      </div>
+    </div>
+  );
+};
+
+// Tasteful navy/yellow celebration (dots + rings, no star confetti).
+const CelebrationOverlay = ({ celebration, onClose }) => {
+  if (!celebration) return null;
+  const pieces = Array.from({ length: 28 }, (_, i) => ({
+    left: `${(i * 37) % 100}%`,
+    delay: `${(i % 7) * 0.12}s`,
+    size: 6 + (i % 3) * 3,
+    color: i % 3 === 0 ? "#0E234B" : i % 3 === 1 ? "#FFC72C" : "#FFFFFF",
+    round: i % 2 === 0
+  }));
+  return (
+    <div className="fixed inset-0 z-[80] bg-[#0E234B]/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-hidden" onClick={onClose}>
+      <style>{`@keyframes tb-fall{0%{transform:translateY(-10vh) rotate(0deg);opacity:1}100%{transform:translateY(110vh) rotate(340deg);opacity:.9}}@keyframes tb-pop{0%{transform:scale(.8);opacity:0}60%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}`}</style>
+      {pieces.map((pc, i) => (
+        <span key={i} className="absolute top-0 pointer-events-none" style={{
+          left: pc.left, width: pc.size, height: pc.size, background: pc.color,
+          borderRadius: pc.round ? "9999px" : "2px",
+          animation: `tb-fall 2.6s ease-in ${pc.delay} both`
+        }} />
+      ))}
+      <div className="relative bg-[#0E234B] text-white border-2 border-[#FFC72C] rounded-3xl px-8 py-7 text-center shadow-2xl max-w-sm w-full" style={{ animation: "tb-pop .45s ease both" }} onClick={(e) => e.stopPropagation()}>
+        <div className="mx-auto w-14 h-14 rounded-2xl bg-[#FFC72C] text-[#0E234B] flex items-center justify-center">
+          <Trophy className="w-8 h-8" />
+        </div>
+        <h3 className="mt-3 text-xl font-black text-[#FFC72C]">{celebration.title}</h3>
+        <p className="mt-1 text-sm font-bold text-blue-100">{celebration.body}</p>
+        <button type="button" onClick={onClose} className="mt-4 px-6 py-2.5 rounded-xl bg-[#FFC72C] hover:bg-yellow-300 text-[#0E234B] text-sm font-black active:scale-95 transition-all">
+          Keep Going!
+        </button>
+      </div>
+    </div>
+  );
+};
+
 // ============================================================================
 // TEACHER BRUNO LINKS PAGE — our own Linktree, no ads, our identity
 // ============================================================================
@@ -2656,6 +2736,7 @@ export default function App() {
   const [loadingAudioState, setLoadingAudioState] = useState(null); // { id, percent }
   const [ttsWarning, setTtsWarning] = useState(null);
   const [xpToast, setXpToast] = useState(null);
+  const [celebration, setCelebration] = useState(null);
 
   // Quiz & Practice States
   const [quizSelections, setQuizSelections] = useState({});
@@ -2979,6 +3060,14 @@ export default function App() {
     if (!activeStudent) return;
     setXpToast({ points, label });
     setTimeout(() => setXpToast(null), 3200);
+    const beforeLevel = getLevel(activeStudent.xp);
+    const afterLevel = getLevel((activeStudent.xp || 0) + points);
+    if (afterLevel.level > beforeLevel.level) {
+      setTimeout(() => setCelebration({
+        title: `Level ${afterLevel.level} — ${afterLevel.title}!`,
+        body: `You leveled up, ${String(activeStudent.name || "").split(" ")[0]}! ${afterLevel.xp} XP and climbing.`
+      }), 600);
+    }
     setStudents((prev) =>
       prev.map((s) => {
         if (s.id !== activeStudent.id) return s;
@@ -2987,15 +3076,23 @@ export default function App() {
               {
                 id: `act-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
                 timestamp: new Date().toLocaleString(),
+                timestampIso: new Date().toISOString(),
                 xp: points,
                 ...activityMeta
               },
               ...(s.activityLog || [])
             ].slice(0, 80)
           : s.activityLog || [];
+        const gamified = applyXpAward(s, points);
+        const { _freezeUsed, _freezeEarned, ...gamifiedFields } = gamified;
+        if (_freezeEarned) {
+          setTimeout(() => setSaveToast("🧊 Streak Freeze earned! It protects your streak if you miss a day."), 400);
+        } else if (_freezeUsed > 0) {
+          setTimeout(() => setSaveToast("🧊 Streak Freeze used — your streak survived!"), 400);
+        }
         const updated = {
           ...s,
-          xp: (s.xp || 0) + points,
+          ...gamifiedFields,
           activityLog: nextLog
         };
         persistStudentToCloud(updated);
@@ -3177,6 +3274,12 @@ export default function App() {
       detail: submissionObj.aiEvaluation?.transcript || "Spoken response recorded",
       score: evalScore
     });
+    if (applyDailyAnswer(activeStudent)._justCompleted) {
+      setTimeout(() => setCelebration({
+        title: "Daily Goal Complete!",
+        body: "5 questions answered today. Your streak flame is happy!"
+      }), 900);
+    }
     setStudents((prev) =>
       prev.map((s) => {
         if (s.id !== activeStudent.id) return s;
@@ -3220,8 +3323,10 @@ export default function App() {
         // Never delete: completion earned earlier (incl. before the Final
         // Test existed) is grandfathered and cannot be revoked.
 
+        const { _justCompleted, ...dailyFields } = applyDailyAnswer(s);
         const updated = {
           ...s,
+          ...dailyFields,
           completedLessons: Array.from(completedSet),
           lessonGrades: {
             ...prevGrades,
@@ -3925,12 +4030,9 @@ export default function App() {
   // ==========================================================================
   // AUTHENTICATED STUDENT CLASSROOM & TEACHER BRUNO DASHBOARD
   // ==========================================================================
-  const studentRank =
-    (activeStudent?.xp || 0) >= 600
-      ? "Global Communicator"
-      : (activeStudent?.xp || 0) >= 250
-      ? "Confident Speaker"
-      : "Starter Explorer";
+  const studentLevel = getLevel(activeStudent?.xp || 0);
+  const studentRank = studentLevel.title;
+  const streakState = getStreakState(activeStudent || {});
 
   return (
     <div className="min-h-screen w-full overflow-x-hidden bg-slate-50 text-slate-800 flex flex-col">
@@ -3984,6 +4086,8 @@ export default function App() {
         </div>
       )}
 
+      <CelebrationOverlay celebration={celebration} onClose={() => setCelebration(null)} />
+
       {/* Branded Navy & Gold Top Header */}
       <header className="relative bg-[#0E234B] text-white shadow-md overflow-hidden">
         <TeacherBrunoBrandWaves />
@@ -4033,7 +4137,12 @@ export default function App() {
 
             <div className="flex items-center justify-center gap-1.5 bg-[#0E234B]/95 h-10 px-2.5 rounded-xl border border-white/25 shadow-sm text-xs font-extrabold whitespace-nowrap">
               <span className="flex items-center gap-1 text-orange-400">
-                <Flame className="w-3.5 h-3.5" /> {activeStudent.streak || 1}d
+                <Flame className="w-3.5 h-3.5" /> {streakState.streak}d
+                {streakState.freezes > 0 && (
+                  <span className="flex items-center gap-0.5 text-sky-300" title="Streak Freezes">
+                    <Snowflake className="w-3.5 h-3.5" />{streakState.freezes}
+                  </span>
+                )}
               </span>
               <span className="text-white/25">|</span>
               <span className="flex items-center gap-1 text-[#FFC72C]">
@@ -4196,8 +4305,8 @@ export default function App() {
         });
         const pct = questionsTotal > 0 ? Math.round((answeredTotal / questionsTotal) * 100) : 0;
         const remaining = questionsTotal - answeredTotal;
-        const lastAct = activeStudent.lastActivityAt ? new Date(activeStudent.lastActivityAt) : null;
-        const practicedToday = lastAct && lastAct.toDateString() === new Date().toDateString();
+        const practicedToday = streakState.practicedToday;
+        const dailyGoal = getDailyGoal(activeStudent);
         return (
           <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-5">
             <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-4">
@@ -4226,14 +4335,80 @@ export default function App() {
                   Turn on notifications
                 </button>
               )}
+              <div className="shrink-0 flex items-center gap-3">
+                <DailyGoalRing count={dailyGoal.count} goal={dailyGoal.goal} />
+                <div className="text-left leading-tight">
+                  <p className="text-sm font-black text-[#0E234B]">
+                    {dailyGoal.complete ? "Daily goal done!" : "Daily goal"}
+                  </p>
+                  <p className="text-[11px] font-bold text-slate-500">
+                    {dailyGoal.complete ? "Amazing work today!" : `Answer ${dailyGoal.goal - dailyGoal.count} more question${dailyGoal.goal - dailyGoal.count === 1 ? "" : "s"}`}
+                  </p>
+                </div>
+              </div>
               <div className={`shrink-0 flex items-center gap-2 px-3.5 py-2.5 rounded-2xl border ${practicedToday ? "bg-emerald-50 border-emerald-200 text-emerald-800" : "bg-amber-50 border-amber-200 text-amber-800"}`}>
                 <Flame className={`w-5 h-5 ${practicedToday ? "text-emerald-500" : "text-orange-500"}`} />
                 <div className="text-left leading-tight">
-                  <p className="text-sm font-black">{activeStudent.streak || 1}-day streak</p>
+                  <p className="text-sm font-black">{streakState.streak}-day streak</p>
                   <p className="text-[11px] font-bold opacity-80">
-                    {practicedToday ? "Practiced today. Great job!" : "Practice today to keep it alive!"}
+                    {practicedToday ? "Practiced today. Great job!" : streakState.freezeWillProtect ? "Freeze protecting you — practice today!" : "Practice today to keep it alive!"}
+                  </p>
+                  <p className="text-[11px] font-bold opacity-80 flex items-center gap-1">
+                    <Snowflake className="w-3 h-3" /> {streakState.freezes} freeze{streakState.freezes === 1 ? "" : "s"} • earn one every 7 days
                   </p>
                 </div>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* Weekly League + Badges */}
+      {authSession === "student" && (() => {
+        const board = getWeeklyLeaderboard(students);
+        const badges = getBadges(activeStudent, LESSONS);
+        const earnedCount = badges.filter((b) => b.earned).length;
+        return (
+          <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-5 grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-5">
+              <h3 className="font-black text-sm text-[#0E234B] flex items-center gap-2">
+                <Medal className="w-5 h-5 text-[#FFC72C]" /> Weekly League
+                <span className="text-[11px] font-bold text-slate-400">XP this week • resets Monday</span>
+              </h3>
+              <div className="mt-3 space-y-1.5">
+                {board.length === 0 && <p className="text-xs text-slate-500 font-bold">No students yet.</p>}
+                {board.map((row) => (
+                  <div key={row.id} className={`flex items-center gap-3 px-3 py-2 rounded-2xl border ${row.id === activeStudent.id ? "bg-[#0E234B] text-white border-[#0E234B]" : "bg-slate-50 border-slate-200 text-slate-700"}`}>
+                    <span className={`w-7 h-7 rounded-xl flex items-center justify-center text-xs font-black shrink-0 ${row.rank === 1 ? "bg-[#FFC72C] text-[#0E234B]" : row.id === activeStudent.id ? "bg-white/15 text-[#FFC72C]" : "bg-slate-200 text-slate-600"}`}>{row.rank}</span>
+                    <span className="flex-1 min-w-0 truncate text-sm font-extrabold">
+                      {row.firstName}{row.id === activeStudent.id ? " (you)" : ""}
+                      <span className={`block text-[10px] font-bold ${row.id === activeStudent.id ? "text-blue-200" : "text-slate-400"}`}>Level {row.level.level} • {row.level.title}</span>
+                    </span>
+                    <span className={`text-sm font-black flex items-center gap-1 ${row.id === activeStudent.id ? "text-[#FFC72C]" : "text-[#0E234B]"}`}>
+                      <Zap className="w-4 h-4" /> {row.weeklyXp} XP
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+            <div className="bg-white rounded-3xl border border-slate-200 shadow-sm p-4 sm:p-5">
+              <h3 className="font-black text-sm text-[#0E234B] flex items-center gap-2">
+                <Award className="w-5 h-5 text-[#FFC72C]" /> My Badges
+                <span className="text-[11px] font-bold text-slate-400">{earnedCount}/{badges.length} earned</span>
+              </h3>
+              <div className="mt-3 grid grid-cols-3 sm:grid-cols-4 gap-2">
+                {badges.map((badge) => {
+                  const Icon = BADGE_ICONS[badge.icon] || Award;
+                  return (
+                    <div key={badge.id} title={badge.how} className={`rounded-2xl border p-2.5 text-center ${badge.earned ? "bg-[#0E234B] border-[#0E234B] text-white" : "bg-slate-50 border-slate-200 text-slate-400"}`}>
+                      <div className={`mx-auto w-9 h-9 rounded-xl flex items-center justify-center ${badge.earned ? "bg-[#FFC72C] text-[#0E234B]" : "bg-slate-200 text-slate-400"}`}>
+                        <Icon className="w-5 h-5" />
+                      </div>
+                      <p className="mt-1.5 text-[10px] font-black leading-tight">{badge.name}</p>
+                      <p className={`text-[9px] font-bold leading-tight mt-0.5 ${badge.earned ? "text-[#FFC72C]" : "text-slate-400"}`}>{badge.earned ? "Earned!" : badge.how}</p>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </div>
@@ -4534,7 +4709,9 @@ export default function App() {
                                   )}
                                 </div>
                                 <p className="text-xs text-slate-500">
-                                  {stu.xp || 0} XP • {stu.streak || 1}d streak •{" "}
+                                  {stu.xp || 0} XP (Level {getLevel(stu.xp).level} {getLevel(stu.xp).title}) • {currentWeeklyXp(stu)} XP this week •{" "}
+                                  {getStreakState(stu).streak}d streak • {getStreakState(stu).freezes} freezes •{" "}
+                                  {getBadges(stu, LESSONS).filter((b) => b.earned).length} badges •{" "}
                                   <strong>{completedCount}/50</strong> lessons completed •{" "}
                                   {(stu.unlockedLessons || []).length} unlocked •{" "}
                                   {(stu.submissions || []).length} voice recordings
@@ -5516,7 +5693,7 @@ export default function App() {
                 <div className="flex items-center justify-between">
                   <div>
                     <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#FFC72C]">
-                      Current Rank
+                      Level {studentLevel.level}
                     </span>
                     <h2 className="text-lg font-black">{studentRank}</h2>
                   </div>
@@ -5527,12 +5704,13 @@ export default function App() {
                 <div className="w-full bg-white/15 h-2.5 rounded-full overflow-hidden">
                   <div
                     className="bg-[#FFC72C] h-full rounded-full transition-all"
-                    style={{ width: `${Math.min(100, ((activeStudent.xp || 0) % 300) / 3)}%` }}
+                    style={{ width: `${Math.max(studentLevel.progress, 2)}%` }}
                   />
                 </div>
                 <div className="flex items-center justify-between gap-2 pt-0.5">
                   <p className="text-xs text-blue-200">
-                    {activeStudent.xp || 0} XP • {activeStudent.streak || 1}d Streak
+                    {activeStudent.xp || 0} XP • {streakState.streak}d Streak
+                    {studentLevel.nextTitle ? ` • ${studentLevel.xpToNext} XP to ${studentLevel.nextTitle}` : " • Max level!"}
                   </p>
                   <button
                     type="button"
@@ -5675,6 +5853,14 @@ export default function App() {
                               )}
                             </div>
                             <p className="text-xs font-bold truncate">{lesson.title}</p>
+                            {getLessonStars(activeStudent, lesson.id).answered > 0 && (
+                              <span className="flex items-center gap-1.5 mt-0.5">
+                                <LessonStars stars={getLessonStars(activeStudent, lesson.id).stars} />
+                                <span className={`text-[9px] font-extrabold ${isSelected ? "text-blue-200" : "text-slate-400"}`}>
+                                  Final Test {getLessonStars(activeStudent, lesson.id).answered}/20
+                                </span>
+                              </span>
+                            )}
                           </div>
                         </div>
                         {!unlocked && <Lock className="w-3.5 h-3.5 shrink-0" />}
@@ -7183,13 +7369,13 @@ export default function App() {
                   <div className="bg-white border border-slate-200 rounded-xl p-3">
                     <p className="text-[10px] font-extrabold uppercase text-slate-400">Current Rank & XP</p>
                     <p className="text-sm sm:text-base font-black text-[#0E234B]">
-                      {studentRank} ({activeStudent.xp || 0} XP)
+                      Level {studentLevel.level} {studentRank} ({activeStudent.xp || 0} XP)
                     </p>
                   </div>
                   <div className="bg-white border border-slate-200 rounded-xl p-3">
                     <p className="text-[10px] font-extrabold uppercase text-slate-400">Speaking Drills</p>
                     <p className="text-sm sm:text-base font-black text-[#0E234B]">
-                      {totalUnitSubmissions} Recorded • {activeStudent.streak || 1}d Streak
+                      {totalUnitSubmissions} Recorded • {streakState.streak}d Streak
                     </p>
                   </div>
                 </div>
@@ -7241,6 +7427,7 @@ export default function App() {
                               <span className="text-[10px] font-extrabold text-emerald-600">
                                 ✓ Completed{grandfathered && finalTest.answered < 20 ? "" : ` • Final Test ${finalTest.answered}/20`}
                               </span>
+                              <LessonStars stars={getLessonStars(activeStudent, lesson.id).stars} className="w-4 h-4" />
                             </>
                           ) : (
                             <>
