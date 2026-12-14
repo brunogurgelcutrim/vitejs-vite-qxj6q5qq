@@ -3,7 +3,8 @@ import {
   PROFILE_QUESTIONS,
   profileAnsweredCount,
   isProfileComplete,
-  generatePersonalQuestions
+  generatePersonalQuestions,
+  PERSONAL_QUESTIONS_VERSION
 } from "./personalQuestions.js";
 
 // ============================================================================
@@ -2051,7 +2052,8 @@ const SpeakingRecorderCard = ({
   level,
   onSaveSubmission,
   onPlayVoice,
-  existingSubmissions = []
+  existingSubmissions = [],
+  hideGuidance = false
 }) => {
   const myPreviousAnswers = (existingSubmissions || []).filter(
     (s) => s.promptQuestion === promptQuestion || s.promptTitle === promptTitle
@@ -2184,6 +2186,7 @@ const SpeakingRecorderCard = ({
       {promptQuestion && (
         <div className="bg-[#0E234B]/5 border border-[#0E234B]/15 rounded-xl p-3.5 space-y-2 text-xs sm:text-sm text-[#0E234B]">
           <p className="font-bold">Prompt: "{promptQuestion}"</p>
+          {!hideGuidance && (
           <div className="bg-amber-50/90 border border-[#FFC72C] rounded-xl p-3 space-y-1.5 text-xs">
             <p className="font-extrabold text-[#0E234B]">
               💡 Tip on What to Say: <span className="font-medium text-slate-700">{guidance.tip}</span>
@@ -2203,6 +2206,7 @@ const SpeakingRecorderCard = ({
               )}
             </div>
           </div>
+          )}
         </div>
       )}
 
@@ -3257,6 +3261,18 @@ export default function App() {
   const getPersonalQuestions = (stu, lesson) =>
     ((stu.personalQuestions || {})[lesson.id] || {}).questions || null;
 
+  const getPersonalQuestionsVersion = (stu, lesson) =>
+    ((stu.personalQuestions || {})[lesson.id] || {}).version || 1;
+
+  // Pre-generate question audio into the shared TTS cache (same voice/quality)
+  // so every Play tap is instant. 20 short audios, generated once, cached
+  // forever and shared across students/devices — a fraction of a cent total.
+  const prefetchQuestionAudio = async (questions) => {
+    for (const q of questions || []) {
+      try { await fetchGeminiTtsUrl(q, selectedVoice); } catch (e) { /* play-on-demand still works */ }
+    }
+  };
+
   const ensurePersonalQuestions = async (lesson, forceRegenerate = false) => {
     if (!lesson || generatingPersonalFor) return;
     const existing = getPersonalQuestions(activeStudent, lesson);
@@ -3277,13 +3293,14 @@ export default function App() {
             ...stu,
             personalQuestions: {
               ...(stu.personalQuestions || {}),
-              [lesson.id]: { questions, source, generatedAt: new Date().toISOString() }
+              [lesson.id]: { questions, source, version: PERSONAL_QUESTIONS_VERSION, generatedAt: new Date().toISOString() }
             }
           };
           persistStudentToCloud(updated);
           return updated;
         })
       );
+      prefetchQuestionAudio(questions);
     } finally {
       setGeneratingPersonalFor(null);
     }
@@ -6783,15 +6800,21 @@ export default function App() {
               {/* TAB 6: MY 20 PERSONAL QUESTIONS */}
               {activeTab === "personal" && (() => {
                 const profileDone = isProfileComplete(activeStudent.profileAnswers);
-                const personalQs = getPersonalQuestions(activeStudent, currentLesson);
+                const rawPersonalQs = getPersonalQuestions(activeStudent, currentLesson);
+                const personalVersion = getPersonalQuestionsVersion(activeStudent, currentLesson);
                 const personalSubs = (activeStudent.submissions || []).filter(
                   (sub) => sub.lessonId === currentLesson.id && String(sub.promptTitle || "").startsWith("My 20 Questions")
                 );
-                const answeredCount = personalQs
-                  ? personalQs.filter((q, i) =>
+                const answeredCount = rawPersonalQs
+                  ? rawPersonalQs.filter((q, i) =>
                       personalSubs.some((sub) => sub.promptQuestion === q || sub.promptTitle === `My 20 Questions • ${currentLesson.title} #${i + 1}`)
                     ).length
                   : 0;
+                // Improved generation rules: an old set with NO answers yet is
+                // replaced by a fresh one; a set with saved answers is kept
+                // forever so answers always match their questions.
+                const staleUnanswered = rawPersonalQs && personalVersion < PERSONAL_QUESTIONS_VERSION && answeredCount === 0;
+                const personalQs = staleUnanswered ? null : rawPersonalQs;
                 return (
                   <div className="space-y-5">
                     <div className="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
@@ -6829,15 +6852,17 @@ export default function App() {
                         <div className="bg-[#0E234B]/5 border border-[#0E234B]/15 rounded-2xl p-5 space-y-3 text-center">
                           <p className="font-black text-[#0E234B]">Your profile is ready! 🎉</p>
                           <p className="text-xs sm:text-sm text-slate-600">
-                            Generate your 20 personal questions for "{currentLesson.title}".
+                            {staleUnanswered
+                              ? `Your questions for "${currentLesson.title}" got an upgrade — create the new version!`
+                              : `Generate your 20 personal questions for "${currentLesson.title}".`}
                           </p>
                           <button
                             type="button"
                             disabled={generatingPersonalFor === currentLesson.id}
-                            onClick={() => ensurePersonalQuestions(currentLesson)}
+                            onClick={() => ensurePersonalQuestions(currentLesson, !!staleUnanswered)}
                             className="px-6 py-3 rounded-2xl bg-[#0E234B] text-[#FFC72C] font-extrabold text-sm shadow-md active:scale-95 transition-all disabled:opacity-60"
                           >
-                            {generatingPersonalFor === currentLesson.id ? "Creating your questions…" : "Create My 20 Questions ✨"}
+                            {generatingPersonalFor === currentLesson.id ? "Creating your questions…" : staleUnanswered ? "Create My Updated 20 Questions ✨" : "Create My 20 Questions ✨"}
                           </button>
                         </div>
                       ) : (
@@ -6869,6 +6894,19 @@ export default function App() {
                                       {mySub ? "✓" : i + 1}
                                     </span>
                                     <span className="text-sm font-bold text-[#0E234B] flex-1">{q}</span>
+                                    <span
+                                      role="button"
+                                      aria-label="Listen to this question"
+                                      onClick={(ev) => { ev.stopPropagation(); playNaturalVoice(q, `pq-${currentLesson.id}-${i}`); }}
+                                      className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#0E234B] text-[#FFC72C] text-xs font-extrabold active:scale-95 transition-all"
+                                    >
+                                      <Play className="w-4 h-4" />
+                                      {loadingAudioState?.id === `pq-${currentLesson.id}-${i}`
+                                        ? `Loading ${loadingAudioState.percent}%`
+                                        : playingTextId === `pq-${currentLesson.id}-${i}`
+                                        ? "Speaking..."
+                                        : "Listen"}
+                                    </span>
                                     {mySub?.aiEvaluation && (
                                       <span className="shrink-0 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-black">
                                         {mySub.aiEvaluation.score}/100
@@ -6876,7 +6914,20 @@ export default function App() {
                                     )}
                                   </button>
                                   {expanded && (
-                                    <div className="px-4 pb-4">
+                                    <div className="px-4 pb-4 space-y-3">
+                                      <button
+                                        type="button"
+                                        onClick={() => playNaturalVoice(q, `pq-${currentLesson.id}-${i}`)}
+                                        disabled={loadingAudioState?.id === `pq-${currentLesson.id}-${i}`}
+                                        className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-[#FFC72C] text-[#0E234B] font-extrabold text-sm shadow-md active:scale-95 transition-all disabled:opacity-80"
+                                      >
+                                        <Play className="w-5 h-5" />
+                                        {loadingAudioState?.id === `pq-${currentLesson.id}-${i}`
+                                          ? `Loading question audio ${loadingAudioState.percent}%`
+                                          : playingTextId === `pq-${currentLesson.id}-${i}`
+                                          ? "Speaking..."
+                                          : "▶ Listen to the Question"}
+                                      </button>
                                       <SpeakingRecorderCard
                                         promptTitle={title}
                                         promptQuestion={q}
@@ -6884,6 +6935,7 @@ export default function App() {
                                         level={currentLesson.level}
                                         onSaveSubmission={handleSaveStudentSubmission}
                                         onPlayVoice={playNaturalVoice}
+                                        hideGuidance
                                         existingSubmissions={(activeStudent.submissions || []).filter((sub) => sub.lessonId === currentLesson.id)}
                                       />
                                     </div>

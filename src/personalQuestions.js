@@ -4,6 +4,11 @@
 // student's own life (from their profile answers).
 // ============================================================================
 
+// Bump when the generation rules improve: cached sets from older versions
+// regenerate automatically IF the student hasn't answered any of them yet.
+// Sets with saved answers are kept forever so answers always match questions.
+export const PERSONAL_QUESTIONS_VERSION = 2;
+
 export const PROFILE_QUESTIONS = [
   { id: "nameCity", en: "What's your name, and which city do you live in?", pt: "Qual é o seu nome e em que cidade você mora?", placeholder: "My name is... I live in..." },
   { id: "job", en: "What do you do for work or study?", pt: "Com o que você trabalha ou estuda?", placeholder: "I work as a... / I study..." },
@@ -58,27 +63,28 @@ export const buildFallbackPersonalQuestions = (answers, lesson, studentName = ""
   const e = (i, fb) => exprs[i % Math.max(exprs.length, 1)] || fb;
   const topic = lesson.title || "this lesson";
 
+  const obj = lesson.objective || topic;
   return [
-    `Introduce yourself like in "${topic}": who are you, and where do you live? (${name})`,
-    `Use "${v(0, "today's new word")}" in a sentence about ${job}.`,
-    `Tell me about ${liveWith}. What do you like doing together?`,
-    `Talk about ${pets}. What is a funny or cute thing that happened?`,
-    `Describe ${food}. When did you last eat it, and who was with you?`,
-    `Use the expression "${e(0, "in my opinion")}" to talk about ${music}.`,
-    `Recommend ${movie} to a friend. Why should they watch it?`,
-    `How often do you do ${sport}? How do you feel after it?`,
-    `Use "${v(1, "a new word from today")}" in a sentence about ${hobby}.`,
-    `Walk me through your day: ${routine}. What is your favorite moment?`,
-    `Tell the story of ${trip}. What was the best part?`,
-    `Imagine you are in ${dream} right now. What are you doing?`,
-    `Why English? Talk about ${why} and how this lesson helps you.`,
-    `Imagine talking with ${speakWith} in English. What would you say first?`,
-    `Tell me more about this: ${fun}. How did it happen?`,
-    `Use "${e(1, "by the way")}" in a sentence about your weekend plans.`,
-    `What was the hardest part of "${topic}" for you? Give an example from your life.`,
-    `Use "${v(2, "today's vocabulary")}" to describe your city or neighborhood.`,
-    `What do you want to do next weekend? Connect it to ${hobby} or ${food}.`,
-    `Finish strong: teach me one thing from "${topic}" using your own life as the example.`
+    `In "${topic}" you learned to ${obj.charAt(0).toLowerCase() + obj.slice(1)} Start now: introduce yourself and your city (${name}).`,
+    `Use "${v(0, "today's new word")}" from this lesson to talk about ${job}. What do you do there every day?`,
+    `Using this lesson's English, tell me about ${liveWith}. How would you introduce them to a new friend?`,
+    `Use the expression "${e(0, "in my opinion")}" to talk about ${pets}. What is a funny thing that happened?`,
+    `With the vocabulary from "${topic}", describe ${food}. When did you last eat it, and who was with you?`,
+    `Use "${v(1, "a new word from today")}" in a sentence about ${music}. When do you listen to it?`,
+    `Recommend ${movie} to a friend using this lesson's expressions. Why should they watch it?`,
+    `Talk about ${sport} with today's English: how often do you do it, and how do you feel after?`,
+    `Use "${v(2, "today's vocabulary")}" to describe ${hobby}. Why do you love it?`,
+    `Use this lesson's language to walk me through your day (${routine}). What is your favorite moment?`,
+    `Tell the story of ${trip} using words from "${topic}". What was the best part?`,
+    `Imagine you are in ${dream} right now. Use "${e(1, "by the way")}" and tell me what you are doing.`,
+    `Why English? Connect ${why} to what you learned in "${topic}" today.`,
+    `Imagine talking with ${speakWith} in English, using this lesson's expressions. What do you say first?`,
+    `Tell me more about this, using today's vocabulary: ${fun}. How did it happen?`,
+    `Use "${v(0, "today's new word")}" again, now about your weekend plans with ${liveWith}.`,
+    `What was the hardest part of "${topic}" for you? Give an example from your life at ${job}.`,
+    `Use "${e(0, "in my opinion")}" to describe your city or neighborhood. What do you love there?`,
+    `Plan next weekend around ${hobby} or ${food}, using this lesson's English. What will you do?`,
+    `Final challenge: teach me "${topic}" (${obj}) using your own life as the example.`
   ];
 };
 
@@ -88,24 +94,28 @@ export const generatePersonalQuestions = async ({ apiKey, answers, lesson, stude
   const profileText = PROFILE_QUESTIONS.map(
     (q) => `- ${q.en} Answer: ${String((answers || {})[q.id] || "(not answered)").trim() || "(not answered)"}`
   ).join("\n");
-  const prompt = `You are Teacher Bruno, a warm English teacher creating the end-of-lesson speaking challenge for ONE specific student.
+  const prompt = `You are Teacher Bruno creating the FINAL TEST of a lesson for ONE specific student. The student just finished this lesson; the test checks ONLY what this lesson taught, through the student's own life.
 Student name: ${studentName || "the student"} (level ${lesson.level}).
 
-STUDENT PROFILE (their own answers — use these details so every question feels personal):
+STUDENT PROFILE (their own answers — every question must revolve around these details):
 ${profileText}
 
-LESSON: Level ${lesson.level}, Lesson ${lesson.number}: "${lesson.title}"
-Objective: ${lesson.objective}
-Vocabulary: ${(lesson.vocabulary || []).map((x) => x.word).join("; ")}
-Expressions: ${(lesson.expressions || []).map((x) => x.phrase).join("; ")}
-Speaking prompt of the lesson: ${lesson.speakingPrompt}
+THE LESSON JUST LEARNED (every question must practice THIS, nothing else):
+Level ${lesson.level}, Lesson ${lesson.number}: "${lesson.title}"
+Objective (what the student must now be able to do): ${lesson.objective}
+Vocabulary taught: ${(lesson.vocabulary || []).map((x) => `${x.word} (${x.meaning})`).join("; ")}
+Expressions taught: ${(lesson.expressions || []).map((x) => `${x.phrase} (${x.meaning})`).join("; ")}
+Warm-up questions of the lesson: ${(lesson.warmupQuestions || []).join(" | ")}
+Speaking task of the lesson: ${lesson.speakingPrompt}
 
-Create EXACTLY 20 personal speaking questions for the end of this lesson. Rules:
-- Each question combines this lesson's grammar/vocabulary/objective with a specific detail from the student's profile (their job, family, pets, food, music, routine, trips, dreams, why English...). Mention those details by name when the profile gives them.
-- The student will answer each question out loud in English, so questions should invite 2-4 spoken sentences.
-- Match ${lesson.level} difficulty: simple and clear for A1/A2, richer for B1+.
-- Vary the types: memories (past), routines (present), plans/dreams (future), opinions, recommendations, mini-stories, imagination.
-- Warm, fun, encouraging tone. One or two sentences per question. No numbering inside the text.
+Create EXACTLY 20 final-test speaking questions. HARD RULES — a question that breaks any rule is wrong:
+1. LESSON FIRST: every single question must make the student use this lesson's objective, vocabulary, or expressions. If a question could belong to any other lesson, rewrite it. Spread the lesson's vocabulary/expressions across the 20 questions so all of them get practiced.
+2. STUDENT ALWAYS: every question must revolve around a specific detail from THIS student's profile (job, family, pets, food, music, routine, trips, dreams, why English), mentioned by name/detail. No generic questions a stranger could answer the same way.
+3. NO HELP: never tell the student what to answer. No hints, no example answers, no sentence starters, no "you can say...", no vocabulary lists inside the question. Just ask — the student must produce the English alone. (Naming a lesson word/expression to use, e.g. 'Use "hometown" to...', is allowed and encouraged; giving the answer is not.)
+4. The student answers out loud in English, 2-4 sentences each. Match ${lesson.level} difficulty: simple and clear for A1/A2, richer for B1+.
+5. Vary the angles on the SAME lesson content: memories, routines, plans, opinions, recommendations, mini-stories, imagination, role-play moments from the lesson objective.
+6. Warm, fun, encouraging tone. One or two sentences per question. No numbering inside the text.
+Before answering, silently check each question: does it force this lesson's English? Is it about this student's life? Does it give away the answer? Fix any that fail.
 Return ONLY valid JSON: {"questions": ["...", ...]} with exactly 20 strings.`;
   const modelsToTry = ["gemini-3.5-flash-lite", "gemini-3-flash-preview"];
   for (const modelId of modelsToTry) {
