@@ -1,4 +1,10 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
+import {
+  PROFILE_QUESTIONS,
+  profileAnsweredCount,
+  isProfileComplete,
+  generatePersonalQuestions
+} from "./personalQuestions.js";
 
 // ============================================================================
 // SAFE CHILD & ICON HELPERS (ZERO EXTERNAL DEPENDENCIES)
@@ -2593,6 +2599,10 @@ export default function App() {
   const activeWebAudioRef = useRef(null);
   const audioLoadIntervalRef = useRef(null);
   const [selectedWarmupIdx, setSelectedWarmupIdx] = useState(0);
+  const [showProfileModal, setShowProfileModal] = useState(false);
+  const [profileDraft, setProfileDraft] = useState({});
+  const [personalExpandedIdx, setPersonalExpandedIdx] = useState(0);
+  const [generatingPersonalFor, setGeneratingPersonalFor] = useState(null);
   const [selectedVocabIdx, setSelectedVocabIdx] = useState(0);
   const [selectedExprIdx, setSelectedExprIdx] = useState(0);
   const [shadowingRate, setShadowingRate] = useState(1.0);
@@ -3099,13 +3109,74 @@ export default function App() {
                     old.promptTitle === submissionObj.promptTitle)
                 )
             )
-          ].slice(0, 60),
+          ].slice(0, 1500),
           mistakeBank: [...newMistake, ...existingMistakes].slice(0, 20)
         };
         persistStudentToCloud(updated);
         return updated;
       })
     );
+  };
+
+  // --- Personal profile + My 20 Questions (end of every lesson) ---
+  const openProfileModal = () => {
+    setProfileDraft({ ...(activeStudent.profileAnswers || {}) });
+    setShowProfileModal(true);
+  };
+
+  const saveProfileAnswers = () => {
+    const cleaned = {};
+    PROFILE_QUESTIONS.forEach((q) => {
+      const v = String(profileDraft[q.id] || "").trim();
+      if (v) cleaned[q.id] = v;
+    });
+    setStudents((prev) =>
+      prev.map((stu) => {
+        if (stu.id !== activeStudent.id) return stu;
+        const updated = { ...stu, profileAnswers: cleaned, profileUpdatedAt: new Date().toISOString() };
+        persistStudentToCloud(updated).then((ok) => {
+          setSaveToast(ok ? "✅ Profile saved! Your questions will be personal now." : "⚠️ Could not save — check connection and try again.");
+          setTimeout(() => setSaveToast(null), 4000);
+        });
+        return updated;
+      })
+    );
+    setShowProfileModal(false);
+  };
+
+  const getPersonalQuestions = (stu, lesson) =>
+    ((stu.personalQuestions || {})[lesson.id] || {}).questions || null;
+
+  const ensurePersonalQuestions = async (lesson, forceRegenerate = false) => {
+    if (!lesson || generatingPersonalFor) return;
+    const existing = getPersonalQuestions(activeStudent, lesson);
+    if (existing && existing.length === 20 && !forceRegenerate) return;
+    if (!isProfileComplete(activeStudent.profileAnswers)) return;
+    setGeneratingPersonalFor(lesson.id);
+    try {
+      const { questions, source } = await generatePersonalQuestions({
+        apiKey: resolveGeminiApiKey(),
+        answers: activeStudent.profileAnswers,
+        lesson,
+        studentName: activeStudent.name
+      });
+      setStudents((prev) =>
+        prev.map((stu) => {
+          if (stu.id !== activeStudent.id) return stu;
+          const updated = {
+            ...stu,
+            personalQuestions: {
+              ...(stu.personalQuestions || {}),
+              [lesson.id]: { questions, source, generatedAt: new Date().toISOString() }
+            }
+          };
+          persistStudentToCloud(updated);
+          return updated;
+        })
+      );
+    } finally {
+      setGeneratingPersonalFor(null);
+    }
   };
 
   // Live AI Role-Play Voice Turn
@@ -3313,6 +3384,7 @@ export default function App() {
       setSelectedLevelFilter(lesson.level);
       setCurrentLessonId(lesson.id);
     }
+    if (String(n.title || "").startsWith("My 20 Questions")) setActiveTab("personal");
     // mark only this one as read
     setStudents((prev) =>
       prev.map((stu) => {
@@ -5104,8 +5176,33 @@ export default function App() {
                       studentLevel: activeStudent.level
                     }));
 
+              const awaitingPersonal = students.flatMap((stu) =>
+                (stu.submissions || [])
+                  .filter((sub) => String(sub.promptTitle || "").startsWith("My 20 Questions") && !sub.teacherFeedback)
+                  .map((sub) => ({ ...sub, studentName: stu.name }))
+              );
               return (
                 <div className="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-5">
+                  <div className="bg-[#0E234B]/5 border border-[#0E234B]/15 rounded-2xl p-4 space-y-2">
+                    <h4 className="font-black text-sm text-[#0E234B] flex items-center gap-2">
+                      <Sparkles className="w-4 h-4 text-[#FFC72C]" /> {activeStudent.name}'s Profile
+                      <span className="px-2 py-0.5 rounded-full bg-[#FFC72C] text-[#0E234B] text-[11px] font-black">
+                        {awaitingPersonal.length} personal answer{awaitingPersonal.length === 1 ? "" : "s"} awaiting your reply
+                      </span>
+                    </h4>
+                    {profileAnsweredCount(activeStudent.profileAnswers) === 0 ? (
+                      <p className="text-xs text-slate-500">Profile not filled yet — their 20 questions unlock after they answer it.</p>
+                    ) : (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1.5">
+                        {PROFILE_QUESTIONS.filter((q) => String((activeStudent.profileAnswers || {})[q.id] || "").trim()).map((q) => (
+                          <p key={q.id} className="text-xs text-slate-600">
+                            <strong className="text-[#0E234B]">{q.en}</strong>
+                            <br />{activeStudent.profileAnswers[q.id]}
+                          </p>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
                       <h3 className="font-black text-lg text-[#0E234B]">
@@ -5302,6 +5399,25 @@ export default function App() {
                 </div>
               </div>
 
+              {/* My Profile Card */}
+              <div className="bg-white rounded-3xl border border-slate-200 p-4 space-y-2">
+                <h3 className="text-xs font-black uppercase tracking-wider text-[#0E234B] flex items-center gap-1.5">
+                  <Sparkles className="w-4 h-4 text-[#FFC72C]" /> About Me
+                </h3>
+                <p className="text-xs text-slate-500">
+                  {isProfileComplete(activeStudent.profileAnswers)
+                    ? "Your profile is ready — your lesson questions are personal! Edit anytime."
+                    : `Tell us about you (${profileAnsweredCount(activeStudent.profileAnswers)}/15) so your 20 questions are made just for you.`}
+                </p>
+                <button
+                  type="button"
+                  onClick={openProfileModal}
+                  className="w-full px-3 py-2 rounded-xl bg-[#0E234B] text-[#FFC72C] text-xs font-extrabold active:scale-95 transition-all"
+                >
+                  {isProfileComplete(activeStudent.profileAnswers) ? "Edit My Profile" : "Answer My Profile Questions"}
+                </button>
+              </div>
+
               {/* This Week's Homework Checklist */}
               {(activeStudent.homeworkLessons || []).length > 0 && (
                 <div className="bg-amber-50 border-2 border-[#FFC72C] rounded-3xl p-4 space-y-2.5">
@@ -5452,7 +5568,8 @@ export default function App() {
                     { id: "expressions", label: "2. Expressions & Mini Practice" },
                     { id: "listening", label: "3. Listening Task" },
                     { id: "practice", label: "4. Interactive Practice" },
-                    { id: "speaking", label: "5. Speaking Studio & AI Grader" }
+                    { id: "speaking", label: "5. Speaking Studio & AI Grader" },
+                    { id: "personal", label: "6. My 20 Questions ✨" }
                   ].map((tab) => (
                     <button
                       key={tab.id}
@@ -6546,10 +6663,195 @@ export default function App() {
                   )}
                 </div>
               )}
+              {/* TAB 6: MY 20 PERSONAL QUESTIONS */}
+              {activeTab === "personal" && (() => {
+                const profileDone = isProfileComplete(activeStudent.profileAnswers);
+                const personalQs = getPersonalQuestions(activeStudent, currentLesson);
+                const personalSubs = (activeStudent.submissions || []).filter(
+                  (sub) => sub.lessonId === currentLesson.id && String(sub.promptTitle || "").startsWith("My 20 Questions")
+                );
+                const answeredCount = personalQs
+                  ? personalQs.filter((q, i) =>
+                      personalSubs.some((sub) => sub.promptQuestion === q || sub.promptTitle === `My 20 Questions • ${currentLesson.title} #${i + 1}`)
+                    ).length
+                  : 0;
+                return (
+                  <div className="space-y-5">
+                    <div className="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                          <h3 className="font-black text-lg sm:text-xl text-[#0E234B] flex items-center gap-2">
+                            <Sparkles className="w-5 h-5 text-[#FFC72C]" /> 6. My 20 Questions
+                          </h3>
+                          <p className="text-xs sm:text-sm text-slate-500">
+                            20 questions about <strong>your life</strong>, using this lesson's English. Answer each one with your voice — the AI grades you instantly and Teacher Bruno replies too!
+                          </p>
+                        </div>
+                        {personalQs && (
+                          <span className="px-3 py-1.5 rounded-full bg-[#0E234B] text-[#FFC72C] text-xs font-black">
+                            {answeredCount}/20 answered
+                          </span>
+                        )}
+                      </div>
+
+                      {!profileDone ? (
+                        <div className="bg-amber-50 border-2 border-[#FFC72C] rounded-2xl p-5 space-y-3 text-center">
+                          <p className="font-black text-[#0E234B]">First, tell us about you! 🙋</p>
+                          <p className="text-xs sm:text-sm text-slate-600 max-w-md mx-auto">
+                            Answer a few quick questions about your life ({profileAnsweredCount(activeStudent.profileAnswers)}/15 done) and your 20 questions will be made just for you. You can write in English — a little Portuguese is OK when you're stuck!
+                          </p>
+                          <button
+                            type="button"
+                            onClick={openProfileModal}
+                            className="px-6 py-3 rounded-2xl bg-[#0E234B] text-[#FFC72C] font-extrabold text-sm shadow-md active:scale-95 transition-all"
+                          >
+                            Answer My Profile Questions
+                          </button>
+                        </div>
+                      ) : !personalQs ? (
+                        <div className="bg-[#0E234B]/5 border border-[#0E234B]/15 rounded-2xl p-5 space-y-3 text-center">
+                          <p className="font-black text-[#0E234B]">Your profile is ready! 🎉</p>
+                          <p className="text-xs sm:text-sm text-slate-600">
+                            Generate your 20 personal questions for "{currentLesson.title}".
+                          </p>
+                          <button
+                            type="button"
+                            disabled={generatingPersonalFor === currentLesson.id}
+                            onClick={() => ensurePersonalQuestions(currentLesson)}
+                            className="px-6 py-3 rounded-2xl bg-[#0E234B] text-[#FFC72C] font-extrabold text-sm shadow-md active:scale-95 transition-all disabled:opacity-60"
+                          >
+                            {generatingPersonalFor === currentLesson.id ? "Creating your questions…" : "Create My 20 Questions ✨"}
+                          </button>
+                        </div>
+                      ) : (
+                        <>
+                          <div className="h-3 rounded-full bg-slate-100 overflow-hidden">
+                            <div
+                              className="h-full bg-gradient-to-r from-[#0E234B] to-[#FFC72C] transition-all"
+                              style={{ width: `${(answeredCount / 20) * 100}%` }}
+                            />
+                          </div>
+                          {answeredCount === 20 && (
+                            <p className="text-sm font-black text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-center">
+                              🏆 All 20 answered — amazing work! Teacher Bruno will listen and reply.
+                            </p>
+                          )}
+                          <div className="space-y-2.5">
+                            {personalQs.map((q, i) => {
+                              const title = `My 20 Questions • ${currentLesson.title} #${i + 1}`;
+                              const mySub = personalSubs.find((sub) => sub.promptQuestion === q || sub.promptTitle === title);
+                              const expanded = personalExpandedIdx === i;
+                              return (
+                                <div key={`${currentLesson.id}-pq-${i}`} className={`rounded-2xl border ${mySub ? "border-emerald-200 bg-emerald-50/50" : "border-slate-200 bg-white"}`}>
+                                  <button
+                                    type="button"
+                                    onClick={() => setPersonalExpandedIdx(expanded ? -1 : i)}
+                                    className="w-full text-left p-4 flex items-start gap-3"
+                                  >
+                                    <span className={`shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-xs font-black ${mySub ? "bg-emerald-500 text-white" : "bg-[#0E234B] text-[#FFC72C]"}`}>
+                                      {mySub ? "✓" : i + 1}
+                                    </span>
+                                    <span className="text-sm font-bold text-[#0E234B] flex-1">{q}</span>
+                                    {mySub?.aiEvaluation && (
+                                      <span className="shrink-0 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-black">
+                                        {mySub.aiEvaluation.score}/100
+                                      </span>
+                                    )}
+                                  </button>
+                                  {expanded && (
+                                    <div className="px-4 pb-4">
+                                      <SpeakingRecorderCard
+                                        promptTitle={title}
+                                        promptQuestion={q}
+                                        lessonId={currentLesson.id}
+                                        level={currentLesson.level}
+                                        onSaveSubmission={handleSaveStudentSubmission}
+                                        onPlayVoice={playNaturalVoice}
+                                        existingSubmissions={(activeStudent.submissions || []).filter((sub) => sub.lessonId === currentLesson.id)}
+                                      />
+                                    </div>
+                                  )}
+                                </div>
+                              );
+                            })}
+                          </div>
+                          {answeredCount === 0 && (
+                            <button
+                              type="button"
+                              disabled={generatingPersonalFor === currentLesson.id}
+                              onClick={() => ensurePersonalQuestions(currentLesson, true)}
+                              className="text-xs font-bold text-slate-400 hover:text-[#0E234B] underline disabled:opacity-60"
+                            >
+                              {generatingPersonalFor === currentLesson.id ? "Creating new questions…" : "Create different questions"}
+                            </button>
+                          )}
+                        </>
+                      )}
+                    </div>
+                  </div>
+                );
+              })()}
             </section>
           </div>
         )}
       </div>
+
+      {/* Student Profile Questionnaire Modal */}
+      {showProfileModal && (
+        <div
+          onClick={(e) => { if (e.target === e.currentTarget) setShowProfileModal(false); }}
+          className="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto"
+        >
+          <div className="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] overflow-y-auto p-5 sm:p-7 shadow-2xl border-4 border-[#0E234B] relative space-y-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h3 className="font-black text-lg sm:text-xl text-[#0E234B]">🙋 About You</h3>
+                <p className="text-xs sm:text-sm text-slate-500">
+                  Answer in English if you can — a little Portuguese is OK when you're stuck. Teacher Bruno uses this to make your questions personal. You can change your answers anytime.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowProfileModal(false)}
+                className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-black shrink-0"
+                aria-label="Close profile"
+              >
+                ✕
+              </button>
+            </div>
+            <div className="space-y-3.5">
+              {PROFILE_QUESTIONS.map((q, i) => (
+                <div key={q.id}>
+                  <label className="block text-sm font-extrabold text-[#0E234B]">
+                    {i + 1}. {q.en}
+                  </label>
+                  <p className="text-[11px] font-bold text-slate-400">{q.pt}</p>
+                  <input
+                    type="text"
+                    value={profileDraft[q.id] || ""}
+                    onChange={(e) => setProfileDraft((d) => ({ ...d, [q.id]: e.target.value }))}
+                    placeholder={q.placeholder}
+                    className="mt-1 w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-base sm:text-sm font-medium focus:outline-none focus:border-[#0E234B]"
+                  />
+                </div>
+              ))}
+            </div>
+            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-2">
+              <span className="text-xs font-extrabold text-slate-500">
+                {profileAnsweredCount(profileDraft)}/15 answered
+                {profileAnsweredCount(profileDraft) < 10 ? " — answer at least 10 to unlock your questions" : " — ready! 🎉"}
+              </span>
+              <button
+                type="button"
+                onClick={saveProfileAnswers}
+                className="w-full sm:w-auto px-6 py-3 rounded-2xl bg-[#0E234B] text-[#FFC72C] font-extrabold text-sm shadow-md active:scale-95 transition-all"
+              >
+                Save My Profile
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Student Achievement Certificate Modal */}
       {showCertificateModal && (authSession === "student" || authSession === "teacher") && (() => {
