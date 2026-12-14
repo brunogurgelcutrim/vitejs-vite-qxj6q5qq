@@ -3,7 +3,8 @@ import {
   PROFILE_QUESTIONS,
   profileAnsweredCount,
   isProfileComplete,
-  generatePersonalQuestions
+  generatePersonalQuestions,
+  PERSONAL_QUESTIONS_VERSION
 } from "./personalQuestions.js";
 
 // ============================================================================
@@ -36,6 +37,7 @@ const EyeOff = ({ className = "" }) => (<SvgIcon className={className}><path d="
 const ArrowRight = ({ className = "" }) => (<SvgIcon className={className}><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></SvgIcon>);
 const Zap = ({ className = "" }) => (<SvgIcon className={className}><path d="M4 14a1 1 0 0 1-.78-1.63l9.9-10.2a.5.5 0 0 1 .86.46l-1.92 6.02A1 1 0 0 0 13 10h7a1 1 0 0 1 .78 1.63l-9.9 10.2a.5.5 0 0 1-.86-.46l1.92-6.02A1 1 0 0 0 11 14z"/></SvgIcon>);
 const Flame = ({ className = "" }) => (<SvgIcon className={className}><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></SvgIcon>);
+const ChevronDown = ({ className = "" }) => (<SvgIcon className={className}><path d="m6 9 6 6 6-6"/></SvgIcon>);
 const Volume2 = ({ className = "" }) => (<SvgIcon className={className}><path d="M11 5 6 9H2v6h4l5 4V5Z"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></SvgIcon>);
 const LogOut = ({ className = "" }) => (<SvgIcon className={className}><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" x2="9" y1="12" y2="12"/></SvgIcon>);
 const Square = ({ className = "" }) => (<SvgIcon className={className}><rect width="18" height="18" x="3" y="3" rx="2"/></SvgIcon>);
@@ -2051,7 +2053,8 @@ const SpeakingRecorderCard = ({
   level,
   onSaveSubmission,
   onPlayVoice,
-  existingSubmissions = []
+  existingSubmissions = [],
+  hideGuidance = false
 }) => {
   const myPreviousAnswers = (existingSubmissions || []).filter(
     (s) => s.promptQuestion === promptQuestion || s.promptTitle === promptTitle
@@ -2184,6 +2187,7 @@ const SpeakingRecorderCard = ({
       {promptQuestion && (
         <div className="bg-[#0E234B]/5 border border-[#0E234B]/15 rounded-xl p-3.5 space-y-2 text-xs sm:text-sm text-[#0E234B]">
           <p className="font-bold">Prompt: "{promptQuestion}"</p>
+          {!hideGuidance && (
           <div className="bg-amber-50/90 border border-[#FFC72C] rounded-xl p-3 space-y-1.5 text-xs">
             <p className="font-extrabold text-[#0E234B]">
               💡 Tip on What to Say: <span className="font-medium text-slate-700">{guidance.tip}</span>
@@ -2203,6 +2207,7 @@ const SpeakingRecorderCard = ({
               )}
             </div>
           </div>
+          )}
         </div>
       )}
 
@@ -2383,7 +2388,7 @@ const SpeakingRecorderCard = ({
                       <p className="text-[#0E234B] font-extrabold">
                         ✨ Better / Native-Sounding Version: "{submittedResult.aiEvaluation.correctedSentence}"
                       </p>
-                      {onPlayVoice && (
+                      {!hideGuidance && onPlayVoice && (
                         <button
                           type="button"
                           onClick={() =>
@@ -2401,7 +2406,9 @@ const SpeakingRecorderCard = ({
                   )}
                 </div>
 
-                {/* Try Again Prompt */}
+                {/* Try Again Prompt — practice only. Final Test (hideGuidance):
+                    no tip language, just a neutral record-again option. */}
+                {!hideGuidance ? (
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
                   <p className="text-xs font-extrabold text-[#0E234B]">
                     💬 Would you like to try again using the tip above to boost your score?
@@ -2414,6 +2421,17 @@ const SpeakingRecorderCard = ({
                     <RotateCcw className="w-3.5 h-3.5" /> Yes, Try Again!
                   </button>
                 </div>
+                ) : (
+                <div className="flex justify-end pt-1">
+                  <button
+                    type="button"
+                    onClick={handleStartRecording}
+                    className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-[#0E234B] hover:bg-[#16387d] text-[#FFC72C] text-xs font-extrabold shadow-sm shrink-0"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" /> Record Again
+                  </button>
+                </div>
+                )}
               </div>
             )}
           </div>
@@ -3257,6 +3275,18 @@ export default function App() {
   const getPersonalQuestions = (stu, lesson) =>
     ((stu.personalQuestions || {})[lesson.id] || {}).questions || null;
 
+  const getPersonalQuestionsVersion = (stu, lesson) =>
+    ((stu.personalQuestions || {})[lesson.id] || {}).version || 1;
+
+  // Pre-generate question audio into the shared TTS cache (same voice/quality)
+  // so every Play tap is instant. 20 short audios, generated once, cached
+  // forever and shared across students/devices — a fraction of a cent total.
+  const prefetchQuestionAudio = async (questions) => {
+    for (const q of questions || []) {
+      try { await fetchGeminiTtsUrl(q, selectedVoice); } catch (e) { /* play-on-demand still works */ }
+    }
+  };
+
   const ensurePersonalQuestions = async (lesson, forceRegenerate = false) => {
     if (!lesson || generatingPersonalFor) return;
     const existing = getPersonalQuestions(activeStudent, lesson);
@@ -3277,13 +3307,14 @@ export default function App() {
             ...stu,
             personalQuestions: {
               ...(stu.personalQuestions || {}),
-              [lesson.id]: { questions, source, generatedAt: new Date().toISOString() }
+              [lesson.id]: { questions, source, version: PERSONAL_QUESTIONS_VERSION, generatedAt: new Date().toISOString() }
             }
           };
           persistStudentToCloud(updated);
           return updated;
         })
       );
+      prefetchQuestionAudio(questions);
     } finally {
       setGeneratingPersonalFor(null);
     }
@@ -6783,15 +6814,21 @@ export default function App() {
               {/* TAB 6: MY 20 PERSONAL QUESTIONS */}
               {activeTab === "personal" && (() => {
                 const profileDone = isProfileComplete(activeStudent.profileAnswers);
-                const personalQs = getPersonalQuestions(activeStudent, currentLesson);
+                const rawPersonalQs = getPersonalQuestions(activeStudent, currentLesson);
+                const personalVersion = getPersonalQuestionsVersion(activeStudent, currentLesson);
                 const personalSubs = (activeStudent.submissions || []).filter(
                   (sub) => sub.lessonId === currentLesson.id && String(sub.promptTitle || "").startsWith("My 20 Questions")
                 );
-                const answeredCount = personalQs
-                  ? personalQs.filter((q, i) =>
+                const answeredCount = rawPersonalQs
+                  ? rawPersonalQs.filter((q, i) =>
                       personalSubs.some((sub) => sub.promptQuestion === q || sub.promptTitle === `My 20 Questions • ${currentLesson.title} #${i + 1}`)
                     ).length
                   : 0;
+                // Improved generation rules: an old set with NO answers yet is
+                // replaced by a fresh one; a set with saved answers is kept
+                // forever so answers always match their questions.
+                const staleUnanswered = rawPersonalQs && personalVersion < PERSONAL_QUESTIONS_VERSION && answeredCount === 0;
+                const personalQs = staleUnanswered ? null : rawPersonalQs;
                 return (
                   <div className="space-y-5">
                     <div className="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs space-y-4">
@@ -6829,15 +6866,17 @@ export default function App() {
                         <div className="bg-[#0E234B]/5 border border-[#0E234B]/15 rounded-2xl p-5 space-y-3 text-center">
                           <p className="font-black text-[#0E234B]">Your profile is ready! 🎉</p>
                           <p className="text-xs sm:text-sm text-slate-600">
-                            Generate your 20 personal questions for "{currentLesson.title}".
+                            {staleUnanswered
+                              ? `Your questions for "${currentLesson.title}" got an upgrade — create the new version!`
+                              : `Generate your 20 personal questions for "${currentLesson.title}".`}
                           </p>
                           <button
                             type="button"
                             disabled={generatingPersonalFor === currentLesson.id}
-                            onClick={() => ensurePersonalQuestions(currentLesson)}
+                            onClick={() => ensurePersonalQuestions(currentLesson, !!staleUnanswered)}
                             className="px-6 py-3 rounded-2xl bg-[#0E234B] text-[#FFC72C] font-extrabold text-sm shadow-md active:scale-95 transition-all disabled:opacity-60"
                           >
-                            {generatingPersonalFor === currentLesson.id ? "Creating your questions…" : "Create My 20 Questions ✨"}
+                            {generatingPersonalFor === currentLesson.id ? "Creating your questions…" : staleUnanswered ? "Create My Updated 20 Questions ✨" : "Create My 20 Questions ✨"}
                           </button>
                         </div>
                       ) : (
@@ -6853,6 +6892,7 @@ export default function App() {
                               🏆 Final Test complete — all 20 answered! This lesson now counts toward your certificate. Teacher Bruno will listen and reply.
                             </p>
                           )}
+                          <p className="text-xs font-extrabold text-slate-500">👆 Tap any question to open it and record your answer. Use Listen to hear it first.</p>
                           <div className="space-y-2.5">
                             {personalQs.map((q, i) => {
                               const title = `My 20 Questions • ${currentLesson.title} #${i + 1}`;
@@ -6860,23 +6900,59 @@ export default function App() {
                               const expanded = personalExpandedIdx === i;
                               return (
                                 <div key={`${currentLesson.id}-pq-${i}`} className={`rounded-2xl border ${mySub ? "border-emerald-200 bg-emerald-50/50" : "border-slate-200 bg-white"}`}>
-                                  <button
-                                    type="button"
-                                    onClick={() => setPersonalExpandedIdx(expanded ? -1 : i)}
-                                    className="w-full text-left p-4 flex items-start gap-3"
-                                  >
-                                    <span className={`shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-xs font-black ${mySub ? "bg-emerald-500 text-white" : "bg-[#0E234B] text-[#FFC72C]"}`}>
-                                      {mySub ? "✓" : i + 1}
-                                    </span>
-                                    <span className="text-sm font-bold text-[#0E234B] flex-1">{q}</span>
-                                    {mySub?.aiEvaluation && (
-                                      <span className="shrink-0 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-black">
-                                        {mySub.aiEvaluation.score}/100
+                                  <div className="flex items-stretch gap-2 p-2">
+                                    <button
+                                      type="button"
+                                      aria-expanded={expanded}
+                                      aria-label={expanded ? `Close question ${i + 1}` : `Answer question ${i + 1}`}
+                                      onClick={() => setPersonalExpandedIdx(expanded ? -1 : i)}
+                                      className="flex-1 min-w-0 text-left p-2 flex items-start gap-3 rounded-xl active:bg-[#0E234B]/5 transition-colors"
+                                    >
+                                      <span className={`shrink-0 w-7 h-7 rounded-full flex items-center justify-center text-xs font-black ${mySub ? "bg-emerald-500 text-white" : "bg-[#0E234B] text-[#FFC72C]"}`}>
+                                        {mySub ? "✓" : i + 1}
                                       </span>
-                                    )}
-                                  </button>
+                                      <span className="flex-1 min-w-0 space-y-1.5">
+                                        <span className="block text-sm font-bold text-[#0E234B]">{q}</span>
+                                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFC72C] text-[#0E234B] text-[11px] font-black">
+                                          <Mic className="w-3 h-3" /> {expanded ? "Close" : mySub ? "Answer Again" : "Tap to Answer"}
+                                          <ChevronDown className={`w-3.5 h-3.5 transition-transform ${expanded ? "rotate-180" : ""}`} />
+                                        </span>
+                                        {mySub?.aiEvaluation && (
+                                          <span className="inline-flex ml-1.5 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-black">
+                                            {mySub.aiEvaluation.score}/100
+                                          </span>
+                                        )}
+                                      </span>
+                                    </button>
+                                    <button
+                                      type="button"
+                                      aria-label="Listen to this question"
+                                      onClick={() => playNaturalVoice(q, `pq-${currentLesson.id}-${i}`)}
+                                      className="shrink-0 self-start inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[#0E234B] text-[#FFC72C] text-xs font-extrabold active:scale-95 transition-all"
+                                    >
+                                      <Play className="w-4 h-4" />
+                                      {loadingAudioState?.id === `pq-${currentLesson.id}-${i}`
+                                        ? `Loading ${loadingAudioState.percent}%`
+                                        : playingTextId === `pq-${currentLesson.id}-${i}`
+                                        ? "Speaking..."
+                                        : "Listen"}
+                                    </button>
+                                  </div>
                                   {expanded && (
-                                    <div className="px-4 pb-4">
+                                    <div className="px-4 pb-4 space-y-3">
+                                      <button
+                                        type="button"
+                                        onClick={() => playNaturalVoice(q, `pq-${currentLesson.id}-${i}`)}
+                                        disabled={loadingAudioState?.id === `pq-${currentLesson.id}-${i}`}
+                                        className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-[#FFC72C] text-[#0E234B] font-extrabold text-sm shadow-md active:scale-95 transition-all disabled:opacity-80"
+                                      >
+                                        <Play className="w-5 h-5" />
+                                        {loadingAudioState?.id === `pq-${currentLesson.id}-${i}`
+                                          ? `Loading question audio ${loadingAudioState.percent}%`
+                                          : playingTextId === `pq-${currentLesson.id}-${i}`
+                                          ? "Speaking..."
+                                          : "▶ Listen to the Question"}
+                                      </button>
                                       <SpeakingRecorderCard
                                         promptTitle={title}
                                         promptQuestion={q}
@@ -6884,6 +6960,7 @@ export default function App() {
                                         level={currentLesson.level}
                                         onSaveSubmission={handleSaveStudentSubmission}
                                         onPlayVoice={playNaturalVoice}
+                                        hideGuidance
                                         existingSubmissions={(activeStudent.submissions || []).filter((sub) => sub.lessonId === currentLesson.id)}
                                       />
                                     </div>
