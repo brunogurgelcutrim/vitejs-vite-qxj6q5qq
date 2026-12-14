@@ -1,9 +1,28 @@
 {
   "rewrites": [
-    { "source": "/links", "destination": "/index.html" },
-    { "source": "/matricula", "destination": "https://teacher-bruno-admin.vercel.app/matricula" },
-    { "source": "/matricula/", "destination": "https://teacher-bruno-admin.vercel.app/matricula" },
-    { "source": "/gestao", "destination": "https://teacher-bruno-admin.vercel.app/gestao" },
-    { "source": "/gestao/:path*", "destination": "https://teacher-bruno-admin.vercel.app/gestao/:path*" }
+    {
+      "source": "/links",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/matricula",
+      "destination": "https://teacher-bruno-admin.vercel.app/matricula"
+    },
+    {
+      "source": "/matricula/",
+      "destination": "https://teacher-bruno-admin.vercel.app/matricula"
+    },
+    {
+      "source": "/gestao",
+      "destination": "https://teacher-bruno-admin.vercel.app/gestao"
+    },
+    {
+      "source": "/gestao/",
+      "destination": "https://teacher-bruno-admin.vercel.app/gestao"
+    },
+    {
+      "source": "/gestao/:path*",
+      "destination": "https://teacher-bruno-admin.vercel.app/gestao/:path*"
+    }
   ]
 }
