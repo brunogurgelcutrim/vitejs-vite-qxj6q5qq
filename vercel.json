@@ -6,11 +6,21 @@
     },
     {
       "source": "/panfleto",
+      "has": [
+        {
+          "type": "query",
+          "key": "app"
+        }
+      ],
       "destination": "https://teacher-bruno-admin.vercel.app/panfleto"
     },
     {
+      "source": "/panfleto",
+      "destination": "/panfleto-og.html"
+    },
+    {
       "source": "/panfleto/",
-      "destination": "https://teacher-bruno-admin.vercel.app/panfleto"
+      "destination": "/panfleto-og.html"
     },
     {
       "source": "/matricula",
