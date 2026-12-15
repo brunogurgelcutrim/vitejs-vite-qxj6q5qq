@@ -5,6 +5,14 @@
       "destination": "/index.html"
     },
     {
+      "source": "/panfleto",
+      "destination": "https://teacher-bruno-admin.vercel.app/panfleto"
+    },
+    {
+      "source": "/panfleto/",
+      "destination": "https://teacher-bruno-admin.vercel.app/panfleto"
+    },
+    {
       "source": "/matricula",
       "destination": "https://teacher-bruno-admin.vercel.app/matricula"
     },
