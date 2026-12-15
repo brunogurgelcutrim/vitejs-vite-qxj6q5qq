@@ -2635,8 +2635,8 @@ const LinksPage = () => {
       primary: true
     },
     {
-      label: "Conheça o curso — panfleto interativo",
-      sub: "Locais, horários, valores e como funciona",
+      label: "Saiba como tudo funciona e os locais",
+      sub: "Método, turmas, horários e valores — toque e descubra",
       href: "/panfleto",
       icon: Sparkles
     },
