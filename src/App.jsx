@@ -3970,14 +3970,40 @@ export default function App() {
   };
 
   // Auth Handlers
-  const handleStudentLogin = (e) => {
+  const handleStudentLogin = async (e) => {
     e.preventDefault();
-    const typedName = loginStudentName.trim().toLowerCase();
+    const typedName = loginStudentName.trim().toLowerCase().replace(/\s+/g, " ");
     if (!typedName) {
       setLoginError("Please enter your full name.");
       return;
     }
-    const stu = students.find((s) => s.name.trim().toLowerCase() === typedName);
+    // Match exact name, or first name when the student types a surname too
+    // (e.g. stored "Handson", typed "Handson Silva") and vice versa.
+    const nameMatches = (s) => {
+      const stored = String(s.name || "").trim().toLowerCase().replace(/\s+/g, " ");
+      return stored === typedName || stored.split(" ")[0] === typedName || typedName.split(" ")[0] === stored;
+    };
+    let stu = students.find(nameMatches);
+    if (!stu) {
+      // Cloud list may not have loaded yet (slow connection): fetch fresh
+      // before rejecting, so a real student is never told "name not found"
+      // just because sync had not finished.
+      setLoginError("Checking your name…");
+      try {
+        const res = await firestoreFetch(`${FIRESTORE_STUDENTS_URL}?pageSize=100`);
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data.documents) && data.documents.length > 0) {
+            const loaded = data.documents.map((doc) => {
+              const parsed = fromFirestoreDocument(doc);
+              return { ...parsed, id: parsed.id || doc.name.split("/").pop() };
+            });
+            setStudents(loaded);
+            stu = loaded.find(nameMatches);
+          }
+        }
+      } catch (err) {}
+    }
     if (!stu) {
       setLoginError("Student name not found. Check your spelling or ask Teacher Bruno.");
       return;
