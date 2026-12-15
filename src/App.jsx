@@ -1080,185 +1080,275 @@ const SPEED_PROMPTS = [
 
 const LESSON_BLUEPRINTS = [
   // A1 (10 Lessons)
-  { id: "a1-l1", level: "A1", number: 1, title: "Greetings & Introducing Yourself", iconName: "Coffee", objective: "Greet people naturally, share your name, job, and hometown.",
-    warmupQuestions: ["Where are you from, and what do you do?", "How do you usually greet your friends in the morning?"],
+  { id: "a1-l1", level: "A1", number: 1, title: "Ordering at a Coffee Shop", iconName: "Coffee", objective: "Talk about ordering food and drinks in a coffee shop, use polite expressions, ask about prices, and describe a coffee shop experience.",
+    warmupQuestions: ["Do you like coffee shops?", "What do you usually drink in a café?", "Do you like eating sandwiches or cake?", "Is it easy or difficult to order food in English?"],
     vocabulary: [
-      { word: "Nice to meet you", phonetics: "/naɪs tə miːt juː/", meaning: "Polite phrase when meeting someone for the first time", example: "Hi, I'm Lucas. Nice to meet you!" },
-      { word: "Hometown", phonetics: "/ˈhoʊm.taʊn/", meaning: "The city or town where you grew up", example: "My hometown is famous for its beaches." },
-      { word: "What do you do?", phonetics: "/wʌt duː juː duː/", meaning: "A natural way to ask about someone's job", example: "So, Maria, what do you do for a living?" }
+      { word: "Coffee", phonetics: "/ˈkɔː.fi/", meaning: "A hot drink made with coffee beans", example: "I'd like a coffee, please." },
+      { word: "Tea", phonetics: "/tiː/", meaning: "A hot drink made with leaves", example: "Can I have a tea, please?" },
+      { word: "Juice", phonetics: "/dʒuːs/", meaning: "A drink made from fruit", example: "I like orange juice." },
+      { word: "Sandwich", phonetics: "/ˈsæn.wɪtʃ/", meaning: "Bread with food inside", example: "The sandwich is fresh." },
+      { word: "Cake", phonetics: "/keɪk/", meaning: "A sweet food", example: "I like chocolate cake." },
+      { word: "Menu", phonetics: "/ˈmen.juː/", meaning: "A list of food and drinks", example: "Can I see the menu, please?" },
+      { word: "Price", phonetics: "/praɪs/", meaning: "How much something costs", example: "The price is six dollars." },
+      { word: "Friendly", phonetics: "/ˈfrend.li/", meaning: "Kind and nice to other people", example: "The worker is friendly." }
     ],
     expressions: [
-      { phrase: "I'm originally from...", meaning: "Used to state your birthplace", example: "I'm originally from Brazil, but I live in Toronto now." },
-      { phrase: "How's it going?", meaning: "Casual way to say 'How are you?'", example: "Hey Bruno! How's it going today?" }
+      { phrase: "I'd like a coffee, please.", meaning: "Polite way to order a coffee", example: "Hello! I'd like a coffee, please." },
+      { phrase: "Can I have a sandwich, please?", meaning: "Polite way to ask for food", example: "Can I have a sandwich, please?" },
+      { phrase: "Can I see the menu, please?", meaning: "Ask to look at the list of food and drinks", example: "Excuse me, can I see the menu, please?" },
+      { phrase: "How much is it?", meaning: "Ask about the price", example: "How much is it? — It's six dollars." },
+      { phrase: "Thank you.", meaning: "Polite words after you order", example: "Here you are. — Thank you!" }
     ],
-    listeningScript: "Hi! My name is Sarah. I'm originally from Chicago, and I work as a graphic designer. Nice to meet you!",
+    listeningScript: "Today, I go to a small coffee shop. It is near my house. The coffee shop is nice and quiet. I look at the menu. I want a drink and something to eat. I order a coffee. I also order a sandwich. The coffee is hot. The sandwich is fresh. I sit at a small table. I drink my coffee slowly. I eat my sandwich. I like this place because it is calm. The worker is friendly. The coffee is good. The price is six dollars. I pay and say thank you. Then I leave the coffee shop. It is a simple morning, but I feel happy.",
     listeningQuestions: [
-      { q: "Where is Sarah originally from?", options: ["New York", "Chicago", "Toronto"], answer: "Chicago" },
-      { q: "What is Sarah's job?", options: ["Teacher", "Graphic designer", "Doctor"], answer: "Graphic designer" }
+      { q: "Where is the coffee shop?", options: ["Near the person's house", "Near the person's school", "Near the person's office"], answer: "Near the person's house" },
+      { q: "What does the person order?", options: ["Tea and cake", "Coffee and a sandwich", "Juice and pizza"], answer: "Coffee and a sandwich" },
+      { q: "How much is the order?", options: ["Four dollars", "Five dollars", "Six dollars"], answer: "Six dollars" }
     ],
-    speakingPrompt: "Introduce yourself! Say your name, your hometown, your job or studies, and one hobby you enjoy."
+    speakingPrompt: "Imagine you are in a coffee shop. Create your order: say your drink, your food, and ask the price politely. Example: I'd like a coffee and a sandwich, please. How much is it?"
   },
-  { id: "a1-l2", level: "A1", number: 2, title: "Ordering Food & Coffee", iconName: "Utensils", objective: "Order food and drinks politely at a café or restaurant.",
-    warmupQuestions: ["What is your favorite drink at a café?", "Do you prefer sweet or savory breakfasts?"],
+  { id: "a1-l2", level: "A1", number: 2, title: "Talking About a Daily Routine", iconName: "Sun", objective: "Talk about daily routines, say simple actions in order, use basic time expressions, and describe a simple day.",
+    warmupQuestions: ["What time do you wake up?", "What do you do in the morning?", "Do you have breakfast every day?", "Is your routine busy or simple?"],
     vocabulary: [
-      { word: "I'd like...", phonetics: "/aɪd laɪk/", meaning: "Polite form of 'I want'", example: "I'd like a cappuccino and a blueberry muffin, please." },
-      { word: "For here or to go?", phonetics: "/fɔːr hɪər ɔːr tə ɡoʊ/", meaning: "Eating inside vs. taking away", example: "Would you like your coffee for here or to go?" },
-      { word: "The bill / check", phonetics: "/ðə bɪl/", meaning: "The paper showing how much you pay", example: "Excuse me, could we have the check, please?" }
+      { word: "Wake up", phonetics: "/weɪk ʌp/", meaning: "To stop sleeping", example: "I wake up at seven o'clock." },
+      { word: "Get out of bed", phonetics: "/ɡet aʊt əv bed/", meaning: "To leave your bed in the morning", example: "I get out of bed at seven ten." },
+      { word: "Brush my teeth", phonetics: "/brʌʃ maɪ tiːθ/", meaning: "To clean my teeth", example: "I brush my teeth in the morning." },
+      { word: "Have breakfast", phonetics: "/hæv ˈbrek.fəst/", meaning: "To eat in the morning", example: "I have breakfast at home." },
+      { word: "Go to work", phonetics: "/ɡoʊ tə wɜːrk/", meaning: "To travel to your job", example: "I go to work at nine o'clock." },
+      { word: "Have lunch", phonetics: "/hæv lʌntʃ/", meaning: "To eat in the middle of the day", example: "I have lunch at twelve o'clock." },
+      { word: "Take a shower", phonetics: "/teɪk ə ˈʃaʊ.ər/", meaning: "To wash your body", example: "After work, I take a shower." },
+      { word: "Go to bed", phonetics: "/ɡoʊ tə bed/", meaning: "To lie down and sleep", example: "I go to bed at ten thirty." }
     ],
     expressions: [
-      { phrase: "Can I get...?", meaning: "Very common, friendly way to order in the US", example: "Hi! Can I get an iced latte with oat milk?" },
-      { phrase: "Keep the change.", meaning: "Tell the server to keep the extra money as a tip", example: "Here's twenty dollars—keep the change!" }
+      { phrase: "I wake up at seven o'clock.", meaning: "Say the time you stop sleeping", example: "Every day, I wake up at seven o'clock." },
+      { phrase: "I go to work at nine o'clock.", meaning: "Say the time you travel to your job", example: "In the morning, I go to work at nine o'clock." },
+      { phrase: "I have lunch at twelve o'clock.", meaning: "Say the time you eat in the middle of the day", example: "At twelve o'clock, I have lunch." },
+      { phrase: "I go home after work.", meaning: "Say you return to your house after your job", example: "After work, I go home and take a shower." },
+      { phrase: "I go to bed at ten thirty.", meaning: "Say the time you sleep at night", example: "At night, I go to bed at ten thirty." }
     ],
-    listeningScript: "Good morning! Can I get a medium black coffee and a toasted bagel with cream cheese, to go please?",
+    listeningScript: "Every day, I wake up at seven o'clock. I get out of bed. I wash my face. Then I brush my teeth. After that, I have breakfast. I usually eat bread and fruit. I also drink coffee or water. In the morning, I go to work. I start work at nine o'clock. At twelve o'clock, I have lunch. In the afternoon, I work again. After work, I go home. Then I take a shower. At night, I have dinner. After dinner, I watch a video or read a book. I go to bed at ten thirty. My day is simple. But I like my routine. It helps me feel organized.",
     listeningQuestions: [
-      { q: "What size coffee did the customer order?", options: ["Small", "Medium", "Large"], answer: "Medium" },
-      { q: "Is the order for here or to go?", options: ["For here", "To go", "Delivery"], answer: "To go" }
+      { q: "What time does the person wake up?", options: ["Six o'clock", "Seven o'clock", "Eight o'clock"], answer: "Seven o'clock" },
+      { q: "What does the person usually eat for breakfast?", options: ["Bread and fruit", "Rice and beans", "Cake and juice"], answer: "Bread and fruit" },
+      { q: "What time does the person go to bed?", options: ["Nine thirty", "Ten o'clock", "Ten thirty"], answer: "Ten thirty" }
     ],
-    speakingPrompt: "Imagine you are at your favorite café. Order a drink, something to eat, and ask for the bill politely."
+    speakingPrompt: "Create your own daily routine and talk about your day: your wake-up time, breakfast, work or school time, afternoon and night activities, and bedtime. Example: I wake up at seven o'clock. I have breakfast. I go to work at nine o'clock."
   },
-  { id: "a1-l3", level: "A1", number: 3, title: "Daily Routines & Telling Time", iconName: "Sun", objective: "Describe your daily schedule from morning to night.",
-    warmupQuestions: ["What time do you usually wake up on weekdays?", "What is the first thing you do in the morning?"],
+  { id: "a1-l3", level: "A1", number: 3, title: "Buying Clothes at a Store", iconName: "ShoppingBag", objective: "Talk about buying clothes at a store, describe color, size, price, and comfort, and describe your own shopping choice.",
+    warmupQuestions: ["Do you like buying clothes?", "What clothes do you usually buy?", "What is your favorite color?", "Do you prefer cheap or expensive clothes?"],
     vocabulary: [
-      { word: "Wake up", phonetics: "/weɪk ʌp/", meaning: "Stop sleeping", example: "I usually wake up at 7:00 AM." },
-      { word: "Commute", phonetics: "/kəˈmjuːt/", meaning: "Travel between home and work/school", example: "My morning commute takes thirty minutes." },
-      { word: "Wind down", phonetics: "/waɪnd daʊn/", meaning: "Relax before going to sleep", example: "I read a book to wind down at night." }
+      { word: "Clothes store", phonetics: "/kloʊðz stɔːr/", meaning: "A place where people buy clothes", example: "Today, I go to a clothes store." },
+      { word: "T-shirt", phonetics: "/ˈtiː.ʃɜːrt/", meaning: "A simple shirt, usually with short sleeves", example: "I need a new T-shirt." },
+      { word: "Jacket", phonetics: "/ˈdʒæk.ɪt/", meaning: "A piece of clothing you wear over a shirt", example: "The jacket is nice, but it is expensive." },
+      { word: "Color", phonetics: "/ˈkʌl.ər/", meaning: "Red, blue, black, white, green, and others", example: "Blue is my favorite color." },
+      { word: "Size", phonetics: "/saɪz/", meaning: "How big or small clothes are", example: "The size is medium." },
+      { word: "Medium", phonetics: "/ˈmiː.di.əm/", meaning: "A middle size, not small and not large", example: "Medium is good for me." },
+      { word: "Expensive", phonetics: "/ɪkˈspen.sɪv/", meaning: "Something that costs a lot of money", example: "The jacket is expensive." },
+      { word: "Comfortable", phonetics: "/ˈkʌm.fɚ.t̬ə.bəl/", meaning: "Easy and nice to wear", example: "It is simple, comfortable, and beautiful." }
     ],
     expressions: [
-      { phrase: "First thing in the morning", meaning: "Immediately after waking up", example: "I drink a big glass of water first thing in the morning." },
-      { phrase: "Around [time]", meaning: "Approximately at that time", example: "I usually have lunch around 12:30." }
+      { phrase: "I need a new T-shirt.", meaning: "Say the clothing item you want to buy", example: "Today, I need a new T-shirt." },
+      { phrase: "I like blue.", meaning: "Say your favorite color", example: "I see a blue T-shirt. I like blue." },
+      { phrase: "What size is it?", meaning: "Ask how big or small the clothes are", example: "What size is it? — It is medium." },
+      { phrase: "The price is fifteen dollars.", meaning: "Say how much the clothes cost", example: "The price is fifteen dollars. It is not expensive." },
+      { phrase: "It is comfortable.", meaning: "Say the clothes are easy and nice to wear", example: "I am happy with my new T-shirt. It is comfortable." }
     ],
-    listeningScript: "On weekdays, I wake up at 6:30, make coffee first thing in the morning, and start work at 8:00 AM.",
+    listeningScript: "Today, I go to a clothes store. I need a new T-shirt. The store has many colors. I see a blue T-shirt. I like blue. Blue is my favorite color. I look at the size. It is medium. Medium is good for me. I also see a black jacket. The jacket is nice, but it is expensive. I choose only the blue T-shirt. The price is fifteen dollars. I pay for the T-shirt. Then I put it in my bag. I am happy with my new T-shirt. It is simple, comfortable, and beautiful. I want to wear it tomorrow.",
     listeningQuestions: [
-      { q: "What time does the speaker wake up?", options: ["6:30", "7:30", "8:00"], answer: "6:30" },
-      { q: "What does the speaker do first thing in the morning?", options: ["Exercise", "Make coffee", "Check emails"], answer: "Make coffee" }
+      { q: "What does the person need?", options: ["A new T-shirt", "A new pair of shoes", "A new bag"], answer: "A new T-shirt" },
+      { q: "What color is the T-shirt?", options: ["Black", "Blue", "White"], answer: "Blue" },
+      { q: "How much is the T-shirt?", options: ["Ten dollars", "Twelve dollars", "Fifteen dollars"], answer: "Fifteen dollars" }
     ],
-    speakingPrompt: "Describe your typical Tuesday from the moment you wake up until you go to bed."
+    speakingPrompt: "Imagine you are buying clothes. Create your shopping choice and talk about it: the clothing item, the color, the size, the price, and why you like it. Example: I need a new T-shirt. It is blue. The size is medium. The price is fifteen dollars. It is comfortable."
   },
-  { id: "a1-l4", level: "A1", number: 4, title: "Family & Best Friends", iconName: "Heart", objective: "Talk about family members, ages, and personalities.",
-    warmupQuestions: ["Do you have a big family or a small family?", "Who is your closest friend and what are they like?"],
+  { id: "a1-l4", level: "A1", number: 4, title: "Asking for Directions in the City", iconName: "Globe", objective: "Talk about places in the city, give and understand simple directions, and describe locations and routes.",
+    warmupQuestions: ["Do you often walk in the city?", "Do you use a map on your phone?", "What places can you see in your city?", "Is it easy or difficult to find places in a new city?"],
     vocabulary: [
-      { word: "Siblings", phonetics: "/ˈsɪb.lɪŋz/", meaning: "Brothers and sisters", example: "I have two siblings: an older brother and a younger sister." },
-      { word: "Easygoing", phonetics: "/ˌiː.ziˈɡoʊ.ɪŋ/", meaning: "Relaxed and easy to get along with", example: "My dad is very calm and easygoing." },
-      { word: "Get along with", phonetics: "/ɡet əˈlɒŋ wɪð/", meaning: "Have a friendly relationship with someone", example: "I get along really well with my cousins." }
+      { word: "City", phonetics: "/ˈsɪt̬.i/", meaning: "A large place with streets, buildings, cars, and people", example: "Today, I am in the city." },
+      { word: "Train station", phonetics: "/treɪn ˈsteɪ.ʃən/", meaning: "A place where people take trains", example: "I want to go to the train station." },
+      { word: "Street", phonetics: "/striːt/", meaning: "A road in a city or town", example: "I do not know the street." },
+      { word: "Map", phonetics: "/mæp/", meaning: "A picture that shows places and streets", example: "The map is not clear." },
+      { word: "Supermarket", phonetics: "/ˈsuː.pɚˌmɑːr.kɪt/", meaning: "A place where people buy food and other things", example: "I see a big supermarket." },
+      { word: "Bank", phonetics: "/bæŋk/", meaning: "A place where people keep or get money", example: "It is near the bank." },
+      { word: "Straight", phonetics: "/streɪt/", meaning: "Forward, without turning left or right", example: "I walk straight." },
+      { word: "Lost", phonetics: "/lɔːst/", meaning: "Not knowing where you are", example: "I feel happy because I am not lost now." }
     ],
     expressions: [
-      { phrase: "We look alike.", meaning: "We have similar physical appearance", example: "Everyone says my sister and I look alike." },
-      { phrase: "He has a great sense of humor.", meaning: "He is funny and makes people laugh", example: "My best friend has a great sense of humor." }
+      { phrase: "I want to go to the train station.", meaning: "Say the place you want to find", example: "Excuse me, I want to go to the train station." },
+      { phrase: "I do not know the street.", meaning: "Say you don't know the road", example: "I look at my phone. I do not know the street." },
+      { phrase: "I walk straight.", meaning: "Go forward, without turning", example: "First, I walk straight." },
+      { phrase: "Then I turn left.", meaning: "Go to the left side after that", example: "I walk straight. Then I turn left." },
+      { phrase: "It is near the bank.", meaning: "Say a place is close to another place", example: "The train station is near the bank." }
     ],
-    listeningScript: "I come from a small family. I don't have any siblings, so my cousin Pedro is like a brother to me. We get along great!",
+    listeningScript: "Today, I am in the city. I want to go to the train station. But I do not know the street. I look at my phone. The map is not clear. I see a big supermarket. I see a park. I see a bank. But I do not see the train station. I walk straight. Then I turn left. After that, I turn right. Now I see the train station. It is next to a small café. It is also near the bank. I feel happy because I am not lost now. The city is busy. There are many people and cars. But I find the train station. Now I can take my train.",
     listeningQuestions: [
-      { q: "How many siblings does the speaker have?", options: ["Zero", "One", "Two"], answer: "Zero" },
-      { q: "Who is like a brother to the speaker?", options: ["His neighbor", "His cousin Pedro", "His coworker"], answer: "His cousin Pedro" }
+      { q: "Where does the person want to go?", options: ["To the park", "To the train station", "To the supermarket"], answer: "To the train station" },
+      { q: "What does the person use?", options: ["A phone", "A book", "A notebook"], answer: "A phone" },
+      { q: "Where is the train station?", options: ["Next to a small café", "Next to a hotel", "Next to a school"], answer: "Next to a small café" }
     ],
-    speakingPrompt: "Tell Teacher Bruno about two people in your family or your best friend. Describe their personality!"
+    speakingPrompt: "Imagine you are in the city. Choose a place and explain where it is: the place you want to find, a place you see first, two directions, and what the place is near. Example: I want to go to the train station. I see a supermarket. I walk straight. Then I turn left. The train station is near the bank."
   },
-  { id: "a1-l5", level: "A1", number: 5, title: "Around Town & Directions", iconName: "Home", objective: "Ask for and give simple street directions.",
-    warmupQuestions: ["What places are near your house (a park, supermarket, gym)?", "Do you ever get lost in new cities?"],
+  { id: "a1-l5", level: "A1", number: 5, title: "Talking About Food You Like", iconName: "Utensils", objective: "Talk about food preferences and simple meals, use I like, I do not like, and I prefer, and describe your favorite meal.",
+    warmupQuestions: ["What food do you like?", "What do you usually eat for breakfast?", "What do you usually eat for lunch?", "Do you like pizza?"],
     vocabulary: [
-      { word: "Across from", phonetics: "/əˈkrɒs frɒm/", meaning: "On the opposite side of the street", example: "The pharmacy is across from the bank." },
-      { word: "Turn left / right", phonetics: "/tɜːrn left/", meaning: "Change direction at a corner", example: "Go straight two blocks and turn left." },
-      { word: "Next to", phonetics: "/nekst tuː/", meaning: "Directly beside something", example: "The bakery is right next to the subway station." }
+      { word: "Bread", phonetics: "/bred/", meaning: "A common food made with flour", example: "For breakfast, I like bread and eggs." },
+      { word: "Eggs", phonetics: "/eɡz/", meaning: "A food that often comes from chickens", example: "I like bread, eggs, and fruit." },
+      { word: "Fruit", phonetics: "/fruːt/", meaning: "Sweet food from plants, like apples and bananas", example: "I eat fruit in the morning." },
+      { word: "Rice", phonetics: "/raɪs/", meaning: "Small white grains often eaten with meals", example: "For lunch, I eat rice and beans." },
+      { word: "Beans", phonetics: "/biːnz/", meaning: "Small seeds often eaten with rice", example: "Rice and beans are simple and good." },
+      { word: "Chicken", phonetics: "/ˈtʃɪk.ɪn/", meaning: "A common type of meat", example: "I like cheese pizza and chicken pizza." },
+      { word: "Salad", phonetics: "/ˈsæl.əd/", meaning: "A mix of vegetables", example: "For lunch, I eat chicken and salad." },
+      { word: "Pizza", phonetics: "/ˈpiːt.sə/", meaning: "A popular food with bread, sauce, cheese, and toppings", example: "Pizza is my favorite food on the weekend." }
     ],
     expressions: [
-      { phrase: "Excuse me, how do I get to...?", meaning: "Polite way to ask for directions", example: "Excuse me, how do I get to Central Park?" },
-      { phrase: "You can't miss it.", meaning: "It is very easy to see", example: "It's a huge red building—you can't miss it!" }
+      { phrase: "I like many kinds of food.", meaning: "Say you enjoy different foods", example: "I like many kinds of food. Good food makes me happy." },
+      { phrase: "For breakfast, I like bread and eggs.", meaning: "Say what you eat in the morning", example: "For breakfast, I like bread and eggs. I also like coffee." },
+      { phrase: "For lunch, I eat rice and beans.", meaning: "Say what you eat in the middle of the day", example: "For lunch, I usually eat rice, beans, chicken, and salad." },
+      { phrase: "I do not like very spicy food.", meaning: "Say a food you don't enjoy", example: "I do not like very spicy food. I prefer simple food." },
+      { phrase: "I prefer simple food.", meaning: "Say the food you like more", example: "I prefer simple food. I drink a lot of water." }
     ],
-    listeningScript: "Excuse me, how do I get to the post office? Walk straight for two blocks, turn right at the corner, and it's next to the library. You can't miss it!",
+    listeningScript: "I like many kinds of food. For breakfast, I like bread, eggs, and fruit. I also like coffee in the morning. For lunch, I usually eat rice, beans, chicken, and salad. This is a common meal in my country. I like pizza too. Pizza is my favorite food on the weekend. I like cheese pizza and chicken pizza. I do not like very spicy food. I prefer simple food. I also like chocolate cake. But I do not eat cake every day. I drink a lot of water. Simple food is good for me. Food is important to me. Good food makes me feel happy. My favorite meal is lunch with my family.",
     listeningQuestions: [
-      { q: "How many blocks should you walk straight?", options: ["One block", "Two blocks", "Five blocks"], answer: "Two blocks" },
-      { q: "What is next to the post office?", options: ["The bank", "The library", "The park"], answer: "The library" }
+      { q: "What does the person like for breakfast?", options: ["Bread, eggs, and fruit", "Rice, beans, and chicken", "Pizza and cake"], answer: "Bread, eggs, and fruit" },
+      { q: "What is the person's favorite food on the weekend?", options: ["Salad", "Pizza", "Eggs"], answer: "Pizza" },
+      { q: "What does the person not like?", options: ["Very spicy food", "Chocolate cake", "Juice"], answer: "Very spicy food" }
     ],
-    speakingPrompt: "Explain how to get from your front door to your favorite local store or restaurant."
+    speakingPrompt: "Create your favorite meal and talk about your food: breakfast food, lunch food, favorite weekend food, a drink, a food you do not like, and a person you like eating with. Example: For breakfast, I like bread and fruit. For lunch, I eat rice, beans, and chicken. On the weekend, I like pizza."
   },
-  { id: "a1-l6", level: "A1", number: 6, title: "Shopping & Clothes", iconName: "ShoppingBag", objective: "Ask for sizes, colors, and prices in a clothing store.",
-    warmupQuestions: ["Do you prefer shopping online or in physical stores?", "What kind of clothes do you wear on weekends?"],
+  { id: "a1-l6", level: "A1", number: 6, title: "Making Weekend Plans", iconName: "Music", objective: "Talk about simple weekend plans, use I want to + verb, and describe your own weekend plan.",
+    warmupQuestions: ["Do you like weekends?", "What do you usually do on Saturday?", "What do you usually do on Sunday?", "Do you prefer busy weekends or quiet weekends?"],
     vocabulary: [
-      { word: "Try on", phonetics: "/traɪ ɒn/", meaning: "Put on clothes in a store to check the fit", example: "Can I try this jacket on, please?" },
-      { word: "Fitting room", phonetics: "/ˈfɪt.ɪŋ ruːm/", meaning: "Private room to try on clothes", example: "The fitting rooms are in the back on the left." },
-      { word: "On sale", phonetics: "/ɒn seɪl/", meaning: "Available at a discounted price", example: "These sneakers are on sale for 30% off." }
+      { word: "Weekend", phonetics: "/ˈwiːk.end/", meaning: "Saturday and Sunday", example: "This weekend, I want to relax." },
+      { word: "Relax", phonetics: "/rɪˈlæks/", meaning: "To rest and feel calm", example: "I want to relax and eat good food." },
+      { word: "Saturday", phonetics: "/ˈsæt̬.ɚ.deɪ/", meaning: "The day after Friday", example: "On Saturday morning, I want to sleep more." },
+      { word: "Sunday", phonetics: "/ˈsʌn.deɪ/", meaning: "The day after Saturday", example: "On Sunday, I want to visit my family." },
+      { word: "Sleep more", phonetics: "/sliːp mɔːr/", meaning: "To sleep longer than usual", example: "On Saturday, I want to sleep a little more." },
+      { word: "Park", phonetics: "/pɑːrk/", meaning: "A green place with trees, grass, and space to walk", example: "After breakfast, I want to go to the park." },
+      { word: "Meet a friend", phonetics: "/miːt ə frend/", meaning: "To see and spend time with a friend", example: "In the afternoon, I want to meet my friend." },
+      { word: "Visit family", phonetics: "/ˈvɪz.ɪt ˈfæm.əl.i/", meaning: "To go and see people in your family", example: "On Sunday, I want to visit my family." }
     ],
     expressions: [
-      { phrase: "I'm just looking, thanks.", meaning: "Tell a salesperson you don't need help yet", example: "Can I help you find anything? — I'm just looking, thanks!" },
-      { phrase: "Do you have this in a medium?", meaning: "Ask for a different clothing size", example: "I love this shirt! Do you have this in a medium?" }
+      { phrase: "This weekend, I want to relax.", meaning: "Say your plan for Saturday and Sunday", example: "This weekend, I want to relax. I do not want to be very busy." },
+      { phrase: "On Saturday morning, I want to sleep more.", meaning: "Say your Saturday morning plan", example: "On Saturday morning, I want to sleep more and have a good breakfast." },
+      { phrase: "I want to go to the park.", meaning: "Say a place you want to visit", example: "After breakfast, I want to go to the park. I like walking in the park." },
+      { phrase: "I want to meet my friend.", meaning: "Say you want to see a friend", example: "In the afternoon, I want to meet my friend. We want to go to a café." },
+      { phrase: "On Sunday, I want to visit my family.", meaning: "Say your Sunday plan", example: "On Sunday, I want to visit my family. We usually have lunch together." }
     ],
-    listeningScript: "Hello! I really like this blue sweater. Do you have it in a large? Also, where are the fitting rooms?",
+    listeningScript: "This weekend, I want to relax. On Saturday morning, I want to sleep a little more. Then I want to have a good breakfast. After breakfast, I want to go to the park. I like walking in the park. The air is fresh. The trees are beautiful. In the afternoon, I want to meet my friend. We want to go to a café. We want to drink coffee and talk. On Saturday night, I want to watch a movie at home. On Sunday, I want to visit my family. We usually have lunch together. I like simple weekends. I do not want to be very busy. I want to rest, eat good food, and talk to people I like.",
     listeningQuestions: [
-      { q: "What item of clothing does the shopper like?", options: ["A blue sweater", "Black jeans", "A white shirt"], answer: "A blue sweater" },
-      { q: "What size does the shopper ask for?", options: ["Small", "Medium", "Large"], answer: "Large" }
+      { q: "What does the person want to do this weekend?", options: ["Work a lot", "Relax", "Travel to another country"], answer: "Relax" },
+      { q: "Where does the person want to go after breakfast?", options: ["To the park", "To the supermarket", "To the train station"], answer: "To the park" },
+      { q: "Who does the person want to visit on Sunday?", options: ["A teacher", "A friend", "Family"], answer: "Family" }
     ],
-    speakingPrompt: "Role-play shopping for an outfit! Ask the salesperson for a specific color, size, and price."
+    speakingPrompt: "Create your weekend plan and talk about your weekend: Saturday morning, after breakfast, afternoon, Saturday night, Sunday, and a person you want to see. Example: This weekend, I want to relax. On Saturday morning, I want to sleep more. After breakfast, I want to go to the park."
   },
-  { id: "a1-l7", level: "A1", number: 7, title: "Hobbies & Free Time", iconName: "Music", objective: "Talk about what you love doing on weekends.",
-    warmupQuestions: ["What do you do to relax on Sundays?", "Are you into sports, music, or movies?"],
+  { id: "a1-l7", level: "A1", number: 7, title: "At the Supermarket", iconName: "ShoppingBag", objective: "Talk about shopping at the supermarket, use food vocabulary, simple quantities, prices, and needs, and create your own shopping list.",
+    warmupQuestions: ["Do you like going to the supermarket?", "What do you usually buy at the supermarket?", "Do you use a shopping list?", "What food do you always have at home?"],
     vocabulary: [
-      { word: "Work out", phonetics: "/wɜːrk aʊt/", meaning: "Exercise at the gym or outdoors", example: "I work out three times a week." },
-      { word: "Hang out", phonetics: "/hæŋ aʊt/", meaning: "Spend relaxed time with friends", example: "We love to hang out at the beach on Saturdays." },
-      { word: "Binge-watch", phonetics: "/ˈbɪndʒ.wɒtʃ/", meaning: "Watch many episodes of a show in a row", example: "I binge-watched a whole series last weekend." }
+      { word: "Supermarket", phonetics: "/ˈsuː.pɚˌmɑːr.kɪt/", meaning: "A place where people buy food and other things", example: "Today, I go to the supermarket." },
+      { word: "Shopping list", phonetics: "/ˈʃɑː.pɪŋ lɪst/", meaning: "A list of things you need to buy", example: "I have a shopping list." },
+      { word: "Milk", phonetics: "/mɪlk/", meaning: "A white drink that often comes from cows", example: "I need milk, bread, eggs, rice, and apples." },
+      { word: "Basket", phonetics: "/ˈbæs.kɪt/", meaning: "A small container used to carry things in a store", example: "First, I get a basket." },
+      { word: "Price", phonetics: "/praɪs/", meaning: "How much something costs", example: "I look at the prices." },
+      { word: "Cheap", phonetics: "/tʃiːp/", meaning: "Not a lot of money", example: "Some things are cheap." },
+      { word: "Expensive", phonetics: "/ɪkˈspen.sɪv/", meaning: "Costs a lot of money", example: "Some things are expensive." },
+      { word: "Apples", phonetics: "/ˈæp.əlz/", meaning: "A round fruit. It can be red, green, or yellow", example: "I buy four apples and two bananas." }
     ],
     expressions: [
-      { phrase: "I'm really into...", meaning: "I really enjoy or am interested in...", example: "I'm really into cooking Italian food lately." },
-      { phrase: "In my spare time...", meaning: "When I'm not working or studying", example: "In my spare time, I play acoustic guitar." }
+      { phrase: "I go to the supermarket.", meaning: "Say where you buy food", example: "Today, I go to the supermarket. I have a shopping list." },
+      { phrase: "I have a shopping list.", meaning: "Say you have a list of things to buy", example: "I have a shopping list. It helps me save time and money." },
+      { phrase: "I need milk, bread, and eggs.", meaning: "Say the things you need to buy", example: "I need milk, bread, eggs, rice, and apples." },
+      { phrase: "First, I get a basket.", meaning: "Say the first thing you do in the store", example: "First, I get a basket. Then I go to the fruit section." },
+      { phrase: "Some things are cheap.", meaning: "Talk about prices in the supermarket", example: "I look at the prices. Some things are cheap, and some things are expensive." }
     ],
-    listeningScript: "In my spare time, I'm really into photography and hiking. On weekends, I usually hang out with friends in the park.",
+    listeningScript: "Today, I go to the supermarket. I have a shopping list. I need milk, bread, eggs, rice, and apples. First, I get a basket. Then I go to the fruit section. I buy four apples and two bananas. After that, I get bread. The bread smells good. Then I buy eggs and milk. I also need rice. I look at the prices. Some things are cheap. Some things are expensive. I want chocolate, but I do not need it today. I pay for my food. Then I go home. Now my kitchen has food for the week. I like going to the supermarket with a list. It helps me save time and money.",
     listeningQuestions: [
-      { q: "What is the speaker really into?", options: ["Video games", "Photography and hiking", "Swimming"], answer: "Photography and hiking" },
-      { q: "Where does the speaker hang out with friends?", options: ["At the mall", "In the park", "At a restaurant"], answer: "In the park" }
+      { q: "What does the person have?", options: ["A shopping list", "A map", "A menu"], answer: "A shopping list" },
+      { q: "What fruit does the person buy?", options: ["Four apples and two bananas", "Two apples and four bananas", "Four oranges and two bananas"], answer: "Four apples and two bananas" },
+      { q: "What does the person not buy?", options: ["Rice", "Chocolate", "Milk"], answer: "Chocolate" }
     ],
-    speakingPrompt: "Share three things you love doing in your spare time and how often you do them."
+    speakingPrompt: "Create your supermarket trip and talk about it: the store, the things you need, fruit you want to buy, something cheap, something expensive, and something you do not need. Example: Today, I go to the supermarket. I have a shopping list. I need milk, bread, eggs, rice, and apples. I buy four apples."
   },
-  { id: "a1-l8", level: "A1", number: 8, title: "Weather & Seasons", iconName: "Sun", objective: "Talk about today's weather and your favorite season.",
-    warmupQuestions: ["What is the weather like in your city today?", "Do you prefer hot sunny weather or cool rainy days?"],
+  { id: "a1-l8", level: "A1", number: 8, title: "Talking About Family and Friends", iconName: "Heart", objective: "Talk about family and friends, describe people with simple adjectives, say what people like doing, and explain why relationships are important.",
+    warmupQuestions: ["Do you have a big family or a small family?", "Who do you live with?", "Do you have a best friend?", "What do you like doing with your family or friends?"],
     vocabulary: [
-      { word: "Humid", phonetics: "/ˈhjuː.mɪd/", meaning: "Warm with a lot of moisture in the air", example: "Summer in coastal cities can get very humid." },
-      { word: "Chilly", phonetics: "/ˈtʃɪl.i/", meaning: "Slightly cold; you need a light jacket", example: "It's a bit chilly tonight, bring a sweater." },
-      { word: "Forecast", phonetics: "/ˈfɔːr.kæst/", meaning: "Prediction of future weather", example: "The weather forecast says it will rain tomorrow." }
+      { word: "Family", phonetics: "/ˈfæm.əl.i/", meaning: "People related to you, like mother, father, brother, or sister", example: "I have a small family." },
+      { word: "Mother", phonetics: "/ˈmʌð.ɚ/", meaning: "Your female parent", example: "My mother is kind." },
+      { word: "Father", phonetics: "/ˈfɑː.ðɚ/", meaning: "Your male parent", example: "My father is funny." },
+      { word: "Brother", phonetics: "/ˈbrʌð.ɚ/", meaning: "A boy or man with the same parents as you", example: "I have one brother. He is very active." },
+      { word: "Best friend", phonetics: "/best frend/", meaning: "A very close friend", example: "My best friend is Ana." },
+      { word: "Kind", phonetics: "/kaɪnd/", meaning: "Nice and helpful to other people", example: "My mother is kind. She likes cooking and talking." },
+      { word: "Friendly", phonetics: "/ˈfrend.li/", meaning: "Nice and easy to talk to", example: "She is friendly and smart." },
+      { word: "Thankful", phonetics: "/ˈθæŋk.fəl/", meaning: "Happy because you have something good", example: "I am thankful for my family and friends." }
     ],
     expressions: [
-      { phrase: "It's pouring outside!", meaning: "It is raining very heavily", example: "Grab an umbrella—it's pouring outside!" },
-      { phrase: "What's the weather like?", meaning: "Standard question to ask about weather", example: "What's the weather like in London right now?" }
+      { phrase: "I have a small family.", meaning: "Say your family is not big", example: "I have a small family. I live with my family in a nice house." },
+      { phrase: "My mother is kind.", meaning: "Describe your mother with a simple adjective", example: "My mother is kind. She likes cooking and talking." },
+      { phrase: "My father is funny.", meaning: "Describe your father with a simple adjective", example: "My father is funny. He likes watching movies." },
+      { phrase: "My best friend is Ana.", meaning: "Say the name of your very close friend", example: "My best friend is Ana. She is friendly and smart." },
+      { phrase: "Family is important to me.", meaning: "Say why your family matters to you", example: "Family is important to me. When I am sad, they help me." }
     ],
-    listeningScript: "Today it's sunny and warm, around 28 degrees, but the forecast says it might get chilly and rainy tomorrow afternoon.",
+    listeningScript: "I have a small family. I live with my family in a nice house. My mother is kind. She likes cooking and talking. My father is funny. He likes watching movies. I have one brother. He is very active. He likes sports and music. I also have good friends. My best friend is Ana. She is friendly and smart. We like going to cafés together. We talk about work, family, and life. Family is important to me. When I am happy, they celebrate with me. When I am sad, they help me. I am thankful for my family and friends.",
     listeningQuestions: [
-      { q: "What is the weather like today?", options: ["Cold and snowy", "Sunny and warm", "Foggy"], answer: "Sunny and warm" },
-      { q: "What does the forecast predict for tomorrow afternoon?", options: ["Chilly and rainy", "Hot and dry", "Windy"], answer: "Chilly and rainy" }
+      { q: "What kind of family does the person have?", options: ["A small family", "A big family", "No family"], answer: "A small family" },
+      { q: "What does the person's father like?", options: ["Cooking and talking", "Watching movies", "Going to cafés"], answer: "Watching movies" },
+      { q: "What is the person's best friend's name?", options: ["Ana", "Maria", "Julia"], answer: "Ana" }
     ],
-    speakingPrompt: "Describe the weather in your city right now and explain which season of the year is your favorite."
+    speakingPrompt: "Talk about people you love: choose one person in your family and one friend. Say who they are, what they are like, what they like, and what you like doing together. Example: My mother is kind. She likes cooking. My best friend is Ana. She is friendly and smart. We like going to cafés together."
   },
-  { id: "a1-l9", level: "A1", number: 9, title: "At the Hotel & Travel Basics", iconName: "Plane", objective: "Check into a hotel and ask basic travel questions.",
-    warmupQuestions: ["Have you ever stayed in a hotel in another city or country?", "What is most important to you in a hotel: breakfast, Wi-Fi, or location?"],
+  { id: "a1-l9", level: "A1", number: 9, title: "My Hotel Room", iconName: "Home", objective: "Describe a hotel, its location, and a hotel room, use There is to talk about things in a room, and talk about your own hotel room.",
+    warmupQuestions: ["Do you like staying at hotels?", "When do people stay at a hotel?", "What things can you find in a hotel room?", "Do you prefer a big room or a small room?"],
     vocabulary: [
-      { word: "Reservation", phonetics: "/ˌrez.ərˈveɪ.ʃən/", meaning: "A booking made in advance", example: "I have a reservation under the name Bruno." },
-      { word: "Check in / Check out", phonetics: "/tʃek ɪn/", meaning: "Register on arrival / leave and pay", example: "Check-in starts at 3:00 PM." },
-      { word: "Included", phonetics: "/ɪnˈkluː.dɪd/", meaning: "Part of the total price with no extra fee", example: "Is breakfast included with the room?" }
+      { word: "Hotel", phonetics: "/hoʊˈtel/", meaning: "A place where people sleep when they travel", example: "Today, I arrive at a hotel." },
+      { word: "Room", phonetics: "/ruːm/", meaning: "A space inside a building", example: "I have a room for one night." },
+      { word: "City center", phonetics: "/ˈsɪt̬.i ˈsen.t̬ɚ/", meaning: "The central part of a city", example: "The hotel is in the city center." },
+      { word: "Second floor", phonetics: "/ˈsek.ənd flɔːr/", meaning: "The floor above the first floor", example: "My room is on the second floor." },
+      { word: "Comfortable", phonetics: "/ˈkʌm.fɚ.t̬ə.bəl/", meaning: "Nice and easy to use or stay in", example: "The room is small, but comfortable." },
+      { word: "Bed", phonetics: "/bed/", meaning: "A place where people sleep", example: "There is a bed." },
+      { word: "Desk", phonetics: "/desk/", meaning: "A table used for writing or working", example: "There is a desk and a chair." },
+      { word: "Bathroom", phonetics: "/ˈbæθ.ruːm/", meaning: "A room with a toilet, sink, and shower", example: "There is a bathroom. There is also a window." }
     ],
     expressions: [
-      { phrase: "I have a reservation under...", meaning: "Give your name at reception", example: "Hi, I have a reservation under Carlos Silva." },
-      { phrase: "What's the Wi-Fi password?", meaning: "Essential hotel question", example: "Could you tell me what the Wi-Fi password is?" }
+      { phrase: "Today, I arrive at a hotel.", meaning: "Say you get to a hotel today", example: "Today, I arrive at a hotel. The hotel is in the city center." },
+      { phrase: "The hotel is in the city center.", meaning: "Say where the hotel is", example: "The hotel is in the city center. It is near restaurants and stores." },
+      { phrase: "I have a room for one night.", meaning: "Say how long you stay", example: "I have a room for one night. My room is on the second floor." },
+      { phrase: "The room is small, but comfortable.", meaning: "Describe your room", example: "The room is small, but comfortable. There is a bed and a desk." },
+      { phrase: "There is a bathroom.", meaning: "Use There is to talk about one thing in a room", example: "There is a bathroom. There is also a window." }
     ],
-    listeningScript: "Good evening! I have a reservation under Ana Costa for three nights. Could you tell me if breakfast is included and what time check-out is?",
+    listeningScript: "Today, I arrive at a hotel. The hotel is in the city center. It is near restaurants, stores, and a park. I have a room for one night. My room is on the second floor. The room is small, but comfortable. There is a bed. There is a desk. There is a chair. There is a bathroom. There is also a window. From the window, I can see the street. I put my bag on the bed. Then I take a shower. After that, I rest for a short time. I like the hotel because it is clean and quiet. Tomorrow morning, I want to have breakfast at the hotel. Then I will visit the city.",
     listeningQuestions: [
-      { q: "How many nights is Ana staying?", options: ["Two nights", "Three nights", "Five nights"], answer: "Three nights" },
-      { q: "What two things does Ana ask about?", options: ["Pool and gym", "Breakfast and check-out time", "Parking and taxi"], answer: "Breakfast and check-out time" }
+      { q: "Where is the hotel?", options: ["In the city center", "Near the beach", "In a small village"], answer: "In the city center" },
+      { q: "What floor is the room on?", options: ["The first floor", "The second floor", "The third floor"], answer: "The second floor" },
+      { q: "Why does the person like the hotel?", options: ["Because it is big and expensive", "Because it is clean and quiet", "Because it is noisy and busy"], answer: "Because it is clean and quiet" }
     ],
-    speakingPrompt: "Practice checking into a hotel! Say your name, how many nights you are staying, and ask two questions."
+    speakingPrompt: "Imagine you are staying at a hotel. Describe your room: the hotel location, the floor, what the room is like, things in the room, and what you can see from the window. Example: The hotel is in the city center. My room is on the second floor. The room is small, but comfortable. There is a bed. There is a bathroom."
   },
-  { id: "a1-l10", level: "A1", number: 10, title: "Health & Feeling Under the Weather", iconName: "Heart", objective: "Explain basic symptoms at a pharmacy or doctor's office.",
-    warmupQuestions: ["What do you usually do when you have a headache or cold?", "Do you drink tea with honey when you have a sore throat?"],
+  { id: "a1-l10", level: "A1", number: 10, title: "Going to the Doctor: Simple Problems", iconName: "Heart", objective: "Talk about simple health problems, say how you feel, describe basic symptoms, and understand simple advice from a doctor.",
+    warmupQuestions: ["Do you often feel tired?", "What do you do when you have a headache?", "Do you drink water when you feel sick?", "Is going to the doctor easy or difficult for you?"],
     vocabulary: [
-      { word: "Sore throat", phonetics: "/sɔːr θroʊt/", meaning: "Pain when swallowing", example: "I have a sore throat and lost my voice." },
-      { word: "Prescription", phonetics: "/prɪˈskrɪp.ʃən/", meaning: "Doctor's note for medicine", example: "You don't need a prescription for cold medicine." },
-      { word: "Dizzy", phonetics: "/ˈdɪz.i/", meaning: "Feeling like the room is spinning", example: "Please sit down if you feel dizzy." }
+      { word: "Doctor", phonetics: "/ˈdɑːk.tɚ/", meaning: "A person who helps sick people", example: "So I go to the doctor." },
+      { word: "Sick", phonetics: "/sɪk/", meaning: "Not feeling well", example: "Being sick is not nice." },
+      { word: "Headache", phonetics: "/ˈhed.eɪk/", meaning: "Pain in your head", example: "I have a headache." },
+      { word: "Tired", phonetics: "/taɪrd/", meaning: "Needing rest or sleep", example: "I feel tired." },
+      { word: "Sore throat", phonetics: "/sɔːr θroʊt/", meaning: "Pain in your throat", example: "I have a sore throat." },
+      { word: "Rest", phonetics: "/rest/", meaning: "To stop working and relax", example: "The doctor says I need rest." },
+      { word: "Medicine", phonetics: "/ˈmed.ɪ.sɪn/", meaning: "Something you take to feel better", example: "I can take medicine if I need it." },
+      { word: "Better", phonetics: "/ˈbet̬.ɚ/", meaning: "Feeling good again", example: "After some hours, I feel a little better." }
     ],
     expressions: [
-      { phrase: "I'm feeling under the weather.", meaning: "I feel slightly sick or tired", example: "I'm staying home today—I'm feeling under the weather." },
-      { phrase: "Get well soon!", meaning: "Warm wish for someone who is sick", example: "Sorry you have a cold. Get well soon!" }
+      { phrase: "I do not feel very well.", meaning: "Say you feel sick", example: "Today, I do not feel very well. I have a headache." },
+      { phrase: "I have a headache.", meaning: "Use I have for health problems", example: "I have a headache. My throat hurts a little." },
+      { phrase: "I feel tired.", meaning: "Say you need rest or sleep", example: "I feel tired. I sit down and rest." },
+      { phrase: "I need rest.", meaning: "Say what you need to feel better", example: "The doctor says I need rest. I also need to drink water." },
+      { phrase: "I feel a little better.", meaning: "Say you feel good again, a little", example: "After some hours, I feel a little better." }
     ],
-    listeningScript: "Hi, I'm feeling under the weather today. I have a terrible headache and a sore throat. Can you recommend something for the pain?",
+    listeningScript: "Today, I do not feel very well. I have a headache. I feel tired. My throat hurts a little. I have a sore throat. I drink water. I sit down and rest. But I still do not feel good. So I go to the doctor. The doctor asks me about my problem. I say I have a headache and a sore throat. The doctor is calm and kind. The doctor says I need rest. I also need to drink water. I can take medicine if I need it. I go home and sleep. After some hours, I feel a little better. Being sick is not nice. But rest, water, and help are important. I want to feel good again soon.",
     listeningQuestions: [
-      { q: "What are the speaker's two symptoms?", options: ["Stomachache and fever", "Headache and sore throat", "Back pain and cough"], answer: "Headache and sore throat" },
-      { q: "What does 'under the weather' mean?", options: ["Feeling great", "Feeling slightly sick", "Outside in the rain"], answer: "Feeling slightly sick" }
+      { q: "What problem does the person have?", options: ["A headache and a sore throat", "A broken arm", "A stomachache"], answer: "A headache and a sore throat" },
+      { q: "What does the doctor say the person needs?", options: ["More work", "Rest and water", "A new phone"], answer: "Rest and water" },
+      { q: "How does the person feel after some hours?", options: ["A little better", "Very angry", "Very hungry"], answer: "A little better" }
     ],
-    speakingPrompt: "Imagine you are at a pharmacy abroad. Explain how you feel and ask the pharmacist for medicine."
+    speakingPrompt: "Imagine you feel sick. Describe your problem and what you need: how you feel, two problems, what you drink, what you need, and who helps you. Example: I do not feel very well. I have a headache. My throat hurts. I drink water. I need rest. The doctor helps me."
   },
   // A2 (10 Lessons)
   { id: "a2-l1", level: "A2", number: 11, title: "Talking About Past Weekends", iconName: "Coffee", objective: "Use past tense naturally to share stories about your weekend.",
