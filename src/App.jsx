@@ -2635,6 +2635,12 @@ const LinksPage = () => {
       primary: true
     },
     {
+      label: "Conheça o curso — panfleto interativo",
+      sub: "Locais, horários, valores e como funciona",
+      href: "/panfleto",
+      icon: Sparkles
+    },
+    {
       label: "Fale comigo no WhatsApp",
       sub: "Tire dúvidas e garanta sua vaga 2027",
       href: "https://wa.me/5584998158863",
