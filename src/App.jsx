@@ -2814,6 +2814,12 @@ export default function App() {
   const [students, setStudents] = useState(INITIAL_STUDENTS);
   const persistInFlightRef = useRef(0);
   const audioDocCacheRef = useRef({});
+  // Safe-save state: last synced snapshot per student (merge baseline),
+  // students with unsaved/failed changes (poll must not overwrite them),
+  // and a per-student queue so saves never race each other.
+  const syncedBaselineRef = useRef({});
+  const pendingSaveRef = useRef(new Set());
+  const persistQueueRef = useRef({});
   const [saveToast, setSaveToast] = useState(null);
   useEffect(() => {
     if (!saveToast) return;
@@ -3020,10 +3026,11 @@ export default function App() {
               const docId = doc.name.split("/").pop();
               return { ...parsed, id: parsed.id || docId };
             });
-            if (persistInFlightRef.current === 0) {
+            if (persistInFlightRef.current === 0 && pendingSaveRef.current.size === 0) {
+              loaded.forEach((s) => { syncedBaselineRef.current[s.id] = extractAudios(s).clean; });
               if (isMounted) setStudents(loaded);
               const hydrated = await Promise.all(loaded.map((s) => hydrateStudentAudios(s)));
-              if (isMounted && persistInFlightRef.current === 0) setStudents(hydrated);
+              if (isMounted && persistInFlightRef.current === 0 && pendingSaveRef.current.size === 0) setStudents(hydrated);
             }
           }
           if (isMounted) setCloudSyncStatus("synced");
@@ -3105,37 +3112,162 @@ export default function App() {
     return { clean, audios };
   };
 
-  const persistStudentToCloud = async (studentObj) => {
-    persistInFlightRef.current += 1;
-    try {
-      const { clean, audios } = extractAudios(studentObj);
-      for (const a of audios) {
-        if (audioDocCacheRef.current[a.audioId] === a.audioDataUrl) continue;
-        const r = await firestoreFetch(
-          `${FIRESTORE_STUDENTS_URL}/${encodeURIComponent(studentObj.id)}/audios/${encodeURIComponent(a.audioId)}`,
-          {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(toFirestoreFields({ audioDataUrl: a.audioDataUrl }))
-          }
-        );
-        if (!r.ok) throw new Error(`audio save failed: ${r.status}`);
-        audioDocCacheRef.current[a.audioId] = a.audioDataUrl;
+  // --- Safe save: merge with the cloud copy, PATCH only changed fields ---
+  // Student and teacher dashboard can edit the same student at the same
+  // time; a whole-document overwrite used to silently erase the other
+  // side's progress/feedback. Now: fetch remote, 3-way merge against the
+  // last synced baseline, updateMask PATCH of changed fields only, retry
+  // with backoff, and a visible toast if saving is struggling.
+  const stableEq = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+  const mergeItemById = (base, local, remote) => {
+    if (!remote) return local;
+    if (!local) return remote;
+    const out = { ...remote };
+    Object.keys(local).forEach((k) => {
+      if (k === "teacherFeedback") return;
+      if (!stableEq(local[k], base ? base[k] : undefined)) out[k] = local[k];
+    });
+    // Teacher feedback: whichever side changed it vs baseline wins
+    // (including an intentional deletion); otherwise keep remote's.
+    if (!stableEq(local.teacherFeedback, base ? base.teacherFeedback : undefined)) {
+      if (local.teacherFeedback) out.teacherFeedback = local.teacherFeedback;
+      else delete out.teacherFeedback;
+    }
+    return out;
+  };
+  const mergeArrayById = (baseArr, localArr, remoteArr) => {
+    const base = Array.isArray(baseArr) ? baseArr : [];
+    const local = Array.isArray(localArr) ? localArr : [];
+    const remote = Array.isArray(remoteArr) ? remoteArr : [];
+    if (![...base, ...local, ...remote].every((x) => x && x.id)) {
+      return stableEq(local, base) ? remote : local;
+    }
+    const baseById = Object.fromEntries(base.map((x) => [x.id, x]));
+    const remoteById = Object.fromEntries(remote.map((x) => [x.id, x]));
+    const localIds = new Set(local.map((x) => x.id));
+    const mergedLocal = local.map((x) => mergeItemById(baseById[x.id], x, remoteById[x.id]));
+    // Items the other side created since baseline (not deletions of ours):
+    const remoteNew = remote.filter((x) => !baseById[x.id] && !localIds.has(x.id));
+    return [...remoteNew, ...mergedLocal];
+  };
+  const mergeStudentDocs = (base, local, remote) => {
+    if (!remote) return local;
+    const b = base || {};
+    const out = { ...remote };
+    const keys = new Set([...Object.keys(local), ...Object.keys(remote)]);
+    keys.forEach((k) => {
+      if (["submissions", "activityLog", "mistakeBank", "reviewItems"].includes(k)) {
+        out[k] = mergeArrayById(b[k], local[k], remote[k]);
+      } else if (["unlockedLessons", "completedLessons", "homeworkLessons"].includes(k)) {
+        out[k] = Array.from(new Set([...(remote[k] || []), ...(local[k] || [])]));
+      } else if (k === "lessonGrades") {
+        const grades = { ...(remote[k] || {}) };
+        Object.entries(local[k] || {}).forEach(([lesson, g]) => {
+          grades[lesson] = Math.max(Number(grades[lesson] || 0), Number(g || 0));
+        });
+        out[k] = grades;
+      } else if (k === "xp") {
+        // Only we changed it (incl. teacher manually lowering XP): ours wins.
+        // Both sides changed: apply our delta on top of remote's.
+        if (Number(remote.xp || 0) === Number(b.xp || 0)) out.xp = Number(local.xp || 0);
+        else if (Number(local.xp || 0) === Number(b.xp || 0)) out.xp = Number(remote.xp || 0);
+        else out.xp = Number(remote.xp || 0) + (Number(local.xp || 0) - Number(b.xp || 0));
+      } else if (!stableEq(local[k], b[k])) {
+        out[k] = local[k];
       }
-      const res = await firestoreFetch(`${FIRESTORE_STUDENTS_URL}/${encodeURIComponent(studentObj.id)}`, {
+    });
+    out.id = local.id;
+    return out;
+  };
+
+  const persistStudentOnce = async (studentObj) => {
+    const { clean, audios } = extractAudios(studentObj);
+    for (const a of audios) {
+      if (audioDocCacheRef.current[a.audioId] === a.audioDataUrl) continue;
+      const r = await firestoreFetch(
+        `${FIRESTORE_STUDENTS_URL}/${encodeURIComponent(studentObj.id)}/audios/${encodeURIComponent(a.audioId)}`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(toFirestoreFields({ audioDataUrl: a.audioDataUrl }))
+        }
+      );
+      if (!r.ok) throw new Error(`audio save failed: ${r.status}`);
+      audioDocCacheRef.current[a.audioId] = a.audioDataUrl;
+    }
+    const docUrl = `${FIRESTORE_STUDENTS_URL}/${encodeURIComponent(studentObj.id)}`;
+    const getRes = await firestoreFetch(docUrl);
+    let remote = null;
+    if (getRes.ok) remote = { ...fromFirestoreDocument(await getRes.json()), id: studentObj.id };
+    else if (getRes.status !== 404) throw new Error(`student read failed: ${getRes.status}`);
+    const merged = mergeStudentDocs(syncedBaselineRef.current[studentObj.id], clean, remote);
+    const changed = remote
+      ? Object.keys(merged).filter((k) => !stableEq(merged[k], remote[k]))
+      : Object.keys(merged);
+    if (changed.length > 0) {
+      const mask = changed.map((k) => `updateMask.fieldPaths=${encodeURIComponent(k)}`).join("&");
+      const body = {};
+      changed.forEach((k) => { body[k] = merged[k]; });
+      const res = await firestoreFetch(remote ? `${docUrl}?${mask}` : docUrl, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(toFirestoreFields(clean))
+        body: JSON.stringify(toFirestoreFields(body))
       });
       if (!res.ok) throw new Error(`student save failed: ${res.status}`);
-      setCloudSyncStatus("synced");
-      return true;
-    } catch (e) {
-      setCloudSyncStatus("offline");
-      return false;
-    } finally {
-      persistInFlightRef.current = Math.max(0, persistInFlightRef.current - 1);
     }
+    syncedBaselineRef.current[studentObj.id] = merged;
+    // Bring in anything the other side added (new submissions/feedback)
+    // without clobbering local audio data URLs.
+    if (remote && (!stableEq(merged.submissions, clean.submissions) || !stableEq(merged.activityLog, clean.activityLog))) {
+      setStudents((prev) => prev.map((s) => {
+        if (s.id !== studentObj.id) return s;
+        const localById = Object.fromEntries((s.submissions || []).map((x) => [x.id, x]));
+        return {
+          ...s,
+          xp: Math.max(Number(s.xp || 0), Number(merged.xp || 0)),
+          submissions: (merged.submissions || []).map((x) => {
+            const loc = localById[x.id];
+            return loc && loc.audioDataUrl && !x.audioDataUrl ? { ...x, audioDataUrl: loc.audioDataUrl } : x;
+          }),
+          activityLog: merged.activityLog || s.activityLog
+        };
+      }));
+    }
+    return true;
+  };
+
+  const persistStudentToCloud = (studentObj) => {
+    const id = studentObj.id;
+    pendingSaveRef.current.add(id);
+    const run = async () => {
+      persistInFlightRef.current += 1;
+      const delays = [0, 1200, 3000, 7000];
+      try {
+        for (let attempt = 0; attempt < delays.length; attempt++) {
+          if (delays[attempt]) await new Promise((r) => setTimeout(r, delays[attempt]));
+          try {
+            await persistStudentOnce(studentObj);
+            pendingSaveRef.current.delete(id);
+            setCloudSyncStatus("synced");
+            if (attempt > 0) setSaveToast("✅ Salvo! Tudo sincronizado.");
+            return true;
+          } catch (e) {
+            if (attempt === 0) setSaveToast("⚠️ Não salvou ainda — tentando de novo, não feche a página…");
+          }
+        }
+        setCloudSyncStatus("offline");
+        setSaveToast("⚠️ Não consegui salvar agora. Suas alterações estão nesta tela e vou continuar tentando.");
+        // Keep retrying in the background; pending flag blocks the poll
+        // from overwriting unsaved local work meanwhile.
+        setTimeout(() => { persistStudentToCloud(studentObj); }, 15000);
+        return false;
+      } finally {
+        persistInFlightRef.current = Math.max(0, persistInFlightRef.current - 1);
+      }
+    };
+    const queued = (persistQueueRef.current[id] || Promise.resolve()).then(run, run);
+    persistQueueRef.current[id] = queued;
+    return queued;
   };
 
   const hydrateStudentAudios = async (stu) => {
