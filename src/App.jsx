@@ -5340,6 +5340,11 @@ export default function App() {
                   setStudents((prev) => prev.map((x) => (x.id === updated.id ? updated : x)));
                   persistStudentToCloud(updated);
                 }}
+                onPlayVoice={playNaturalVoice}
+                loadingAudioState={loadingAudioState}
+                playingTextId={playingTextId}
+                isAudioReady={isAudioReady}
+                loadListeningAudio={(script) => fetchGeminiTtsUrl(script, selectedVoice)}
               />
             )}
 
