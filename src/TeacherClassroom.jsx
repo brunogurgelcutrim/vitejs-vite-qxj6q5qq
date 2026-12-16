@@ -37,17 +37,19 @@ const subFor = (subs, promptQuestion, promptTitle) =>
   subs.find((s) => (promptQuestion && s.promptQuestion === promptQuestion) ||
     (promptTitle && s.promptTitle === promptTitle));
 
-function StudentAnswer({ sub, emptyText }) {
-  if (!sub) return <p className="text-xs font-bold text-slate-400">{emptyText || "⏳ Aluno ainda não respondeu isto."}</p>;
+function StudentAnswer({ sub, emptyText, reply }) {
+  if (!sub) return <p className="text-xs font-bold text-slate-400">{emptyText || "⏳ Aluno ainda não respondeu isto — assim que ele responder, aparece aqui sozinho, sem recarregar."}</p>;
   const ev = sub.aiEvaluation || {};
+  const fb = sub.teacherFeedback;
+  const recording = reply && reply.isRecording && reply.replyingSubId === sub.id;
   return (
-    <div className="space-y-1.5">
+    <div className="space-y-2" id={`teacher-reply-${sub.id}`}>
       <p className="text-[11px] font-extrabold text-[#0E234B]">
         🎙️ {sub.promptTitle || "Gravação do aluno"} · {sub.submittedAt || fmtDate(sub.submittedAtIso)}
         {ev.score != null && <span className="ml-2 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">AI {ev.score}/100</span>}
-        {sub.teacherFeedback
+        {fb
           ? <span className="ml-2 text-emerald-700">✓ você já respondeu</span>
-          : <span className="ml-2 text-amber-700">⏳ esperando seu áudio</span>}
+          : <span className="ml-2 text-amber-700">⏳ esperando sua resposta</span>}
       </p>
       {(sub.audioDataUrl || sub.audioUrl) && (
         <audio controls preload="none" src={sub.audioDataUrl || sub.audioUrl} className="h-9 w-full max-w-md" />
@@ -57,6 +59,42 @@ function StudentAnswer({ sub, emptyText }) {
         <p className="text-xs font-semibold text-rose-700">✏️ Correção: “{ev.correctedSentence}”</p>
       )}
       {ev.feedback && <p className="text-xs text-slate-500">{ev.feedback}</p>}
+      {fb && (
+        <div className="bg-[#0E234B] text-white p-3 rounded-xl space-y-1.5">
+          <p className="text-[11px] font-extrabold text-[#FFC72C]">🎧 Sua resposta enviada ({fb.sentAt})</p>
+          {fb.note && <p className="text-xs text-blue-100">{fb.note}</p>}
+          {fb.audioDataUrl && <audio controls preload="none" src={fb.audioDataUrl} className="h-8 w-full max-w-md" />}
+        </div>
+      )}
+      {reply && (
+        <div className="pt-2 border-t border-amber-200 space-y-2">
+          <p className="text-[11px] font-black text-[#0E234B]">👨‍🏫 Responder ao aluno aqui mesmo:</p>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" onClick={() => reply.onQuickVerdict(sub.id, "👏 Mandou bem! Great job!")}
+              className="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold hover:bg-emerald-700">👏 Mandou bem</button>
+            <button type="button" onClick={() => reply.onQuickVerdict(sub.id, "💪 Quase lá! Ouve a correção e tenta de novo.")}
+              className="px-3 py-1.5 rounded-xl bg-amber-500 text-white text-xs font-extrabold hover:bg-amber-600">💪 Quase lá</button>
+          </div>
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+            <input type="text"
+              value={reply.replyingSubId === sub.id ? reply.noteText : ""}
+              onChange={(e) => { reply.setReplyingSubId(sub.id); reply.setNoteText(e.target.value); }}
+              placeholder="Escreva uma dica (opcional) e grave o áudio..."
+              className="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
+            {recording ? (
+              <button type="button" onClick={reply.onStopReply}
+                className="px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-extrabold animate-pulse">⏹️ Parar e enviar áudio</button>
+            ) : (
+              <button type="button" onClick={() => reply.onStartReply(sub.id)}
+                className="px-3.5 py-2 rounded-xl bg-[#0E234B] hover:bg-[#14336B] text-[#FFC72C] text-xs font-extrabold">
+                🎙️ {fb ? "Regravar áudio" : "Gravar áudio de feedback"}</button>
+            )}
+            <button type="button"
+              onClick={() => { const t=(reply.replyingSubId===sub.id?reply.noteText:"").trim(); if(t) reply.onQuickVerdict(sub.id, t); }}
+              className="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold">Enviar só texto</button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
@@ -73,7 +111,8 @@ function Backstage({ title, children }) {
 
 export default function TeacherClassroom({
   students, activeStudent, onSelectStudent, lessons, onUpdateStudent,
-  onPlayVoice, loadingAudioState, playingTextId, isAudioReady, loadListeningAudio
+  onPlayVoice, loadingAudioState, playingTextId, isAudioReady, loadListeningAudio,
+  teacherReply
 }) {
   const [lessonId, setLessonId] = useState(activeStudent?.activeLessonId || lessons[0]?.id);
   const [levelFilter, setLevelFilter] = useState("A1");
@@ -144,6 +183,25 @@ export default function TeacherClassroom({
     update({ teacherNotes: [entry, ...(student.teacherNotes || [])].slice(0, 100) }, "📝 Anotação salva no perfil do aluno");
     setNote("");
   };
+
+  const reply = teacherReply ? {
+    ...teacherReply,
+    onStartReply: (subId) => teacherReply.onStartReply(subId, student.id),
+    onQuickVerdict: (subId, note) => teacherReply.onQuickVerdict(subId, student.id, note)
+  } : null;
+  // The student's "Answer/Practice" button in the mirror: jump straight to
+  // the backstage reply box for that answer (Bruno clicked it expecting to
+  // respond to the student — now it takes him there).
+  const answerBtn = (sub, label = "Answer") => (
+    <button type="button"
+      onClick={() => {
+        if (sub) document.getElementById(`teacher-reply-${sub.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
+        else say("⏳ Ele ainda não respondeu isto — quando responder, aparece aqui sozinho e você responde no bastidor amarelo.");
+      }}
+      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shrink-0">
+      🎙️ {label}{sub && !sub.teacherFeedback ? " • responder" : ""}
+    </button>
+  );
 
   const listenBtn = (text, id, label = "Listen (AI)") => (
     <button type="button" onClick={() => onPlayVoice && onPlayVoice(text, id)}
@@ -273,11 +331,11 @@ export default function TeacherClassroom({
                       <p className="text-sm font-bold text-slate-800">{q}</p>
                       <div className="flex items-center gap-2 shrink-0">
                         {listenBtn(q, `wu-${idx}`)}
-                        <span className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-extrabold">🎙️ Answer</span>
+                        {answerBtn(subFor(subs, q, `Warm-Up Question #${idx + 1}`))}
                       </div>
                     </div>
                     <Backstage title={`pergunta ${idx + 1}`}>
-                      <StudentAnswer sub={subFor(subs, q, `Warm-Up Question #${idx + 1}`)} />
+                      <StudentAnswer reply={reply} sub={subFor(subs, q, `Warm-Up Question #${idx + 1}`)} />
                     </Backstage>
                   </div>
                 ))}
@@ -295,14 +353,14 @@ export default function TeacherClassroom({
                       </div>
                       <div className="flex items-center gap-2">
                         {listenBtn(`${item.word}. ${item.example}`, `voc-${idx}`)}
-                        <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-rose-100 text-rose-700 text-xs font-extrabold">🎙️ Practice</span>
+                        {answerBtn(subFor(subs, null, `Vocabulary Pronunciation: ${item.word}`), "Practice")}
                       </div>
                     </div>
                     <p className="text-xs text-slate-600">{item.meaning}</p>
                     <p className="text-xs font-semibold text-slate-800 bg-white px-3 py-2 rounded-xl border border-slate-200">Example: "{item.example}"</p>
                     {subFor(subs, null, `Vocabulary Pronunciation: ${item.word}`) && (
                       <Backstage title={item.word}>
-                        <StudentAnswer sub={subFor(subs, null, `Vocabulary Pronunciation: ${item.word}`)} />
+                        <StudentAnswer reply={reply} sub={subFor(subs, null, `Vocabulary Pronunciation: ${item.word}`)} />
                       </Backstage>
                     )}
                   </div>
@@ -323,14 +381,14 @@ export default function TeacherClassroom({
                     <span className="font-black text-base text-[#0E234B]">"{exp.phrase}"</span>
                     <div className="flex items-center gap-2">
                       {listenBtn(`${exp.phrase}. ${exp.example}`, `exp-${idx}`)}
-                      <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-rose-100 text-rose-700 text-xs font-extrabold">🎙️ Practice</span>
+                      {answerBtn(subFor(subs, null, `Expression Practice: ${exp.phrase}`), "Practice")}
                     </div>
                   </div>
                   <p className="text-xs text-slate-600">{exp.meaning}</p>
                   <p className="text-xs font-semibold text-slate-800 bg-white p-2.5 rounded-xl border border-slate-200">In context: "{exp.example}"</p>
                   {subFor(subs, null, `Expression Practice: ${exp.phrase}`) && (
                     <Backstage title="prática do aluno">
-                      <StudentAnswer sub={subFor(subs, null, `Expression Practice: ${exp.phrase}`)} />
+                      <StudentAnswer reply={reply} sub={subFor(subs, null, `Expression Practice: ${exp.phrase}`)} />
                     </Backstage>
                   )}
                 </div>
@@ -382,7 +440,7 @@ export default function TeacherClassroom({
               <p className="mt-2 text-slate-700 leading-relaxed">"{lesson.listeningScript}"</p>
             </details>
             <Backstage title="retell do aluno">
-              <StudentAnswer sub={subFor(subs, null, "Listening Retell & Pronunciation Echo")}
+              <StudentAnswer reply={reply} sub={subFor(subs, null, "Listening Retell & Pronunciation Echo")}
                 emptyText="⏳ Ele ainda não gravou o resumo do listening." />
             </Backstage>
           </div>
@@ -411,7 +469,7 @@ export default function TeacherClassroom({
                 {draftAct
                   ? <p className="text-xs text-slate-700"><b>{draftAct.title}:</b> {draftAct.detail}</p>
                   : <p className="text-xs font-bold text-slate-400">⏳ Ele ainda não escreveu o rascunho no app.</p>}
-                <StudentAnswer sub={subFor(subs, lesson.speakingPrompt, `Lesson ${lesson.number} Guided Answer`)}
+                <StudentAnswer reply={reply} sub={subFor(subs, lesson.speakingPrompt, `Lesson ${lesson.number} Guided Answer`)}
                   emptyText="⏳ Ele ainda não gravou a resposta guiada." />
               </Backstage>
             </div>
@@ -447,7 +505,7 @@ export default function TeacherClassroom({
                   <p className="font-bold">Prompt: "{lesson.speakingPrompt}"</p>
                 </div>
                 <Backstage title="gravação dele nesta missão">
-                  <StudentAnswer sub={subFor(subs, lesson.speakingPrompt, `Lesson ${lesson.number}: ${lesson.title}`)} />
+                  <StudentAnswer reply={reply} sub={subFor(subs, lesson.speakingPrompt, `Lesson ${lesson.number}: ${lesson.title}`)} />
                 </Backstage>
               </div>
             )}
@@ -477,7 +535,7 @@ export default function TeacherClassroom({
                   <div key={i} className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
                     <p className="text-sm font-bold text-slate-800">⚡ "Quick! {q}"</p>
                     {subFor(subs, `Quick! ${q}`, null) && (
-                      <Backstage title="tentativa dele"><StudentAnswer sub={subFor(subs, `Quick! ${q}`, null)} /></Backstage>
+                      <Backstage title="tentativa dele"><StudentAnswer reply={reply} sub={subFor(subs, `Quick! ${q}`, null)} /></Backstage>
                     )}
                   </div>
                 ))}
@@ -491,7 +549,7 @@ export default function TeacherClassroom({
                     : "A fila de revisão do dia aparece na tela dele com os chunks e correções anteriores — acompanhe ele recuperando de memória."}
                 </p>
                 {subs.filter((s) => s.kind === (studioMode === "shadowing" ? "shadow" : "review")).slice(0, 3).map((s) => (
-                  <StudentAnswer key={s.id} sub={s} />
+                  <StudentAnswer key={s.id} reply={reply} sub={s} />
                 ))}
               </Backstage>
             )}
@@ -535,7 +593,7 @@ export default function TeacherClassroom({
                         <span className="flex-1 min-w-0 text-sm font-bold text-[#0E234B]">{q}</span>
                         {listenBtn(q, `pq-${lesson.id}-${i}`, "Listen")}
                       </div>
-                      {sub && <Backstage title={`resposta ${i + 1}`}><StudentAnswer sub={sub} /></Backstage>}
+                      {sub && <Backstage title={`resposta ${i + 1}`}><StudentAnswer reply={reply} sub={sub} /></Backstage>}
                     </div>
                   );
                 })}

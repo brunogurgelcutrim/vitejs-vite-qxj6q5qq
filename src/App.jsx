@@ -3402,6 +3402,24 @@ export default function App() {
                 if (isMounted) setStudents(loaded);
                 const hydrated = await Promise.all(loaded.map((s) => hydrateStudentAudios(s)));
                 if (isMounted && persistInFlightRef.current === 0 && pendingSaveRef.current.size === 0) setStudents(hydrated);
+              } else if (isMounted) {
+                // LIVE CLASS: a save may be in flight, but the student's new
+                // answer must still appear in seconds without reload. Merge
+                // only NEW submissions/activities from the cloud into local
+                // state — local edits/feedback in progress are never touched.
+                setStudents((prev) => prev.map((local) => {
+                  const cloud = loaded.find((c) => c.id === local.id);
+                  if (!cloud) return local;
+                  const mergeNew = (localArr, cloudArr) => {
+                    const ids = new Set((localArr || []).map((x) => x.id));
+                    const fresh = (cloudArr || []).filter((x) => !ids.has(x.id));
+                    return fresh.length ? [...fresh, ...(localArr || [])] : localArr;
+                  };
+                  const submissions = mergeNew(local.submissions, cloud.submissions);
+                  const activityLog = mergeNew(local.activityLog, cloud.activityLog);
+                  return (submissions !== local.submissions || activityLog !== local.activityLog)
+                    ? { ...local, submissions, activityLog } : local;
+                }));
               }
             }
             if (isMounted) setCloudSyncStatus("synced");
@@ -3417,7 +3435,7 @@ export default function App() {
     };
     if (authSession) {
       syncFromCloud();
-      const interval = setInterval(syncFromCloud, 8000);
+      const interval = setInterval(syncFromCloud, platformAuth.teacherIdToken || platformAuth.teacherRefreshToken ? 4000 : 8000);
       return () => { isMounted = false; clearInterval(interval); };
     }
     return () => { isMounted = false; };
@@ -4346,6 +4364,26 @@ export default function App() {
       teacherRecorderRef.current.stop();
     }
     setIsTeacherRecording(false);
+  };
+
+  // Quick verdict / text-only feedback from Área do Professor (same
+  // teacherFeedback the student already sees, with push).
+  const sendTeacherTextFeedback = (subId, targetStudentId, note) => {
+    setStudents((prev) => prev.map((stu) => {
+      if (stu.id !== targetStudentId) return stu;
+      const updatedStu = { ...stu, submissions: (stu.submissions || []).map((sub) =>
+        sub.id === subId ? { ...sub, teacherFeedback: {
+          ...(sub.teacherFeedback?.audioDataUrl ? { audioDataUrl: sub.teacherFeedback.audioDataUrl } : {}),
+          note, sentAt: new Date().toLocaleDateString(),
+          sentAtISO: new Date().toISOString(), seenByStudent: false } } : sub) };
+      persistStudentToCloud(updatedStu).then((ok) => {
+        setSaveToast(ok ? "✅ Feedback enviado ao aluno!" : "⚠️ Não salvou — confira a conexão e tente de novo.");
+        if (ok) sendPushToStudent(updatedStu, "Teacher Bruno replied! 🎧", note);
+        setTimeout(() => setSaveToast(null), 5000);
+      });
+      return updatedStu;
+    }));
+    setTeacherNoteText("");
   };
 
   // Teacher Bruno Voice Feedback Recorder for Any Question / Activity (Quiz, Draft, Roleplay)
@@ -5369,6 +5407,16 @@ export default function App() {
                 playingTextId={playingTextId}
                 isAudioReady={isAudioReady}
                 loadListeningAudio={(script) => fetchGeminiTtsUrl(script, selectedVoice)}
+                teacherReply={{
+                  isRecording: isTeacherRecording,
+                  replyingSubId,
+                  setReplyingSubId,
+                  noteText: teacherNoteText,
+                  setNoteText: setTeacherNoteText,
+                  onStartReply: handleStartTeacherReply,
+                  onStopReply: handleStopTeacherReply,
+                  onQuickVerdict: sendTeacherTextFeedback
+                }}
               />
             )}
 
