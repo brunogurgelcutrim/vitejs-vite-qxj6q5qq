@@ -6,10 +6,13 @@
 import { PROFILE_QUESTIONS } from "./personalQuestions.js";
 
 // ---------------------------------------------------------------------------
-// Spaced repetition schedule: success grows 1d → 3d → 7d → 21d → mastered.
-// Failure resets to 1d. Dates are Fortaleza calendar days (YYYY-MM-DD).
+// Spaced repetition schedule (research: simple expanding intervals work as
+// well as fancy algorithms): success grows 1→3→7→14→30→60 days, then
+// mastered. Failure drops ONE stage and returns tomorrow — never a full
+// reset, so progress is never punished. Dates are Fortaleza days.
 // ---------------------------------------------------------------------------
-export const SRS_INTERVALS = [1, 3, 7, 21];
+export const SRS_INTERVALS = [1, 3, 7, 14, 30, 60];
+export const DAILY_REVIEW_CAP = 8; // 5–10 min oral queue; endless queue = abandonment
 export const REVIEW_SUCCESS_SCORE = 80;
 
 const TZ = "America/Fortaleza";
@@ -55,18 +58,21 @@ export const patternTag = (original = "", corrected = "", feedback = "") => {
 
 const norm = (s) => String(s || "").trim().toLowerCase().replace(/\s+/g, " ");
 let seedCounter = 0;
-const makeItem = ({ original, corrected, tip, lessonId, createdDay, mastered }) => ({
+const makeItem = ({ original, corrected, tip, lessonId, createdDay, mastered, kind, cue, lessonTitle, dueDay }) => ({
   id: `rev-${createdDay || "seed"}-${(++seedCounter).toString(36)}-${Math.abs([...norm(corrected)].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) | 0, 7)).toString(36)}`,
   original: String(original || "").trim(),
   corrected: String(corrected || "").trim(),
   tip: String(tip || "").trim(),
-  pattern: patternTag(original, corrected, tip),
+  pattern: kind === "chunk" ? "Expression chunk" : patternTag(original, corrected, tip),
   lessonId: lessonId || null,
   stage: mastered ? SRS_INTERVALS.length : 0,
   intervalDays: SRS_INTERVALS[0],
   reps: 0,
   mastered: Boolean(mastered),
-  dueDay: mastered ? null : createdDay || dayKeyOf(),
+  kind: kind || "correction",
+  cue: cue || "",
+  lessonTitle: lessonTitle || "",
+  dueDay: mastered ? null : dueDay || createdDay || dayKeyOf(),
   createdDay: createdDay || dayKeyOf(),
   lastResult: null,
   lastScore: null
@@ -90,7 +96,7 @@ export const normalizeReviewItems = (student, now = new Date()) => {
     push({
       ...makeItem({ ...it, createdDay: it.createdDay || today, mastered: it.mastered }),
       ...it,
-      pattern: it.pattern || patternTag(it.original, it.corrected, it.tip),
+      pattern: it.pattern || (it.kind === "chunk" ? "Expression chunk" : patternTag(it.original, it.corrected, it.tip)),
       stage: Number(it.stage) || 0,
       reps: Number(it.reps) || 0,
       dueDay: it.mastered ? null : it.dueDay || today
@@ -120,6 +126,45 @@ export const dueReviewItems = (student, now = new Date()) => {
     .sort((a, b) => String(a.dueDay).localeCompare(String(b.dueDay)));
 };
 
+// Today's oral queue: capped so it always fits in 5–10 minutes. Corrections
+// first (they block meaning), then expression chunks, oldest due first.
+export const dailyReviewQueue = (student, now = new Date()) =>
+  dueReviewItems(student, now)
+    .sort((a, b) =>
+      (a.kind === "chunk" ? 1 : 0) - (b.kind === "chunk" ? 1 : 0) ||
+      String(a.dueDay).localeCompare(String(b.dueDay)))
+    .slice(0, DAILY_REVIEW_CAP);
+
+// Seed expression-chunk review items from lessons the student already
+// completed (or lessons before their active one). Pure + idempotent: items
+// already present (by phrase) are never duplicated, existing data untouched.
+// Staggered due dates (4/day) so day one is a short queue, not a flood.
+export const seedChunkReviewItems = (student, lessons, now = new Date()) => {
+  const today = dayKeyOf(now);
+  const existing = normalizeReviewItems(student, now);
+  const seen = new Set(existing.map((i) => norm(i.corrected)));
+  const completed = new Set(student?.completedLessons || []);
+  let source = (lessons || []).filter((l) => completed.has(l.id));
+  if (!source.length && student?.activeLessonId) {
+    const idx = (lessons || []).findIndex((l) => l.id === student.activeLessonId);
+    if (idx > 0) source = lessons.slice(Math.max(0, idx - 2), idx);
+  }
+  const fresh = [];
+  source.slice(-6).forEach((lesson) => {
+    (lesson.expressions || []).forEach((e) => {
+      const phrase = String(e.phrase || "").trim();
+      if (!phrase || seen.has(norm(phrase))) return;
+      seen.add(norm(phrase));
+      fresh.push(makeItem({
+        corrected: phrase, tip: e.example || "", lessonId: lesson.id,
+        kind: "chunk", cue: e.meaning || lesson.title, lessonTitle: lesson.title,
+        createdDay: today, dueDay: addDays(today, Math.floor(fresh.length / 4))
+      }));
+    });
+  });
+  return { items: [...fresh, ...existing].slice(0, 150), added: fresh.length };
+};
+
 export const reviewStats = (student, now = new Date()) => {
   const items = normalizeReviewItems(student, now);
   const today = dayKeyOf(now);
@@ -141,7 +186,8 @@ export const applyReviewResult = (item, success, score, now = new Date()) => {
   const today = dayKeyOf(now);
   const reps = (Number(item.reps) || 0) + 1;
   if (!success) {
-    return { ...item, reps, stage: 0, intervalDays: SRS_INTERVALS[0],
+    const droppedStage = Math.max(0, (Number(item.stage) || 0) - 1);
+    return { ...item, reps, stage: droppedStage, intervalDays: SRS_INTERVALS[0],
       dueDay: addDays(today, SRS_INTERVALS[0]), mastered: false,
       lastResult: "again", lastScore: score ?? null, lastReviewedDay: today };
   }
@@ -162,6 +208,16 @@ export const applyReviewResult = (item, success, score, now = new Date()) => {
 const PROFILE_SLOTS = ["job", "liveWith", "food", "hobby", "routine", "music", "sport", "dreamPlace"];
 export const buildReviewPrompt = (item, answers = {}, studentName = "") => {
   const reps = Number(item.reps) || 0;
+  if (item.kind === "chunk") {
+    // Oral retrieval, no script: the cue is shown, the phrase is NOT —
+    // the student must pull it from memory and use it in a true sentence.
+    return {
+      kind: "chunk",
+      prompt: `From memory, no script: use the expression "${item.corrected}" in your own true sentence about your life (lesson: ${item.lessonTitle || "past lesson"}). Say 1-2 sentences out loud.`,
+      cue: item.cue || item.lessonTitle || "an expression from a past lesson",
+      speakText: item.corrected
+    };
+  }
   if (reps % 2 === 0) {
     return {
       kind: "shadow",
