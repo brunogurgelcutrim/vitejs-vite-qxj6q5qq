@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/turmas2027",
+      "destination": "/turmas2027-og.html"
+    },
+    {
+      "source": "/turmas2027/",
+      "destination": "/turmas2027-og.html"
+    },
+    {
       "source": "/links",
       "destination": "/index.html"
     },
