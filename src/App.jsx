@@ -4416,8 +4416,12 @@ export default function App() {
               ? "Incorrect Student Password. Ask Teacher Bruno if you forgot your password."
               : status === 429
                 ? "Too many tries. Wait a few minutes and try again."
-                : "Could not connect. Check your internet and try again."
+                : `Could not connect. Check your internet and try again. (code ${status}${data && data.error ? `: ${data.error}` : ""})`
         );
+        return;
+      }
+      if (!data || !data.student || !data.sessionToken) {
+        setLoginError(`Could not connect. Check your internet and try again. (code ${status}: incomplete-response)`);
         return;
       }
       platformAuth.sessionToken = data.sessionToken;
@@ -4431,7 +4435,7 @@ export default function App() {
       applyStudentSync(data.student, data.league);
       setAuthSession("student");
     } catch (err) {
-      setLoginError("Could not connect. Check your internet and try again.");
+      setLoginError(`Could not connect. Check your internet and try again. (code client: ${String((err && err.message) || err).slice(0, 80)})`);
     }
   };
 
