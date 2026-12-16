@@ -20,6 +20,9 @@ import {
 import {
   normalizeReviewItems,
   dueReviewItems,
+  dailyReviewQueue,
+  seedChunkReviewItems,
+  DAILY_REVIEW_CAP,
   reviewStats,
   applyReviewResult,
   buildReviewPrompt,
@@ -82,7 +85,6 @@ const Star = ({ className = "" }) => (<SvgIcon className={className}><polygon po
 const Pin = ({ className = "" }) => (<SvgIcon className={className}><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1z"/></SvgIcon>);
 const Radio = ({ className = "" }) => (<SvgIcon className={className}><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></SvgIcon>);
 const FileBadge = ({ className = "" }) => (<SvgIcon className={className}><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><circle cx="12" cy="14" r="3"/><path d="m10.5 16.5-1 4 2.5-1.5 2.5 1.5-1-4"/></SvgIcon>);
-const Layers = ({ className = "" }) => (<SvgIcon className={className}><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></SvgIcon>);
 const Bell = ({ className = "" }) => (<SvgIcon className={className}><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></SvgIcon>);
 const Snowflake = ({ className = "" }) => (<SvgIcon className={className}><path d="M12 2v20"/><path d="m4 6 16 12"/><path d="m20 6-16 12"/><path d="m8 4 4 3 4-3"/><path d="m8 20 4-3 4 3"/></SvgIcon>);
 const SunIcon = ({ className = "" }) => (<SvgIcon className={className}><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></SvgIcon>);
@@ -822,7 +824,7 @@ const fetchGeminiTtsUrl = async (text, voiceName = "Aoede", onProgress = null) =
 };
 
 
-const evaluateStudentAudioWithGemini = async (audioBlob, promptQuestion, level = "A1", mode = "answer") => {
+const evaluateStudentAudioWithGemini = async (audioBlob, promptQuestion, level = "A1", mode = "answer", lessonContext = null) => {
   const key = resolveGeminiApiKey();
   if (!key) {
     return {
@@ -838,6 +840,9 @@ const evaluateStudentAudioWithGemini = async (audioBlob, promptQuestion, level =
     const wavBlob = await convertAudioBlobToUniversalWav(audioBlob);
     const base64Audio = await blobToBase64(wavBlob);
     const mimeType = wavBlob.type || "audio/wav";
+    const lessonLine = lessonContext
+      ? `\nLESSON CONTEXT (grade ONLY against this lesson): "${lessonContext.title}" (${lessonContext.level}). Objective: ${lessonContext.objective || ""} Target vocabulary: ${(lessonContext.vocabulary || []).join(", ")}. Target expressions: ${(lessonContext.expressions || []).join(" | ")}. Speaking mission: ${lessonContext.speakingPrompt || ""}`
+      : "";
     const systemPrompt = mode === "shadow"
       ? `The ${level} student is SHADOWING this exact sentence: "${promptQuestion}". Grade how accurately and naturally they repeated it: exact words, rhythm, linking, intonation, fluency.
 Return ONLY JSON:
@@ -854,13 +859,15 @@ Return ONLY JSON:
 - "whatWentWell": 1 short encouraging sentence, specific
 - "feedback": 1-2 short sentences: whether the pattern landed, and the main fix if not
 - "correctedSentence": natural improved version of their sentence`
-      : `Grade this ${level} student's spoken English answer to: "${promptQuestion}".
+      : `Grade this ${level} student's spoken English answer to: "${promptQuestion}".${lessonLine}
+Criteria: relevance to THIS lesson's mission, natural use of this lesson's target vocabulary/expressions, clarity, grammar, naturalness. Do not reward content from a different lesson topic.
 Return ONLY JSON:
-- "score": 0-100 (clarity, grammar, naturalness)
+- "score": 0-100 (lesson relevance + target language use + clarity, grammar, naturalness)
 - "transcript": exact words spoken
 - "whatWentWell": 1 short encouraging sentence, specific
-- "feedback": 1-2 short sentences: the main fix (grammar/word choice/pronunciation) and how to say it better
-- "correctedSentence": natural improved version of their idea, easy to repeat`;
+- "feedback": 1-2 short sentences: ONLY the single most important fix (what most blocks understanding, or this lesson's target) and how to say it better. Never list many errors.
+- "focusCorrections": array of AT MOST 2 short corrections, priority order, each like "Say 'I went' (not 'I go yesterday')". Empty array if already natural.
+- "correctedSentence": natural improved version of their idea, easy to repeat (the model to shadow before re-recording)`;
 
     const modelsToTry = ["gemini-3.5-flash-lite", "gemini-3-flash-preview"];
     for (const modelId of modelsToTry) {
@@ -883,6 +890,7 @@ Return ONLY JSON:
                   transcript: { type: "STRING" },
                   whatWentWell: { type: "STRING" },
                   feedback: { type: "STRING" },
+                  focusCorrections: { type: "ARRAY", items: { type: "STRING" } },
                   correctedSentence: { type: "STRING" }
                 },
                 required: ["score", "transcript", "whatWentWell", "feedback", "correctedSentence"]
@@ -901,6 +909,7 @@ Return ONLY JSON:
         feedback:
           parsed.feedback ||
           "To sound even more natural, try linking your clauses with 'because' or 'and' and stressing the key words in your sentence.",
+        focusCorrections: (Array.isArray(parsed.focusCorrections) ? parsed.focusCorrections : []).slice(0, 2),
         correctedSentence:
           parsed.correctedSentence || parsed.transcript || ""
       };
@@ -918,7 +927,7 @@ Return ONLY JSON:
   }
 };
 
-const evaluateWrittenDraftWithGemini = async (draftText, promptQuestion, level = "A1") => {
+const evaluateWrittenDraftWithGemini = async (draftText, promptQuestion, level = "A1", lessonContext = null) => {
   const key = resolveGeminiApiKey();
   if (!key) {
     return {
@@ -928,7 +937,7 @@ const evaluateWrittenDraftWithGemini = async (draftText, promptQuestion, level =
     };
   }
   try {
-    const prompt = `You are Teacher Bruno, a supportive English coach for a ${level} student. The student wrote a draft response to: "${promptQuestion}".
+    const prompt = `You are Teacher Bruno, a supportive English coach for a ${level} student. The student wrote a draft response to: "${promptQuestion}".${lessonContext ? `\nLESSON CONTEXT (grade ONLY against this lesson): "${lessonContext.title}". Objective: ${lessonContext.objective || ""} Target vocabulary: ${(lessonContext.vocabulary || []).join(", ")}. Target expressions: ${(lessonContext.expressions || []).join(" | ")}. Reward natural use of this lesson's language; do not reward another topic.` : ""}
 Student's draft: "${draftText}"
 Return ONLY valid JSON with keys:
 - "score": number 0-100
@@ -961,7 +970,7 @@ const generateRoleplayReplyWithGemini = async (audioBlob, scenario, history, lev
   if (!key) {
     return {
       studentTranscript: "Spoken reply captured.",
-      partnerReply: "That sounds great! Tell me a little more about what you would like today.",
+      partnerReply: scenario.openingLine || "That sounds great! Tell me a little more.",
       coachTip: "How to be even better: Try using polite full sentences like 'I'd love to...' or 'Could you please...'. Add your Gemini API Key for custom feedback!"
     };
   }
@@ -973,13 +982,20 @@ const generateRoleplayReplyWithGemini = async (audioBlob, scenario, history, lev
       .map((h) => `${h.speaker}: ${h.text}`)
       .join("\n");
     const prompt = `You are playing the role of ${scenario.partnerRole} in a realistic English role-play ("${scenario.title}") with a ${level} student.
+LESSON LOCK: This conversation is ONLY about the student's current lesson "${scenario.title}". Objective: ${scenario.objective || ""} Student mission: ${scenario.mission || ""} Target vocabulary: ${(scenario.vocabulary || []).join(", ")}. Target expressions: ${(scenario.expressions || []).join(" | ")}. Never switch to another topic or lesson; if the student drifts, gently bring them back to this lesson's mission.
+NEGOTIATE MEANING (this is how speaking actually grows):
+- Hold a real information gap: you know one detail the student needs (a price, a time, an option, a problem) and only reveal it when they ask or clarify. The mission cannot finish without questions.
+- At least once every few turns, ask a genuine clarification question ("Do you mean Tuesday or Thursday?", "Sorry, can you say that again?") so the student must repair and reformulate.
+- If the student is stuck or makes a meaning-blocking mistake, give a HINT first (first word, or "Try starting with 'I'd like...'") and let them self-correct — do not just give the full answer. Escalate hint → model only if they stay stuck.
+- Correct only what blocks meaning or is this lesson's target; let small errors pass to keep fluency.
+CHUNK MISSION: the student must use at least 3 of the target expressions above during this conversation. If they have not yet, naturally create an opening for one and name it in coachTip.
 Conversation so far:
 ${historySummary}
 
 Listen carefully to the student's latest spoken audio reply. Return ONLY valid JSON with:
 - "studentTranscript": exact words the student spoke
-- "partnerReply": your natural, friendly 1-2 sentence in-character response continuing the conversation
-- "coachTip": 1–2 concrete sentences showing the student HOW they can say their reply even better (including a more natural native phrasing example).`;
+- "partnerReply": your natural, friendly 1-2 sentence in-character response continuing the conversation (include your clarification question or information-gap detail when appropriate)
+- "coachTip": 1–2 concrete sentences: a hint or prompt for self-correction first, then how they can say it even better using one target expression from this lesson.`;
 
     const res = await geminiGenerateWithRetry("gemini-3-flash-preview", {
           contents: [
@@ -1012,7 +1028,7 @@ Listen carefully to the student's latest spoken audio reply. Return ONLY valid J
 };
 
 // ============================================================================
-// CURRICULUM DATA: 50 LESSONS ACROSS A1, A2, B1, B2 & C1
+// CURRICULUM DATA: 60 LESSONS ACROSS A1, A2, B1, B2 & C1
 // ============================================================================
 const TTS_VOICES = [
   { id: "Aoede", label: "Clara (Warm Natural Female)" },
@@ -1022,44 +1038,67 @@ const TTS_VOICES = [
 ];
 
 
-const ROLEPLAY_SCENARIOS = [
-  {
-    id: "rp-cafe",
-    title: "Ordering at a Coffee Shop",
-    partnerRole: "Friendly Barista",
-    openingLine: "Hi there! Welcome to Sunrise Coffee. What can I get started for you today?"
-  },
-  {
-    id: "rp-airport",
-    title: "Airport Check-In & Boarding",
-    partnerRole: "Airline Check-In Agent",
-    openingLine: "Good morning! May I see your passport and booking confirmation, please?"
-  },
-  {
-    id: "rp-interview",
-    title: "Job Interview Warm-Up",
-    partnerRole: "Hiring Manager",
-    openingLine: "Thanks for coming in today! To start, could you tell me a little about yourself?"
-  },
-  {
-    id: "rp-restaurant",
-    title: "Dinner at a Busy Restaurant",
-    partnerRole: "Restaurant Server",
-    openingLine: "Good evening! Do you have a reservation with us tonight, or a table for two?"
-  }
-];
+// Speaking Studio is ALWAYS based on the lesson the student is doing.
+// Scenario, opening line, mission and speed prompts are derived from that
+// lesson's own title/objective/vocabulary/expressions/speakingPrompt —
+// never from a fixed list (the old fixed list showed Coffee Shop in L3).
+const inferPartnerRole = (lesson) => {
+  const t = `${lesson?.title || ""} ${lesson?.objective || ""}`.toLowerCase();
+  if (/coffee shop|caf/.test(t)) return "Friendly Barista";
+  if (/clothes|store|supermarket|shopping|buying/.test(t)) return "Shop Assistant";
+  if (/doctor|health|fitness/.test(t)) return "Doctor";
+  if (/hotel/.test(t)) return "Hotel Receptionist";
+  if (/airport|flight/.test(t)) return "Airline Check-In Agent";
+  if (/restaurant|food|chef|cooking|recipe/.test(t)) return "Restaurant Server";
+  if (/interview|job|work|office|career/.test(t)) return "Hiring Manager";
+  if (/direction|city|town|neighborhood/.test(t)) return "Friendly Local";
+  if (/school|magic/.test(t)) return "Classmate";
+  if (/family|friends|feel/.test(t)) return "Good Friend";
+  if (/movie|superhero|series|book/.test(t)) return "Movie Buddy";
+  if (/kingdom|dragon|galaxy|trip|travel|tourism/.test(t)) return "Travel Companion";
+  if (/game|numbers/.test(t)) return "Game Host";
+  return "Conversation Partner";
+};
 
-const SPEED_PROMPTS = [
-  "Quick! Order a large iced coffee and a croissant politely.",
-  "Quick! Explain what you did yesterday evening in two sentences.",
-  "Quick! Ask a stranger for directions to the nearest subway station.",
-  "Quick! Recommend your favorite movie and explain why you like it.",
-  "Quick! Call a restaurant to book a table for four people at 8 PM.",
-  "Quick! Describe your ideal weekend trip in 15 seconds."
-];
+const buildLessonRoleplayScenario = (lesson) => {
+  const safe = lesson || {};
+  const warmup = (safe.warmupQuestions || []).filter(Boolean);
+  return {
+    id: `rp-${safe.id || "lesson"}`,
+    lessonId: safe.id || null,
+    title: safe.title || "English Conversation",
+    partnerRole: inferPartnerRole(safe),
+    objective: safe.objective || "",
+    mission: safe.speakingPrompt || `Talk about ${safe.title || "this lesson"}.`,
+    vocabulary: (safe.vocabulary || []).map((v) => v.word).filter(Boolean),
+    expressions: (safe.expressions || []).map((e) => e.phrase).filter(Boolean),
+    openingLine: warmup[0]
+      ? `Hi! Let's practice "${safe.title}". ${warmup[0]}`
+      : `Hi! Let's practice "${safe.title || "English"}". ${safe.speakingPrompt || "Tell me about it."}`
+  };
+};
+
+const buildLessonSpeedPrompts = (lesson) => {
+  const safe = lesson || {};
+  const prompts = (safe.warmupQuestions || []).filter(Boolean).map((q) => `Quick! ${q}`);
+  if (safe.speakingPrompt) prompts.push(`Quick! ${safe.speakingPrompt}`);
+  return prompts.length ? prompts : [`Quick! Talk about ${safe.title || "this lesson"} in two sentences.`];
+};
+
+const lessonContextForGrader = (lesson) =>
+  lesson
+    ? {
+        title: lesson.title,
+        level: lesson.level,
+        objective: lesson.objective,
+        speakingPrompt: lesson.speakingPrompt,
+        vocabulary: (lesson.vocabulary || []).map((v) => v.word).filter(Boolean),
+        expressions: (lesson.expressions || []).map((e) => e.phrase).filter(Boolean)
+      }
+    : null;
 
 const LESSON_BLUEPRINTS = [
-  // A1 (10 Lessons)
+  // A1 (20 Lessons: 10 book lessons, then 10 pop-culture mission lessons CLT+TBLT)
   { id: "a1-l1", level: "A1", number: 1, title: "Ordering at a Coffee Shop", iconName: "Coffee", objective: "Talk about ordering food and drinks in a coffee shop, use polite expressions, ask about prices, and describe a coffee shop experience.",
     warmupQuestions: ["Do you like coffee shops?", "What do you usually drink in a café?", "Do you like eating sandwiches or cake?", "Is it easy or difficult to order food in English?"],
     vocabulary: [
@@ -1330,7 +1369,277 @@ const LESSON_BLUEPRINTS = [
     ],
     speakingPrompt: "Imagine you feel sick. Describe your problem and what you need: how you feel, two problems, what you drink, what you need, and who helps you. Example: I do not feel very well. I have a headache. My throat hurts. I drink water. I need rest. The doctor helps me."
   },
-  // A2 (10 Lessons)
+  { id: "a1-friends", level: "A1", number: 11, title: "It's So Hot Today!", iconName: "Sun", objective: "MISSION: It is a very hot day in Brazil and your friend wants to walk in the street at noon. Your task: explain how hot it is, suggest a place with air conditioning, and convince your friend to change the plan. Listen first, then convince — no script.",
+    warmupQuestions: ["From memory: say three drinks you like on a hot day.", "Try now: complain about the weather in English. Which word is missing? That is your goal today.", "Is it hot or cold in your city today?", "What do you do when it is very hot?"],
+    vocabulary: [
+      { word: "Hot", phonetics: "/hɑːt/", meaning: "With high temperature", example: "Today is very hot." },
+      { word: "Sunny", phonetics: "/ˈsʌn.i/", meaning: "With a lot of sun", example: "It is sunny and hot." },
+      { word: "Shade", phonetics: "/ʃeɪd/", meaning: "A place with no direct sun", example: "Let's sit in the shade." },
+      { word: "Fan", phonetics: "/fæn/", meaning: "A machine that moves air", example: "The fan is on." },
+      { word: "Air conditioning", phonetics: "/ˈer kənˌdɪʃ.ən.ɪŋ/", meaning: "A machine that makes air cold", example: "The air conditioning is great." },
+      { word: "Cold water", phonetics: "/koʊld ˈwɑː.t̬ɚ/", meaning: "Water that is not warm", example: "I need cold water." },
+      { word: "Sweat", phonetics: "/swet/", meaning: "Water from your body when hot", example: "I sweat a lot in summer." },
+      { word: "Inside", phonetics: "/ɪnˈsaɪd/", meaning: "In a house or building", example: "Let's stay inside." }
+    ],
+    expressions: [
+      { phrase: "I'm melting!", meaning: "Funny way to say you are very, very hot", example: "It's 38 degrees. I'm melting!" },
+      { phrase: "Let's stay inside.", meaning: "Suggest not going out", example: "It's too hot. Let's stay inside." },
+      { phrase: "Can we turn on the air conditioning?", meaning: "Ask for cold air politely", example: "Can we turn on the air conditioning, please?" },
+      { phrase: "Sorry, can you say that again?", meaning: "Ask someone to repeat — keep talking", example: "Sorry, can you say that again? — Sure!" },
+      { phrase: "How about a cold juice?", meaning: "Suggest a drink or a new plan", example: "How about a cold juice at the mall?" }
+    ],
+    listeningScript: "It is Saturday at noon and the sun is very strong. Rafael calls his friend Julia. 'Julia, let's walk in the park today!' Julia laughs. 'Walk? At noon? Rafael, I'm melting! It is 38 degrees!' Rafael says, 'But the park is beautiful.' Julia answers, 'Yes, but there is no shade, and I sweat a lot. How about the mall? It has air conditioning and cold juice.' Rafael thinks. 'Sorry, can you say that again?' Julia repeats slowly: 'The mall. Air conditioning. Cold juice.' Rafael smiles. 'OK, you win. Let's stay inside the mall. But first, I need cold water!' Julia says, 'Perfect. See you there at two. And Rafael — bring a hat!' Now they have a cool plan for a hot day.",
+    listeningQuestions: [
+      { q: "What does Rafael want to do?", options: ["Walk in the park", "Go to the mall", "Stay home alone"], answer: "Walk in the park" },
+      { q: "Why does Julia say no?", options: ["She is tired", "It is too hot", "She is working"], answer: "It is too hot" },
+      { q: "What is the new plan?", options: ["The beach", "The park at noon", "The mall with air conditioning"], answer: "The mall with air conditioning" }
+    ],
+    speakingPrompt: "YOUR MISSION — no script: It is a very hot day and your friend wants to go out at noon. Complain about the heat, suggest a cool place, offer a cold drink, and agree on a new time. Use weather words from today and drink words from Lesson 1. If a word is missing, ask 'How do you say...?' and keep going. Record, listen, record again fixing ONE thing."
+  },
+  { id: "a1-office", level: "A1", number: 12, title: "My Phone Is Dying!", iconName: "Mic", objective: "MISSION: Your phone battery is at 3% and you need to call a ride home. Your task: ask a stranger for a charger and the Wi-Fi password before your phone dies. Listen first, then solve it — no script.",
+    warmupQuestions: ["From memory: say your phone number in English, slowly.", "Try now: ask for help in English. Where do you get stuck?", "How many hours a day do you use your phone?", "What do you do when your battery is low?"],
+    vocabulary: [
+      { word: "Battery", phonetics: "/ˈbæt̬.ɚ.i/", meaning: "The energy inside your phone", example: "My battery is at 3%." },
+      { word: "Charger", phonetics: "/ˈtʃɑːr.dʒɚ/", meaning: "The cable that gives energy to a phone", example: "Do you have a charger?" },
+      { word: "Plug", phonetics: "/plʌɡ/", meaning: "The place in the wall for electricity", example: "There is a plug near the table." },
+      { word: "Password", phonetics: "/ˈpæs.wɝːd/", meaning: "Secret word to use Wi-Fi", example: "What is the Wi-Fi password?" },
+      { word: "Screen", phonetics: "/skriːn/", meaning: "The front of your phone", example: "My screen is black now." },
+      { word: "Message", phonetics: "/ˈmes.ɪdʒ/", meaning: "Words you send on the phone", example: "I sent a message to my mom." },
+      { word: "Call", phonetics: "/kɑːl/", meaning: "Talk to a person on the phone", example: "I need to call a ride." },
+      { word: "Borrow", phonetics: "/ˈbɑːr.oʊ/", meaning: "Use something and give it back", example: "Can I borrow your charger?" }
+    ],
+    expressions: [
+      { phrase: "My phone is dying!", meaning: "Your battery is almost finished", example: "Help! My phone is dying!" },
+      { phrase: "Can I charge my phone here?", meaning: "Ask permission to use electricity", example: "Excuse me, can I charge my phone here?" },
+      { phrase: "What is the Wi-Fi password?", meaning: "Ask for internet access", example: "What is the Wi-Fi password, please?" },
+      { phrase: "How do you say 'tomada' in English?", meaning: "Ask for a missing word instead of stopping", example: "How do you say 'tomada' in English? — Plug." },
+      { phrase: "Thank you so much!", meaning: "Thank a person who helped you", example: "Thank you so much! You saved me." }
+    ],
+    listeningScript: "Camila is at a coffee shop in São Paulo. She needs to call a ride home, but her phone battery is at 3%. 'Oh no, my phone is dying!' She looks at the man at the next table. 'Excuse me, can I borrow your charger, please?' The man smiles. 'Of course. There is a plug near your table.' Camila connects her phone. 'Thank you so much! And what is the Wi-Fi password?' The man says, 'Coffee2026, with a big C.' Camila sends a message to her sister: 'I am coming home.' Then she calls her ride. The driver says, 'I am here in five minutes.' Camila looks at her phone: battery 15%. She smiles at the man. 'You saved me!' He laughs: 'No problem. We all know this problem!'",
+    listeningQuestions: [
+      { q: "What is Camila's problem?", options: ["No money", "Her phone battery is low", "She lost her bag"], answer: "Her phone battery is low" },
+      { q: "What does she borrow?", options: ["A charger", "A phone", "A car"], answer: "A charger" },
+      { q: "How does she go home?", options: ["By bus", "She calls a ride", "She walks"], answer: "She calls a ride" }
+    ],
+    speakingPrompt: "YOUR MISSION — no script: Your phone is at 3% in a coffee shop. Ask a stranger to borrow a charger, ask where the plug is, ask the Wi-Fi password, and thank them. Use polite words from Lesson 1 too. If a word is missing, describe it or ask 'How do you say...?' Record, listen, record again fixing ONE thing."
+  },
+  { id: "a1-dragons", level: "A1", number: 13, title: "At the Hair Salon", iconName: "Sparkles", objective: "MISSION: You are at the hair salon and you want a new look, but not too different. Your task: explain exactly what you want — hair, nails or beard — and check the price before you start. Listen first, then explain — no script.",
+    warmupQuestions: ["From memory: describe your hair today — long, short, color.", "Try now: say what you want at the salon. Which word is missing?", "How often do you go to the salon?", "Do you like your hair long or short?"],
+    vocabulary: [
+      { word: "Hair salon", phonetics: "/ˈher səˌlɑːn/", meaning: "A place to cut and style hair", example: "The hair salon is near my house." },
+      { word: "Haircut", phonetics: "/ˈher.kʌt/", meaning: "Cutting your hair", example: "I need a haircut today." },
+      { word: "Just the ends", phonetics: "/dʒʌst ði endz/", meaning: "Cut only a very small part", example: "Just the ends, please." },
+      { word: "Blow-dry", phonetics: "/ˈbloʊ.draɪ/", meaning: "Dry and style hair with hot air", example: "I want a blow-dry, please." },
+      { word: "Nails", phonetics: "/neɪlz/", meaning: "The hard part at the end of fingers", example: "She paints her nails red." },
+      { word: "Beard", phonetics: "/bɪrd/", meaning: "Hair on a man's face", example: "He has a short beard." },
+      { word: "Mirror", phonetics: "/ˈmɪr.ɚ/", meaning: "Glass where you see yourself", example: "Look in the mirror. Do you like it?" },
+      { word: "Appointment", phonetics: "/əˈpɔɪnt.mənt/", meaning: "A fixed time to do something", example: "I have an appointment at three." }
+    ],
+    expressions: [
+      { phrase: "Just a little, please.", meaning: "Ask for a small change, not big", example: "Just a little, please. Not too short!" },
+      { phrase: "I want to keep it long.", meaning: "Say you do not want short hair", example: "I want to keep it long, only the ends." },
+      { phrase: "How much is it?", meaning: "Ask the price before you start", example: "How much is a haircut and blow-dry?" },
+      { phrase: "Do you mean short on the sides?", meaning: "Check you understand correctly", example: "Do you mean short on the sides? — Yes, exactly." },
+      { phrase: "I love it! Thank you.", meaning: "Say you are happy with the result", example: "Wow, I love it! Thank you so much." }
+    ],
+    listeningScript: "Saturday morning, Fernanda has an appointment at the hair salon. The hairdresser, Paula, smiles. 'Hi, Fernanda! What do you want today?' Fernanda says, 'A haircut, but just the ends, please. I want to keep it long.' Paula asks, 'And a blow-dry too?' Fernanda says, 'Yes, please. And can I do my nails too? Red, please.' Paula laughs. 'Of course. Hair, blow-dry and nails — a complete day!' Fernanda asks, 'How much is it?' Paula says, 'One hundred and twenty reais.' Fernanda says, 'OK, perfect.' One hour later, Fernanda looks in the mirror. Her hair is long and beautiful, her nails are red. 'I love it! Thank you, Paula!' Paula smiles. 'See you next month!'",
+    listeningQuestions: [
+      { q: "What haircut does Fernanda want?", options: ["Very short", "Just the ends", "A new color"], answer: "Just the ends" },
+      { q: "What else does she do?", options: ["Her beard", "Blow-dry and nails", "Nothing"], answer: "Blow-dry and nails" },
+      { q: "How much is it?", options: ["50 reais", "120 reais", "200 reais"], answer: "120 reais" }
+    ],
+    speakingPrompt: "YOUR MISSION — no script: You are at the hair salon. Greet the hairdresser, explain exactly what you want (hair, nails, beard — your choice), say what you do NOT want, ask the price, and react to the mirror at the end. Use color and size words from Lesson 3. Record, listen, record again fixing ONE thing."
+  },
+  { id: "a1-strange-town", level: "A1", number: 14, title: "The Family WhatsApp Group", iconName: "Mic", objective: "MISSION: Your family group chat has 200 unread messages and Sunday lunch is not organized. Your task: answer in the group, find out who brings what, and help — without becoming the official organizer. Listen first, then answer — no script.",
+    warmupQuestions: ["From memory: say three people in your family and one thing each person likes.", "Try now: invite your family to lunch in English. Where do you get stuck?", "Who sends the most messages in your family group?", "What food do you love at Sunday lunch?"],
+    vocabulary: [
+      { word: "Group chat", phonetics: "/ɡruːp tʃæt/", meaning: "Many people talking in one chat", example: "Our family group chat never stops." },
+      { word: "Voice message", phonetics: "/vɔɪs ˈmes.ɪdʒ/", meaning: "An audio message", example: "Mom sent a long voice message." },
+      { word: "Sticker", phonetics: "/ˈstɪk.ɚ/", meaning: "A funny picture in a chat", example: "My uncle sends stickers every day." },
+      { word: "Unread", phonetics: "/ʌnˈred/", meaning: "Messages you did not read yet", example: "I have 200 unread messages!" },
+      { word: "Dessert", phonetics: "/dɪˈzɝːt/", meaning: "Sweet food after lunch", example: "Who is bringing dessert?" },
+      { word: "Barbecue", phonetics: "/ˈbɑːr.bə.kjuː/", meaning: "Meat cooked on fire with friends", example: "Sunday barbecue at Mom's house." },
+      { word: "Bring", phonetics: "/brɪŋ/", meaning: "Take something with you", example: "I can bring the salad." },
+      { word: "Sunday lunch", phonetics: "/ˈsʌn.deɪ lʌntʃ/", meaning: "Big family lunch on Sunday", example: "Sunday lunch is at Mom's house." }
+    ],
+    expressions: [
+      { phrase: "Mom sent a long audio again!", meaning: "Funny complaint every Brazilian knows", example: "Mom sent a long audio again — five minutes!" },
+      { phrase: "Who is bringing dessert?", meaning: "Organize who brings each food", example: "I bring the salad. Who is bringing dessert?" },
+      { phrase: "Count me in!", meaning: "Say you are coming", example: "Sunday lunch? Count me in!" },
+      { phrase: "Sorry, I can't this Sunday.", meaning: "Say no politely", example: "Sorry, I can't this Sunday. Next week?" },
+      { phrase: "Let's decide, people!", meaning: "Ask the group to choose", example: "Barbecue or pasta? Let's decide, people!" }
+    ],
+    listeningScript: "It is Friday night. Lucas opens his phone: 200 unread messages in the family group chat. His mom sent a long voice message — five minutes! His uncle sent ten stickers. His sister asks, 'Sunday lunch at Mom's house. Who is bringing dessert?' Lucas writes, 'Count me in! I can bring the salad.' His cousin says, 'I bring the barbecue meat.' His sister says, 'Perfect. I make the dessert — chocolate cake!' Mom sends another audio: 'And who is bringing juice?' Lucas laughs and writes, 'Mom, please, short messages! I bring the juice too.' His uncle sends a sticker of a dancing chicken. Everybody laughs. Sunday lunch is organized — and Lucas is not the official organizer. Almost.",
+    listeningQuestions: [
+      { q: "How many unread messages does Lucas have?", options: ["20", "200", "2,000"], answer: "200" },
+      { q: "What does Lucas bring?", options: ["Dessert", "Salad and juice", "Meat"], answer: "Salad and juice" },
+      { q: "Who makes the dessert?", options: ["Mom", "His uncle", "His sister"], answer: "His sister" }
+    ],
+    speakingPrompt: "YOUR MISSION — no script: Your family group is planning Sunday lunch. React to the long audio, say you are coming, offer to bring one food, ask who brings dessert, and help the group decide. Use family words from Lesson 8 and food words from Lesson 5. Record, listen, record again fixing ONE thing."
+  },
+  { id: "a1-chef", level: "A1", number: 15, title: "My Dog Is the Boss", iconName: "Heart", objective: "MISSION: You travel this weekend and your pet rules the house. Your task: convince a friend to take care of your dog or cat and explain the pet's funny rules. Listen first, then convince — no script.",
+    warmupQuestions: ["From memory: describe an animal you like — color, size, personality.", "Try now: give two instructions for your pet. Which word is missing?", "Do you have a dog or a cat? What is its name?", "Where does your pet sleep?"],
+    vocabulary: [
+      { word: "Dog", phonetics: "/dɔːɡ/", meaning: "A friendly animal, man's best friend", example: "My dog is the boss of the house." },
+      { word: "Cat", phonetics: "/kæt/", meaning: "A small animal that sleeps a lot", example: "The cat sleeps on the sofa." },
+      { word: "Walk", phonetics: "/wɑːk/", meaning: "Go out with your dog", example: "I walk my dog every morning." },
+      { word: "Sofa", phonetics: "/ˈsoʊ.fə/", meaning: "A comfortable seat for two or three people", example: "He sleeps on the sofa." },
+      { word: "Shoe", phonetics: "/ʃuː/", meaning: "You wear it on your foot", example: "My dog loves my shoes!" },
+      { word: "Food", phonetics: "/fuːd/", meaning: "What people and animals eat", example: "His food is in the kitchen." },
+      { word: "Vet", phonetics: "/vet/", meaning: "A doctor for animals", example: "The vet is near my house." },
+      { word: "Boss", phonetics: "/bɔːs/", meaning: "The person — or dog — in control", example: "In my house, the dog is the boss." }
+    ],
+    expressions: [
+      { phrase: "He sleeps on my bed.", meaning: "Funny truth about many pets", example: "He sleeps on my bed. I sleep on the corner!" },
+      { phrase: "Please, don't give him chocolate.", meaning: "An important rule for dogs", example: "Please, don't give him chocolate. It's dangerous." },
+      { phrase: "Can you take care of him?", meaning: "Ask a friend for help with your pet", example: "Can you take care of him this weekend?" },
+      { phrase: "He loves people.", meaning: "Describe your pet's personality", example: "He loves people and other dogs." },
+      { phrase: "I'll bring his food.", meaning: "Offer to prepare everything", example: "I'll bring his food and his favorite toy." }
+    ],
+    listeningScript: "Beatriz travels this weekend, so she calls her friend Thiago. 'Thiago, can you take care of my dog, Bento, this weekend?' Thiago asks, 'Is he calm?' Beatriz laughs. 'Calm? Bento is the boss of my house! He sleeps on my bed, he sits on the sofa, and he loves my shoes.' Thiago says, 'Oh no, my shoes!' Beatriz explains the rules: 'Walk with him in the morning, please. His food is in the kitchen, two times a day. And please, don't give him chocolate — it's dangerous for dogs.' Thiago asks, 'Does he like people?' Beatriz says, 'He loves people! He is funny and friendly.' Thiago smiles. 'OK, count me in. But Bento sleeps on YOUR bed, not mine!'",
+    listeningQuestions: [
+      { q: "Who is Bento?", options: ["Beatriz's brother", "Beatriz's dog", "Thiago's cat"], answer: "Beatriz's dog" },
+      { q: "What is an important rule?", options: ["No chocolate", "No walks", "No sofa"], answer: "No chocolate" },
+      { q: "Where does Bento sleep?", options: ["In the kitchen", "On Beatriz's bed", "Outside"], answer: "On Beatriz's bed" }
+    ],
+    speakingPrompt: "YOUR MISSION — no script: You travel this weekend. Convince a friend to take care of your pet: describe its personality, explain three funny rules, say what food to give and what NOT to give. Use family/home words from Lessons 8 and 9. Record, listen, record again fixing ONE thing."
+  },
+  { id: "a1-hero", level: "A1", number: 16, title: "My Motorcycle Won't Start", iconName: "Globe", objective: "MISSION: Your motorcycle or car won't start and you are late for work. Your task: call your boss or a friend, explain the problem, say sorry, and ask for help or a ride. Listen first, then call — no script.",
+    warmupQuestions: ["From memory: say how you go to work or school every day.", "Try now: explain a problem with your car or motorcycle. Where do you get stuck?", "What time do you leave home in the morning?", "Is traffic bad in your city?"],
+    vocabulary: [
+      { word: "Motorcycle", phonetics: "/ˈmoʊ.t̬ɚˌsaɪ.kəl/", meaning: "A vehicle with two wheels", example: "My motorcycle won't start." },
+      { word: "Traffic", phonetics: "/ˈtræf.ɪk/", meaning: "Many cars in the street", example: "Traffic is terrible today." },
+      { word: "Late", phonetics: "/leɪt/", meaning: "After the correct time", example: "Sorry, I am late today." },
+      { word: "Ride", phonetics: "/raɪd/", meaning: "A trip in a car or motorcycle with someone", example: "Can you give me a ride?" },
+      { word: "Key", phonetics: "/kiː/", meaning: "The small metal thing to start a vehicle", example: "Where is my key?" },
+      { word: "Mechanic", phonetics: "/məˈkæn.ɪk/", meaning: "A person who fixes cars and motorcycles", example: "I need a mechanic." },
+      { word: "Stuck", phonetics: "/stʌk/", meaning: "Cannot move", example: "I'm stuck in traffic." },
+      { word: "Help", phonetics: "/help/", meaning: "Do something for a person with a problem", example: "Can you help me, please?" }
+    ],
+    expressions: [
+      { phrase: "It won't start!", meaning: "Your vehicle does not turn on", example: "I turn the key and... it won't start!" },
+      { phrase: "I'm stuck in traffic.", meaning: "You cannot move because of many cars", example: "Sorry, I'm stuck in traffic." },
+      { phrase: "Can you give me a ride?", meaning: "Ask someone to take you", example: "Can you give me a ride to work?" },
+      { phrase: "I'll be there in 30 minutes.", meaning: "Say your new arrival time", example: "I'll be there in 30 minutes, I promise." },
+      { phrase: "Sorry for the delay.", meaning: "Apologize politely for being late", example: "Sorry for the delay. Thank you for understanding." }
+    ],
+    listeningScript: "Monday, seven in the morning. Diego puts the key in his motorcycle and turns it. Nothing. He tries again. Nothing! 'Oh no, it won't start!' Diego calls his boss. 'Good morning, Mr. Almeida. Sorry for the delay — my motorcycle won't start. I need a mechanic.' His boss asks, 'Can you come by bus?' Diego says, 'The bus is slow and traffic is terrible. But my neighbor can give me a ride. I'll be there in 30 minutes.' His boss says, 'OK, Diego. Drive carefully.' Diego calls his neighbor. 'Paulo, can you give me a ride to work, please? My motorcycle is dead.' Paulo laughs. 'Of course. But tomorrow, you buy the coffee!' Diego smiles. Problem solved.",
+    listeningQuestions: [
+      { q: "What is Diego's problem?", options: ["Traffic only", "His motorcycle won't start", "He lost his key"], answer: "His motorcycle won't start" },
+      { q: "Who does Diego call first?", options: ["His neighbor", "His boss", "A mechanic"], answer: "His boss" },
+      { q: "How does Diego go to work?", options: ["By bus", "His neighbor gives him a ride", "On foot"], answer: "His neighbor gives him a ride" }
+    ],
+    speakingPrompt: "YOUR MISSION — no script: Your motorcycle or car won't start and you are late. Call your boss: say sorry, explain the problem, say your new plan and arrival time. Then ask a friend for a ride. Use routine and time words from Lesson 2. Record, listen, record again fixing ONE thing."
+  },
+  { id: "a1-numbers", level: "A1", number: 17, title: "At the Street Market", iconName: "ShoppingBag", objective: "MISSION: You are at a Brazilian street market with little money and a big list. Your task: taste the fruit, ask prices, bargain politely, and buy good food for Sunday lunch. Listen first, then bargain — no script.",
+    warmupQuestions: ["From memory: say five foods from your supermarket list.", "Try now: ask the price of bananas. Where do you get stuck?", "Do you go to the street market in your city?", "What is your favorite fruit?"],
+    vocabulary: [
+      { word: "Street market", phonetics: "/striːt ˈmɑːr.kɪt/", meaning: "An open-air market, the Brazilian feira", example: "The street market is on Saturday." },
+      { word: "Fresh", phonetics: "/freʃ/", meaning: "New and good quality", example: "These oranges are fresh." },
+      { word: "Sweet", phonetics: "/swiːt/", meaning: "With a sugar taste", example: "This mango is very sweet." },
+      { word: "Kilo", phonetics: "/ˈkiː.loʊ/", meaning: "1,000 grams", example: "One kilo of bananas, please." },
+      { word: "Cheap", phonetics: "/tʃiːp/", meaning: "With a low price", example: "Tomatoes are cheap today." },
+      { word: "Expensive", phonetics: "/ɪkˈspen.sɪv/", meaning: "With a high price", example: "That's too expensive." },
+      { word: "Taste", phonetics: "/teɪst/", meaning: "Try a small piece of food", example: "Can I taste it?" },
+      { word: "Bag", phonetics: "/bæɡ/", meaning: "You carry your shopping in it", example: "My bag is very heavy!" }
+    ],
+    expressions: [
+      { phrase: "Can I taste it?", meaning: "Ask to try before you buy", example: "Can I taste it? — Of course, try this mango." },
+      { phrase: "How much is a kilo?", meaning: "Ask the price by weight", example: "How much is a kilo of tomatoes?" },
+      { phrase: "That's too expensive. A little less?", meaning: "Bargain politely, Brazilian style", example: "That's too expensive. A little less, please?" },
+      { phrase: "I'll take two kilos.", meaning: "Decide and buy", example: "Perfect. I'll take two kilos." },
+      { phrase: "Do you take Pix?", meaning: "Ask about payment", example: "Do you take Pix or only cash?" }
+    ],
+    listeningScript: "Saturday morning, Dona Marta goes to the street market with her bag and her list. She stops at Seu Jorge's fruit stand. 'Good morning! These mangoes look beautiful. Can I taste it?' Seu Jorge cuts a piece. 'Of course! Try it. Very sweet today.' Marta tastes it. 'Wow, delicious! How much is a kilo?' Seu Jorge says, 'Twelve reais.' Marta smiles. 'That's too expensive. A little less? I buy two kilos.' Seu Jorge laughs. 'For you, Dona Marta, ten reais a kilo.' Marta says, 'Perfect! I'll take two kilos of mangoes and one kilo of bananas. Do you take Pix?' Seu Jorge shows the QR code. 'Of course!' Marta walks home with a heavy bag and a happy face.",
+    listeningQuestions: [
+      { q: "What does Marta taste?", options: ["Banana", "Mango", "Orange"], answer: "Mango" },
+      { q: "How much does she pay per kilo of mangoes?", options: ["12 reais", "10 reais", "20 reais"], answer: "10 reais" },
+      { q: "How does she pay?", options: ["Cash", "Card", "Pix"], answer: "Pix" }
+    ],
+    speakingPrompt: "YOUR MISSION — no script: You are at the street market. Greet the seller, ask to taste a fruit, ask the price per kilo, bargain politely, buy two things, and ask about Pix. Use food and price words from Lessons 5 and 7. Record, listen, record again fixing ONE thing."
+  },
+  { id: "a1-feelings", level: "A1", number: 18, title: "Game Day at Home", iconName: "Trophy", objective: "MISSION: Tonight is game day and your friends come to your house. Your task: organize who comes, who brings what, and survive a friend who supports the other team. Listen first, then organize — no script.",
+    warmupQuestions: ["From memory: say your weekend plan in two sentences.", "Try now: invite a friend to your house. Which word is missing?", "What is your favorite team?", "What snacks do you like during a game?"],
+    vocabulary: [
+      { word: "Game", phonetics: "/ɡeɪm/", meaning: "A sports match", example: "The game is at nine tonight." },
+      { word: "Team", phonetics: "/tiːm/", meaning: "A group of players", example: "My team is winning!" },
+      { word: "Goal", phonetics: "/ɡoʊl/", meaning: "A point in soccer", example: "Goal! What a beautiful goal!" },
+      { word: "Win", phonetics: "/wɪn/", meaning: "Be the champion of a game", example: "I hope we win today." },
+      { word: "Lose", phonetics: "/luːz/", meaning: "Not win a game", example: "We lose, but we laugh together." },
+      { word: "Popcorn", phonetics: "/ˈpɑːp.kɔːrn/", meaning: "A light snack for games and movies", example: "I make popcorn for my friends." },
+      { word: "Sofa", phonetics: "/ˈsoʊ.fə/", meaning: "A comfortable seat", example: "Everybody on the sofa!" },
+      { word: "Shirt", phonetics: "/ʃɝːt/", meaning: "Clothes for your upper body", example: "He wears the team shirt." }
+    ],
+    expressions: [
+      { phrase: "My team is winning!", meaning: "Celebrate during the game", example: "Goal! My team is winning!" },
+      { phrase: "Who is bringing the popcorn?", meaning: "Organize snacks with friends", example: "I bring drinks. Who is bringing the popcorn?" },
+      { phrase: "Come to my house tonight!", meaning: "Invite friends over", example: "Game day! Come to my house tonight!" },
+      { phrase: "Don't be sad, it's just a game.", meaning: "Comfort a friend from the other team", example: "Don't be sad, it's just a game. Eat popcorn!" },
+      { phrase: "What a game!", meaning: "React to an exciting match", example: "Three goals! What a game!" }
+    ],
+    listeningScript: "Wednesday night is game day at Felipe's house. He sends a message to his friends: 'Game day! Come to my house tonight at nine. I make popcorn. Who is bringing drinks?' Ana answers, 'I bring juice and soda.' Bruno says, 'I bring pizza!' But there is a problem: Bruno supports the other team. Felipe laughs. 'Bruno, you sit on the small chair, far from the sofa!' At nine, the game starts. Ten minutes later — 'Goal! My team is winning!' Felipe jumps. Bruno is sad. Ana says, 'Don't be sad, Bruno, it's just a game. Eat popcorn.' In the end, Felipe's team wins 2 to 1. Bruno eats all the popcorn and says, 'Next game, at my house. And my team wins!' Everybody laughs. What a game!",
+    listeningQuestions: [
+      { q: "Where is game day?", options: ["At Bruno's house", "At Felipe's house", "At a stadium"], answer: "At Felipe's house" },
+      { q: "Who supports the other team?", options: ["Ana", "Felipe", "Bruno"], answer: "Bruno" },
+      { q: "What is the final score?", options: ["2 to 1", "0 to 0", "3 to 3"], answer: "2 to 1" }
+    ],
+    speakingPrompt: "YOUR MISSION — no script: Tonight is game day at your house. Invite your friends, organize who brings snacks and drinks, react to a goal, and comfort the friend from the other team. Use weekend-plan words from Lesson 6. Record, listen, record again fixing ONE thing."
+  },
+  { id: "a1-galaxy", level: "A1", number: 19, title: "The Delivery Is Here!", iconName: "Home", objective: "MISSION: Your food delivery arrives, but one item is missing. Your task: guide the delivery driver to your house and solve the problem politely. Listen first, then solve it — no script.",
+    warmupQuestions: ["From memory: say your address in English, slowly.", "Try now: explain where your house is. Where do you get stuck?", "How often do you order delivery?", "What is your favorite delivery food?"],
+    vocabulary: [
+      { word: "Delivery", phonetics: "/dɪˈlɪv.ɚ.i/", meaning: "Food or products that come to your house", example: "The delivery is here!" },
+      { word: "Address", phonetics: "/əˈdres/", meaning: "Where your house is", example: "My address is 200 Flowers Street." },
+      { word: "Gate", phonetics: "/ɡeɪt/", meaning: "The door at the front of a building", example: "I'm at the gate." },
+      { word: "Apartment", phonetics: "/əˈpɑːrt.mənt/", meaning: "A home inside a building", example: "I live in apartment 302." },
+      { word: "Missing", phonetics: "/ˈmɪs.ɪŋ/", meaning: "Not there, absent", example: "One item is missing." },
+      { word: "Order", phonetics: "/ˈɔːr.dɚ/", meaning: "The food you asked for", example: "My order is a pizza and juice." },
+      { word: "Driver", phonetics: "/ˈdraɪ.vɚ/", meaning: "The person who brings your delivery", example: "The driver is very kind." },
+      { word: "Downstairs", phonetics: "/ˌdaʊnˈsterz/", meaning: "On the floor below", example: "I'm coming downstairs." }
+    ],
+    expressions: [
+      { phrase: "I'm coming down.", meaning: "Tell the driver you are on your way", example: "I'm coming down, one minute!" },
+      { phrase: "It's the blue house, number 200.", meaning: "Guide the driver to your house", example: "It's the blue house, number 200, near the bakery." },
+      { phrase: "One item is missing.", meaning: "Explain a problem with your order", example: "Excuse me, one item is missing — the juice." },
+      { phrase: "Can you check, please?", meaning: "Ask politely to verify", example: "Can you check my order, please?" },
+      { phrase: "No problem, thank you!", meaning: "Close the conversation kindly", example: "No problem, thank you! Have a good night." }
+    ],
+    listeningScript: "Friday night, Larissa orders a pizza and orange juice. Thirty minutes later, her phone rings. 'Hello, this is the delivery driver. I'm at the gate.' Larissa says, 'I'm coming down, one minute!' At the gate, she takes the pizza box. But wait — where is the juice? Larissa says, 'Excuse me, one item is missing. My order is a pizza and orange juice.' The driver checks his bag. 'Oh, sorry! The juice is here, in the other bag.' He gives her the juice. Larissa smiles. 'No problem, thank you! Have a good night.' The driver says, 'Enjoy your pizza!' Larissa goes upstairs, opens the box, and the pizza is hot and perfect. Friday night saved.",
+    listeningQuestions: [
+      { q: "What does Larissa order?", options: ["Pizza and juice", "Burger and soda", "Sushi"], answer: "Pizza and juice" },
+      { q: "What is missing?", options: ["The pizza", "The juice", "The money"], answer: "The juice" },
+      { q: "Where is the juice?", options: ["At the restaurant", "In the driver's other bag", "In her apartment"], answer: "In the driver's other bag" }
+    ],
+    speakingPrompt: "YOUR MISSION — no script: Your delivery arrives. Answer the driver, guide him to your house (color, number, near what), check your order, explain one missing item politely, and thank him. Use direction words from Lesson 4 and food words from Lesson 5. Record, listen, record again fixing ONE thing."
+  },
+  { id: "a1-magic", level: "A1", number: 20, title: "Surprise! A Birthday Party", iconName: "Award", objective: "FINAL MISSION: It is your best friend's birthday and you organize a surprise party. Your task: plan everything with your friends in secret — cake, time, place — and use everything you learned in A1. Listen first, then plan — no script.",
+    warmupQuestions: ["From memory: say three things you learned in A1 that you use in real life.", "Try now: invite friends to a party. Which word is missing?", "When is your birthday?", "What is the best birthday party you remember?"],
+    vocabulary: [
+      { word: "Birthday", phonetics: "/ˈbɝːθ.deɪ/", meaning: "The day you were born, every year", example: "Today is her birthday!" },
+      { word: "Cake", phonetics: "/keɪk/", meaning: "A sweet food for parties", example: "The chocolate cake is beautiful." },
+      { word: "Balloons", phonetics: "/bəˈluːnz/", meaning: "Colorful party decorations with air", example: "We have blue and yellow balloons." },
+      { word: "Surprise", phonetics: "/sɚˈpraɪz/", meaning: "Something secret and happy", example: "It's a surprise party!" },
+      { word: "Candles", phonetics: "/ˈkæn.dəlz/", meaning: "Small sticks with fire on a cake", example: "Blow the candles and make a wish!" },
+      { word: "Secret", phonetics: "/ˈsiː.krət/", meaning: "Something nobody can tell", example: "Don't tell her — it's a secret!" },
+      { word: "Lights", phonetics: "/laɪts/", meaning: "The lamps in a room", example: "Turn off the lights!" },
+      { word: "Wish", phonetics: "/wɪʃ/", meaning: "Something you want in your heart", example: "Make a wish and blow!" }
+    ],
+    expressions: [
+      { phrase: "Don't tell her!", meaning: "Keep the surprise secret", example: "Don't tell her! It's a surprise." },
+      { phrase: "Turn off the lights!", meaning: "Prepare the surprise moment", example: "She's coming! Turn off the lights!" },
+      { phrase: "Surprise! Happy birthday!", meaning: "The big moment", example: "Surprise! Happy birthday, Marina!" },
+      { phrase: "Who is bringing the cake?", meaning: "Organize the party tasks", example: "I bring balloons. Who is bringing the cake?" },
+      { phrase: "Make a wish!", meaning: "Say it before blowing candles", example: "Make a wish and blow the candles!" }
+    ],
+    listeningScript: "Today is Marina's birthday, and her friends plan a surprise party at Ana's house. Ana writes in the group chat: 'Don't tell her! It's a secret. Who is bringing the cake?' Lucas answers, 'I bring the chocolate cake.' Julia says, 'I bring balloons and juice.' Ana says, 'Perfect. Everybody at my house at seven. Marina comes at eight.' At seven thirty, the house is ready: cake on the table, balloons everywhere, music low. At eight, they hear Marina at the door. Ana whispers, 'Turn off the lights! Quiet!' Marina opens the door. The lights go on. 'Surprise! Happy birthday, Marina!' Marina cries happy tears. Ana says, 'Make a wish and blow the candles!' Marina closes her eyes, makes a wish, and blows. Best birthday ever.",
+    listeningQuestions: [
+      { q: "Whose birthday is it?", options: ["Ana's", "Marina's", "Julia's"], answer: "Marina's" },
+      { q: "Who brings the cake?", options: ["Lucas", "Julia", "Ana"], answer: "Lucas" },
+      { q: "What time does Marina arrive?", options: ["Seven", "Seven thirty", "Eight"], answer: "Eight" }
+    ],
+    speakingPrompt: "FINAL MISSION — no script: Plan a surprise birthday party with your friends. Decide the place and time, organize who brings cake, balloons and drinks, keep the secret, and do the big 'Surprise!' moment. Use words from the whole A1: family, food, plans, feelings. This is your A1 celebration — speak with confidence! Record, listen, record again fixing ONE thing."
+  },
+  // A2 (10 Lessons),
   { id: "a2-l1", level: "A2", number: 11, title: "Talking About Past Weekends", iconName: "Coffee", objective: "Use past tense naturally to share stories about your weekend.",
     warmupQuestions: ["What was the best part of your last weekend?", "Did you go anywhere special or stay home?"],
     vocabulary: [
@@ -2056,7 +2365,10 @@ const LESSON_BLUEPRINTS = [
   }
 ];
 
-const LESSONS = LESSON_BLUEPRINTS.map((bp, idx) => ({
+// filter(Boolean): stray double commas create undefined holes in the
+// blueprints array; Array.find visits holes and reading .id throws,
+// breaking student login. Never let a hole into LESSONS.
+const LESSONS = LESSON_BLUEPRINTS.filter(Boolean).map((bp, idx) => ({
   ...bp,
   defaultLocked: idx > 1
 }));
@@ -2068,7 +2380,7 @@ const INITIAL_STUDENTS = [
     level: "A1",
     pin: "",
     activeLessonId: "a1-l1",
-    unlockedLessons: ["a1-l1", "a1-l2"],
+    unlockedLessons: ["a1-l1"],
     completedLessons: [],
     lessonGrades: {},
     homeworkLessons: ["a1-l1"],
@@ -2097,7 +2409,7 @@ const INITIAL_STUDENTS = [
 // ============================================================================
 // SPEAKING RECORDER CARD COMPONENT
 // ============================================================================
-const buildSpeakingTipForPrompt = (promptQuestion, level = "A1") => {
+const buildSpeakingTipForPrompt = (promptQuestion, level = "A1", lesson = null) => {
   const q = String(promptQuestion || "").toLowerCase();
   if (q.includes("introduce yourself")) {
     return {
@@ -2105,7 +2417,7 @@ const buildSpeakingTipForPrompt = (promptQuestion, level = "A1") => {
       starter: "Hi! My name is [Your Name], and I'm originally from [City]. I work as a [Job], and in my spare time I really enjoy [Hobby]."
     };
   }
-  if (q.includes("café") || q.includes("order")) {
+  if ((q.includes("café") || q.includes("order")) && /coffee|caf/i.test(lesson?.title || "")) {
     return {
       tip: "Use polite phrases like 'Can I get...' or 'I'd like...', specify the size or details, and end with 'please' and 'could we have the check?'",
       starter: "Hi! Can I get a medium iced latte and a toasted bagel, please? Also, could we have the check when you have a moment?"
@@ -2157,6 +2469,14 @@ const buildSpeakingTipForPrompt = (promptQuestion, level = "A1") => {
       starter: "If I could travel anywhere right now, I would fly to Japan because I've always wanted to try authentic street food there."
     };
   }
+  if (lesson) {
+    const words = (lesson.vocabulary || []).map((v) => v.word).slice(0, 3).join(", ");
+    const expr = (lesson.expressions || [])[0]?.phrase;
+    return {
+      tip: `Stay on this lesson — "${lesson.title}". Aim for 2–3 clear sentences (${level}) using its words${words ? ` (${words})` : ""}${expr ? ` and expressions like "${expr}"` : ""}.`,
+      starter: expr ? `${expr} ...` : `In this lesson, "${lesson.title}", I can say...`
+    };
+  }
   return {
     tip: `Aim for 2–3 clear, complete sentences at a calm, steady pace (${level} level). Use linking words like 'because', 'for example', and 'also' to sound natural!`,
     starter: "In my opinion, this is really interesting because... For example, in my daily life I usually..."
@@ -2190,8 +2510,8 @@ const SpeakingRecorderCard = ({
   const [submittedResult, setSubmittedResult] = useState(null);
 
   const guidance = useMemo(
-    () => buildSpeakingTipForPrompt(promptQuestion, level),
-    [promptQuestion, level]
+    () => buildSpeakingTipForPrompt(promptQuestion, level, LESSONS.find((l) => l.id === lessonId)),
+    [promptQuestion, level, lessonId]
   );
 
   const mediaRecorderRef = useRef(null);
@@ -2284,9 +2604,17 @@ const SpeakingRecorderCard = ({
       cleanWavBlob,
       promptQuestion,
       level,
-      evaluationMode
+      evaluationMode,
+      lessonContextForGrader(LESSONS.find((l) => l.id === lessonId))
     );
     setIsEvaluating(false);
+    // Re-record cycle: XP rewards IMPROVEMENT over the student's previous
+    // best on this same prompt, not just the first score.
+    const prevBest = myPreviousAnswers.reduce(
+      (m, x) => Math.max(m, Number(x.aiEvaluation?.score) || 0), 0);
+    const newScore = Number(aiEvaluation?.score) || 0;
+    const improvement = prevBest > 0 ? newScore - prevBest : 0;
+    const improvementXp = improvement > 0 ? Math.min(20, Math.max(5, Math.round(improvement / 2))) : 0;
     const submissionEntry = {
       id: `sub-${Date.now()}`,
       lessonId,
@@ -2298,7 +2626,9 @@ const SpeakingRecorderCard = ({
       submittedAt: new Date().toLocaleString(),
       submittedAtIso: new Date().toISOString(),
       aiEvaluation,
-      xpReward,
+      xpReward: xpReward + improvementXp,
+      improvement,
+      prevBestScore: prevBest || null,
       kind: submissionKind,
       reviewItemId
     };
@@ -2509,9 +2839,23 @@ const SpeakingRecorderCard = ({
                     </p>
                   )}
                   <p className="text-slate-800 bg-amber-50/70 border border-amber-200 px-3 py-2 rounded-lg leading-relaxed">
-                    <strong>🚀 How You Can Be Even Better:</strong>{" "}
+                    <strong>🚀 Your ONE focus fix:</strong>{" "}
                     {submittedResult.aiEvaluation.feedback}
                   </p>
+                  {(submittedResult.aiEvaluation.focusCorrections || []).length > 0 && (
+                    <ul className="text-slate-700 bg-white border border-slate-200 px-3 py-2 rounded-lg space-y-1">
+                      {submittedResult.aiEvaluation.focusCorrections.slice(0, 2).map((c, i) => (
+                        <li key={i}>🎯 {c}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {submittedResult.prevBestScore != null && (
+                    <p className={`px-3 py-2 rounded-lg font-bold ${submittedResult.improvement > 0 ? "text-emerald-800 bg-emerald-50 border border-emerald-200" : "text-slate-600 bg-slate-50 border border-slate-200"}`}>
+                      {submittedResult.improvement > 0
+                        ? `📈 You improved ${submittedResult.improvement} points (was ${submittedResult.prevBestScore}) — bonus XP for the re-record!`
+                        : `Previous best: ${submittedResult.prevBestScore}. Listen to the model below, compare, and re-record fixing ONE thing.`}
+                    </p>
+                  )}
                   {submittedResult.aiEvaluation.correctedSentence && (
                     <div className="pt-2 mt-1 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <p className="text-[#0E234B] font-extrabold">
@@ -2540,14 +2884,14 @@ const SpeakingRecorderCard = ({
                 {!hideGuidance ? (
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
                   <p className="text-xs font-extrabold text-[#0E234B]">
-                    💬 Would you like to try again using the tip above to boost your score?
+                    🔁 Step 4 — Re-record: listen to the model, compare with yours, fix ONE thing, and speak again. Improvement earns bonus XP!
                   </p>
                   <button
                     type="button"
                     onClick={handleStartRecording}
                     className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-sm shrink-0"
                   >
-                    <RotateCcw className="w-3.5 h-3.5" /> Yes, Try Again!
+                    <RotateCcw className="w-3.5 h-3.5" /> Re-record & Improve!
                   </button>
                 </div>
                 ) : (
@@ -2879,7 +3223,6 @@ export default function App() {
 
   // Speaking Studio Sub-Modes
   const [studioMode, setStudioMode] = useState("recorder"); // 'recorder' | 'roleplay' | 'speed' | 'shadowing' | 'fixit'
-  const [selectedScenarioId, setSelectedScenarioId] = useState("rp-cafe");
   const [roleplayHistory, setRoleplayHistory] = useState([]);
   const [isRoleplayRecording, setIsRoleplayRecording] = useState(false);
   const [isRoleplayThinking, setIsRoleplayThinking] = useState(false);
@@ -2924,8 +3267,6 @@ export default function App() {
   const [showChangePassModal, setShowChangePassModal] = useState(false);
   const [showCertificateModal, setShowCertificateModal] = useState(false);
   const [certificateLevel, setCertificateLevel] = useState("A1");
-  const [flashcardIndex, setFlashcardIndex] = useState(0);
-  const [flashcardFlipped, setFlashcardFlipped] = useState(false);
   const [newGeminiKeyDraft, setNewGeminiKeyDraft] = useState("");
   const [cachedAudioKeys, setCachedAudioKeys] = useState({});
 
@@ -2961,13 +3302,47 @@ export default function App() {
     [currentLessonId]
   );
 
+  // SRS chunk seeding (once per student): expressions from completed
+  // lessons enter the spaced-review queue. Idempotent, never deletes data.
+  const chunkSeedRef = useRef(new Set());
+  useEffect(() => {
+    if (authSession !== "student" || !activeStudent?.id) return;
+    if (activeStudent.chunkSeedV1 || chunkSeedRef.current.has(activeStudent.id)) return;
+    chunkSeedRef.current.add(activeStudent.id);
+    const { items, added } = seedChunkReviewItems(activeStudent, LESSONS);
+    const updated = { ...activeStudent, reviewItems: items, chunkSeedV1: true };
+    setStudents((prev) => prev.map((x) => (x.id === updated.id ? updated : x)));
+    persistStudentToCloud(updated);
+    if (added > 0) {
+      setSaveToast(`🔁 ${added} expressions from your past lessons joined your daily review queue!`);
+      setTimeout(() => setSaveToast(null), 4500);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authSession, activeStudent?.id, activeStudent?.chunkSeedV1]);
+
+  // Speaking Studio follows the current lesson: a new lesson means a fresh
+  // role-play conversation and speed prompts from that lesson.
+  useEffect(() => {
+    setRoleplayHistory([]);
+    setSpeedPromptIdx(0);
+    setSelectedWarmupIdx(0);
+    setSelectedVocabIdx(0);
+    setSelectedExprIdx(0);
+    setPersonalExpandedIdx(0);
+    setShadowExpandedIdx(0);
+    setQuizSelections({});
+    setPracticeInput("");
+    setPracticeCompleted(false);
+    setPracticeAiFeedback(null);
+  }, [currentLessonId]);
+
   const filteredLessons = useMemo(
     () => LESSONS.filter((l) => l.level === selectedLevelFilter),
     [selectedLevelFilter]
   );
 
   const getStudentUnlockedSet = (studentObj) => {
-    if (!studentObj) return new Set(["a1-l1", "a1-l2"]);
+    if (!studentObj) return new Set(["a1-l1"]);
     if (Array.isArray(studentObj.unlockedLessons)) {
       return new Set(studentObj.unlockedLessons);
     }
@@ -3660,6 +4035,11 @@ export default function App() {
         // Test existed) is grandfathered and cannot be revoked.
 
         const { _justCompleted, ...dailyFields } = applyDailyAnswer(s);
+        // Completed lesson → its expressions join the spaced-review queue.
+        const seededReview = seedChunkReviewItems(
+          { ...s, completedLessons: Array.from(completedSet), reviewItems: nextReviewItems },
+          LESSONS
+        ).items;
         const updated = {
           ...s,
           ...dailyFields,
@@ -3680,7 +4060,8 @@ export default function App() {
             )
           ].slice(0, 1500),
           mistakeBank: [...newMistake, ...existingMistakes].slice(0, 20),
-          reviewItems: nextReviewItems
+          reviewItems: seededReview,
+          chunkSeedV1: true
         };
         persistStudentToCloud(updated);
         return updated;
@@ -3837,12 +4218,12 @@ export default function App() {
         const blob = new Blob(roleplayChunksRef.current, { type: mr.mimeType || "audio/webm" });
         stream.getTracks().forEach((t) => t.stop());
         setIsRoleplayThinking(true);
-        const scenario = ROLEPLAY_SCENARIOS.find((r) => r.id === selectedScenarioId) || ROLEPLAY_SCENARIOS[0];
+        const scenario = buildLessonRoleplayScenario(currentLesson);
         const aiTurn = await generateRoleplayReplyWithGemini(
           blob,
           scenario,
           roleplayHistory,
-          activeStudent.level
+          currentLesson.level
         );
         setIsRoleplayThinking(false);
         setRoleplayHistory((prev) => [
@@ -3941,7 +4322,7 @@ export default function App() {
     setIsTeacherRecording(false);
   };
 
-  // Teacher Bruno Voice Feedback Recorder for Any Question / Activity (Quiz, Draft, Flashcard, Roleplay)
+  // Teacher Bruno Voice Feedback Recorder for Any Question / Activity (Quiz, Draft, Roleplay)
   const handleStartTeacherActivityReply = async (activityId, targetStudentId = activeStudent.id) => {
     setReplyingActivityId(activityId);
     try {
@@ -4815,7 +5196,7 @@ export default function App() {
             <div className="bg-[#0E234B] text-white rounded-3xl shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-4">
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-black flex items-center gap-2">
-                  <RotateCcw className="w-5 h-5 text-[#FFC72C]" /> Review your corrections
+                  <RotateCcw className="w-5 h-5 text-[#FFC72C]" /> Daily review — speak from memory
                   {stats.due > 0 && (
                     <span className="px-2.5 py-0.5 rounded-full bg-[#FFC72C] text-[#0E234B] text-xs font-black">
                       {stats.due} due today
@@ -4824,7 +5205,7 @@ export default function App() {
                 </p>
                 <p className="text-[11px] font-bold text-blue-200 mt-1">
                   {stats.due > 0
-                    ? "Your past corrections come back until they're automatic. Quick wins, real fluency!"
+                    ? "Corrections + expressions from past lessons, spaced until automatic. 5–10 minutes of speaking!"
                     : `All caught up! ${stats.upcoming} coming up • ${stats.mastered} mastered 🏆`}
                   {stats.topPatterns.length > 0 && ` • Focus: ${stats.topPatterns[0].pattern}`}
                 </p>
@@ -5198,7 +5579,7 @@ export default function App() {
                                   {stu.xp || 0} XP (Level {getLevel(stu.xp).level} {getLevel(stu.xp).title}) • {currentWeeklyXp(stu)} XP this week •{" "}
                                   {getStreakState(stu).streak}d streak • {getStreakState(stu).freezes} freezes •{" "}
                                   {getBadges(stu, LESSONS).filter((b) => b.earned).length} badges •{" "}
-                                  <strong>{completedCount}/50</strong> lessons completed •{" "}
+                                  <strong>{completedCount}/{LESSONS.length}</strong> lessons completed •{" "}
                                   {(stu.unlockedLessons || []).length} unlocked •{" "}
                                   {(stu.submissions || []).length} voice recordings
                                 </p>
@@ -5319,7 +5700,7 @@ export default function App() {
                         Total Lessons Completed
                       </p>
                       <p className="text-lg font-black text-emerald-700 mt-0.5">
-                        {completedSet.size} / 50 Lessons
+                        {completedSet.size} / {LESSONS.length} Lessons
                       </p>
                     </div>
                     <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
@@ -5718,7 +6099,7 @@ export default function App() {
                     </h4>
                     {(activeStudent.activityLog || []).length === 0 ? (
                       <p className="text-xs text-slate-500 bg-slate-50 p-4 rounded-2xl border border-slate-200">
-                        As {activeStudent.name} answers quizzes, writes drafts, flips flashcards, or records audio, every action will appear here in real time.
+                        As {activeStudent.name} answers quizzes, writes drafts, or records audio, every action will appear here in real time.
                       </p>
                     ) : (
                       <div className="max-h-72 overflow-y-auto border border-slate-200 rounded-2xl divide-y divide-slate-100 bg-slate-50">
@@ -6270,7 +6651,7 @@ export default function App() {
               <div className="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4">
                 <div className="flex items-center justify-between">
                   <h3 className="font-black text-sm text-[#0E234B]">Curriculum (A1 – C1)</h3>
-                  <span className="text-xs font-bold text-slate-400">50 Lessons</span>
+                  <span className="text-xs font-bold text-slate-400">{LESSONS.length} Lessons</span>
                 </div>
 
                 <div className="grid grid-cols-5 gap-1.5">
@@ -6762,7 +7143,7 @@ export default function App() {
                   <div ref={preListeningRecorderRef} className="pt-2">
                     <SpeakingRecorderCard
                       promptTitle="Listening Retell & Pronunciation Echo"
-                      promptQuestion={`Summarize what you heard in your own words, or read the listening passage aloud with natural rhythm!`}
+                      promptQuestion={`Summarize the "${currentLesson.title}" listening in your own words, using this lesson's vocabulary, or read the passage aloud with natural rhythm!`}
                       lessonId={currentLesson.id}
                       level={currentLesson.level}
                       onSaveSubmission={handleSaveStudentSubmission}
@@ -6829,7 +7210,8 @@ export default function App() {
                           const res = await evaluateWrittenDraftWithGemini(
                             practiceInput,
                             currentLesson.speakingPrompt,
-                            currentLesson.level
+                            currentLesson.level,
+                            lessonContextForGrader(currentLesson)
                           );
                           setIsCheckingDraft(false);
                           setPracticeAiFeedback(res);
@@ -6950,10 +7332,9 @@ export default function App() {
                         { id: "roleplay", label: "🎭 Live AI Role-Play" },
                         { id: "speed", label: "⚡ 15s Speed Challenge" },
                         { id: "shadowing", label: "🎵 Shadowing Lab" },
-                        { id: "flashcards", label: "🗂️ Smart Flashcards" },
                         {
                           id: "fixit",
-                          label: `🔁 Review Corrections (${dueReviewItems(activeStudent).length} due)`
+                          label: `🔁 Daily Review (${dailyReviewQueue(activeStudent).length} today)`
                         }
                       ].map((mode) => (
                         <button
@@ -7021,31 +7402,19 @@ export default function App() {
                       <div className="space-y-4">
                         <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
                           <div className="space-y-1 flex-1 min-w-[200px]">
-                            <label className="block text-xs font-extrabold text-[#0E234B]">
-                              Choose Real-Life Conversation Scenario:
-                            </label>
-                            <select
-                              value={selectedScenarioId}
-                              onChange={(e) => {
-                                setSelectedScenarioId(e.target.value);
-                                setRoleplayHistory([]);
-                              }}
-                              className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white"
-                            >
-                              {ROLEPLAY_SCENARIOS.map((sc) => (
-                                <option key={sc.id} value={sc.id}>
-                                  {sc.title} ({sc.partnerRole})
-                                </option>
-                              ))}
-                            </select>
+                            <span className="block text-[11px] font-black uppercase tracking-wider text-rose-600">
+                              Lesson {currentLesson.number} Role-Play — based on this lesson
+                            </span>
+                            <p className="text-sm sm:text-base font-extrabold text-[#0E234B]">
+                              {currentLesson.title} ({buildLessonRoleplayScenario(currentLesson).partnerRole})
+                            </p>
+                            <p className="text-xs text-slate-500">{currentLesson.speakingPrompt}</p>
                           </div>
 
                           <button
                             type="button"
                             onClick={() => {
-                              const sc =
-                                ROLEPLAY_SCENARIOS.find((r) => r.id === selectedScenarioId) ||
-                                ROLEPLAY_SCENARIOS[0];
+                              const sc = buildLessonRoleplayScenario(currentLesson);
                               setRoleplayHistory([
                                 { speaker: sc.partnerRole, text: sc.openingLine, isStudent: false }
                               ]);
@@ -7057,6 +7426,31 @@ export default function App() {
                             <span>Start / Hear Opening Line</span>
                           </button>
                         </div>
+
+                        {/* Chunk mission: use 3 expressions from THIS lesson */}
+                        {(() => {
+                          const exprs = buildLessonRoleplayScenario(currentLesson).expressions;
+                          const said = roleplayHistory.filter((t) => t.isStudent).map((t) => t.text.toLowerCase()).join(" ");
+                          const used = exprs.filter((e) => {
+                            const core = e.toLowerCase().replace(/[^a-z' ]/g, "").split(" ").filter((w) => w.length > 2).slice(0, 3).join(" ");
+                            return core && said.includes(core);
+                          });
+                          return (
+                            <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 space-y-2">
+                              <p className="text-xs font-black text-[#0E234B]">
+                                🎯 Mission: use at least 3 of these expressions in the conversation ({Math.min(used.length, 3)}/3{used.length >= 3 ? " — mission complete! 🏆" : ""})
+                              </p>
+                              <div className="flex flex-wrap gap-1.5">
+                                {exprs.map((e) => (
+                                  <span key={e} className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${used.includes(e) ? "bg-emerald-600 text-white" : "bg-white border border-amber-300 text-slate-700"}`}>
+                                    {used.includes(e) ? "✅ " : ""}{e}
+                                  </span>
+                                ))}
+                              </div>
+                              <p className="text-[11px] text-slate-500">Your partner will ask questions and clarify — ask back, repair, and keep the mission going. Stuck? They'll give you a hint first.</p>
+                            </div>
+                          );
+                        })()}
 
                         {/* Conversation Chat History */}
                         <div className="space-y-3 max-h-80 overflow-y-auto p-3 rounded-2xl bg-slate-50 border border-slate-200">
@@ -7149,13 +7543,13 @@ export default function App() {
                             </span>
                           </div>
                           <p className="text-base sm:text-lg font-extrabold">
-                            "{SPEED_PROMPTS[speedPromptIdx]}"
+                            "{buildLessonSpeedPrompts(currentLesson)[speedPromptIdx % buildLessonSpeedPrompts(currentLesson).length]}"
                           </p>
                           <div className="flex flex-wrap gap-2 pt-1">
                             <button
                               type="button"
                               onClick={() => {
-                                const prompt = SPEED_PROMPTS[speedPromptIdx];
+                                const prompt = buildLessonSpeedPrompts(currentLesson)[speedPromptIdx % buildLessonSpeedPrompts(currentLesson).length];
                                 setSpeedTimer(15);
                                 setIsSpeedRunning(true);
                                 playNaturalVoice(prompt, "speed-tts");
@@ -7169,7 +7563,7 @@ export default function App() {
                               onClick={() => {
                                 setIsSpeedRunning(false);
                                 setSpeedTimer(15);
-                                setSpeedPromptIdx((prev) => (prev + 1) % SPEED_PROMPTS.length);
+                                setSpeedPromptIdx((prev) => (prev + 1) % buildLessonSpeedPrompts(currentLesson).length);
                               }}
                               className="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold"
                             >
@@ -7179,8 +7573,8 @@ export default function App() {
                         </div>
 
                         <SpeakingRecorderCard
-                          promptTitle="15-Second Speed Reflex Challenge"
-                          promptQuestion={SPEED_PROMPTS[speedPromptIdx]}
+                          promptTitle={`15-Second Speed Challenge • Lesson ${currentLesson.number}: ${currentLesson.title}`}
+                          promptQuestion={buildLessonSpeedPrompts(currentLesson)[speedPromptIdx % buildLessonSpeedPrompts(currentLesson).length]}
                           lessonId={currentLesson.id}
                           level={currentLesson.level}
                           onSaveSubmission={handleSaveStudentSubmission}
@@ -7279,133 +7673,25 @@ export default function App() {
                       );
                     })()}
 
-                    {/* MODE 4B: INTERACTIVE VOCABULARY & EXPRESSION FLASHCARDS */}
-                    {studioMode === "flashcards" && (() => {
-                      const deck = [
-                        ...(currentLesson.vocabulary || []).map((v) => ({
-                          type: "Vocabulary",
-                          front: v.word,
-                          phonetics: v.phonetics,
-                          back: v.meaning,
-                          example: v.example
-                        })),
-                        ...(currentLesson.expressions || []).map((e) => ({
-                          type: "Native Expression",
-                          front: e.phrase,
-                          phonetics: "",
-                          back: e.meaning,
-                          example: e.example
-                        }))
-                      ];
-                      const card = deck[flashcardIndex % Math.max(1, deck.length)] || deck[0];
-                      return (
-                        <div className="space-y-4">
-                          <div className="flex items-center justify-between text-xs font-extrabold text-slate-500">
-                            <span className="inline-flex items-center gap-1.5 text-[#0E234B]">
-                              <Layers className="w-4 h-4" /> Lesson {currentLesson.number} Active Recall Deck
-                            </span>
-                            <span>
-                              Card {(flashcardIndex % deck.length) + 1} of {deck.length}
-                            </span>
-                          </div>
-
-                          <div
-                            onClick={() => setFlashcardFlipped(!flashcardFlipped)}
-                            className={`cursor-pointer rounded-3xl p-6 sm:p-8 min-h-[210px] flex flex-col items-center justify-center text-center border-2 transition-all shadow-sm ${
-                              flashcardFlipped
-                                ? "bg-white border-[#0E234B] text-slate-800"
-                                : "bg-gradient-to-br from-[#0E234B] to-[#14336B] border-[#0E234B] text-white"
-                            }`}
-                          >
-                            <span
-                              className={`text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full mb-3 ${
-                                flashcardFlipped
-                                  ? "bg-[#FFC72C] text-[#0E234B]"
-                                  : "bg-white/15 text-[#FFC72C]"
-                              }`}
-                            >
-                              {flashcardFlipped ? "Meaning & Example" : `${card.type} • Tap to Flip`}
-                            </span>
-
-                            {!flashcardFlipped ? (
-                              <>
-                                <h4 className="text-xl sm:text-2xl font-black">{card.front}</h4>
-                                {card.phonetics && (
-                                  <p className="text-xs font-mono text-blue-200 mt-1">{card.phonetics}</p>
-                                )}
-                              </>
-                            ) : (
-                              <div className="space-y-2 max-w-md">
-                                <p className="text-sm sm:text-base font-extrabold text-[#0E234B]">
-                                  {card.back}
-                                </p>
-                                <p className="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200">
-                                  "{card.example}"
-                                </p>
-                              </div>
-                            )}
-                          </div>
-
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <button
-                              type="button"
-                              onClick={() => playNaturalVoice(`${card.front}. ${card.example}`, "fc-tts")}
-                              className="px-4 py-2.5 rounded-xl bg-[#0E234B] text-[#FFC72C] text-xs font-extrabold inline-flex items-center gap-1.5"
-                            >
-                              <Volume2 className="w-3.5 h-3.5" /> Hear Pronunciation (AI)
-                            </button>
-
-                            <div className="flex items-center gap-2">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  awardStudentXp(15, "Mastered Flashcard!", {
-                                    type: "flashcard",
-                                    lessonId: currentLesson.id,
-                                    title: `Mastered Flashcard: ${card.front}`,
-                                    detail: card.back
-                                  });
-                                  setFlashcardFlipped(false);
-                                  setFlashcardIndex((prev) => (prev + 1) % deck.length);
-                                }}
-                                className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold"
-                              >
-                                Next Card →
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  awardStudentXp(15, "Mastered Flashcard!");
-                                  setFlashcardFlipped(false);
-                                  setFlashcardIndex((prev) => (prev + 1) % deck.length);
-                                }}
-                                className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold"
-                              >
-                                Got It! (+15 XP)
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })()}
-
                     {/* MODE 5: MISTAKE REPETITION — spaced repetition of AI corrections */}
                     {studioMode === "fixit" && (() => {
                       const stats = reviewStats(activeStudent);
-                      const due = dueReviewItems(activeStudent);
+                      const dueAll = dueReviewItems(activeStudent);
+                      const due = dailyReviewQueue(activeStudent);
                       const all = normalizeReviewItems(activeStudent);
-                      const upcoming = all.filter((i) => !i.mastered && !due.some((d) => d.id === i.id));
+                      const upcoming = all.filter((i) => !i.mastered && !dueAll.some((d) => d.id === i.id));
                       const mastered = all.filter((i) => i.mastered);
                       return (
                       <div className="space-y-4">
                         <div className="p-4 rounded-2xl bg-[#0E234B] text-white space-y-1.5">
-                          <p className="text-sm font-black">🔁 Review your corrections</p>
+                          <p className="text-sm font-black">🔁 Daily review — 5 to 10 minutes of speaking</p>
                           <p className="text-xs text-blue-100">
-                            Every AI correction comes back on a schedule — tomorrow, then 3, 7 and 21 days —
-                            until it's automatic. Score {REVIEW_SUCCESS_SCORE}+ to move forward. (+15 XP each)
+                            Corrections and expressions from past lessons come back on a spaced schedule —
+                            1, 3, 7, 14, 30 and 60 days — until they're automatic. Today's queue is capped at {DAILY_REVIEW_CAP}.
+                            Speak from memory, no script. Score {REVIEW_SUCCESS_SCORE}+ to move forward. (+15 XP each)
                           </p>
                           <p className="text-[11px] font-extrabold text-[#FFC72C]">
-                            {stats.due} due today • {stats.upcoming} upcoming • {stats.mastered} mastered
+                            {due.length} in today's queue{dueAll.length > due.length ? ` (${dueAll.length - due.length} wait for tomorrow)` : ""} • {stats.upcoming} upcoming • {stats.mastered} mastered
                             {stats.topPatterns.length > 0 && ` • Focus: ${stats.topPatterns.map((t) => t.pattern).join(" · ")}`}
                           </p>
                         </div>
@@ -7431,9 +7717,18 @@ export default function App() {
                                     Review #{(item.reps || 0) + 1} • next gap {SRS_INTERVALS[Math.min((item.stage || 0) + 1, SRS_INTERVALS.length - 1)]}d
                                   </span>
                                 </div>
-                                {item.original && <p className="text-xs text-slate-500">You said: <span className="line-through">{item.original}</span></p>}
-                                <p className="text-sm font-black text-[#0E234B]">Natural English: "{item.corrected}"</p>
-                                {item.tip && <p className="text-xs text-slate-600">{item.tip}</p>}
+                                {item.kind === "chunk" ? (
+                                  <>
+                                    <p className="text-sm font-black text-[#0E234B]">🧠 From memory: say an expression meaning “{item.cue || item.lessonTitle}”</p>
+                                    <p className="text-xs text-slate-600">From {item.lessonTitle || "a past lesson"} — don't look it up, pull it from memory and use it in your own true sentence.</p>
+                                  </>
+                                ) : (
+                                  <>
+                                    {item.original && <p className="text-xs text-slate-500">You said: <span className="line-through">{item.original}</span></p>}
+                                    <p className="text-sm font-black text-[#0E234B]">Natural English: "{item.corrected}"</p>
+                                    {item.tip && <p className="text-xs text-slate-600">{item.tip}</p>}
+                                  </>
+                                )}
                                 <div className="flex flex-wrap gap-2 pt-1">
                                   <button type="button" onClick={() => playNaturalVoice(ex.speakText, `rev-${item.id}`)}
                                     className="px-3.5 py-2 rounded-xl bg-[#0E234B] text-[#FFC72C] text-xs font-extrabold inline-flex items-center gap-1.5">
@@ -7442,7 +7737,7 @@ export default function App() {
                                   <button type="button" aria-expanded={expanded}
                                     onClick={() => setReviewExpandedId(expanded ? null : item.id)}
                                     className="px-3.5 py-2 rounded-xl bg-[#FFC72C] text-[#0E234B] text-xs font-black">
-                                    {expanded ? "Close" : ex.kind === "shadow" ? "🎵 Shadow it" : "🗣️ Use it in my life"}
+                                    {expanded ? "Close" : ex.kind === "chunk" ? "🧠 Say it from memory" : ex.kind === "shadow" ? "🎵 Shadow it" : "🗣️ Use it in my life"}
                                   </button>
                                 </div>
                               </div>
@@ -7476,7 +7771,7 @@ export default function App() {
                             {upcoming.map((item) => (
                               <div key={item.id} className="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
                                 <p className="text-xs font-bold text-slate-700 min-w-0">
-                                  "{item.corrected}" <span className="text-slate-400">• {item.pattern}</span>
+                                  {item.kind === "chunk" ? `🧠 Expression: “${item.cue || item.lessonTitle}”` : `"${item.corrected}"`} <span className="text-slate-400">• {item.pattern}</span>
                                 </p>
                                 <span className="text-[11px] font-extrabold text-[#0E234B] shrink-0">Due {item.dueDay}</span>
                               </div>

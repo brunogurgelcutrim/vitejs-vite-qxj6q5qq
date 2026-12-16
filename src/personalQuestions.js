@@ -7,7 +7,7 @@
 // Bump when the generation rules improve: cached sets from older versions
 // regenerate automatically IF the student hasn't answered any of them yet.
 // Sets with saved answers are kept forever so answers always match questions.
-export const PERSONAL_QUESTIONS_VERSION = 2;
+export const PERSONAL_QUESTIONS_VERSION = 3;
 
 export const PROFILE_QUESTIONS = [
   { id: "nameCity", en: "What's your name, and which city do you live in?", pt: "Qual é o seu nome e em que cidade você mora?", placeholder: "My name is... I live in..." },
@@ -67,23 +67,23 @@ export const buildFallbackPersonalQuestions = (answers, lesson, studentName = ""
   return [
     `In "${topic}" you learned to ${obj.charAt(0).toLowerCase() + obj.slice(1)} Start now: introduce yourself and your city (${name}).`,
     `Use "${v(0, "today's new word")}" from this lesson to talk about ${job}. What do you do there every day?`,
-    `Using this lesson's English, tell me about ${liveWith}. How would you introduce them to a new friend?`,
+    `Using "${v(3, "today's word")}" from "${topic}", tell me about ${liveWith}. How would you introduce them to a new friend?`,
     `Use the expression "${e(0, "in my opinion")}" to talk about ${pets}. What is a funny thing that happened?`,
     `With the vocabulary from "${topic}", describe ${food}. When did you last eat it, and who was with you?`,
     `Use "${v(1, "a new word from today")}" in a sentence about ${music}. When do you listen to it?`,
-    `Recommend ${movie} to a friend using this lesson's expressions. Why should they watch it?`,
-    `Talk about ${sport} with today's English: how often do you do it, and how do you feel after?`,
+    `Recommend ${movie} to a friend using "${e(2, "today's expression")}" from "${topic}". Why should they watch it?`,
+    `Talk about ${sport} using "${v(4, "today's word")}" from "${topic}": how often do you do it, and how do you feel after?`,
     `Use "${v(2, "today's vocabulary")}" to describe ${hobby}. Why do you love it?`,
-    `Use this lesson's language to walk me through your day (${routine}). What is your favorite moment?`,
+    `Use "${e(3, "today's expression")}" from "${topic}" to walk me through your day (${routine}). What is your favorite moment?`,
     `Tell the story of ${trip} using words from "${topic}". What was the best part?`,
     `Imagine you are in ${dream} right now. Use "${e(1, "by the way")}" and tell me what you are doing.`,
     `Why English? Connect ${why} to what you learned in "${topic}" today.`,
-    `Imagine talking with ${speakWith} in English, using this lesson's expressions. What do you say first?`,
-    `Tell me more about this, using today's vocabulary: ${fun}. How did it happen?`,
+    `Imagine talking with ${speakWith} in English, using "${e(4, "today's expression")}" from "${topic}". What do you say first?`,
+    `Tell me more about this, using "${v(5, "today's word")}" from "${topic}": ${fun}. How did it happen?`,
     `Use "${v(0, "today's new word")}" again, now about your weekend plans with ${liveWith}.`,
     `What was the hardest part of "${topic}" for you? Give an example from your life at ${job}.`,
     `Use "${e(0, "in my opinion")}" to describe your city or neighborhood. What do you love there?`,
-    `Plan next weekend around ${hobby} or ${food}, using this lesson's English. What will you do?`,
+    `Plan next weekend around ${hobby} or ${food}, using "${v(6, "today's word")}" from "${topic}". What will you do?`,
     `Final challenge: teach me "${topic}" (${obj}) using your own life as the example.`
   ];
 };
@@ -128,7 +128,19 @@ Return ONLY valid JSON: {"questions": ["...", ...]} with exactly 20 strings.`;
       const data = await res.json();
       const parsed = JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}");
       const qs = (parsed.questions || []).map((q) => String(q || "").trim()).filter(Boolean);
-      if (qs.length >= 20) return { questions: qs.slice(0, 20), source: "gemini" };
+      // Lesson-lock validation: every Final Test question must visibly anchor
+      // in THIS lesson (a target word/expression or the lesson title).
+      // Off-lesson questions are swapped for the lesson-anchored fallback.
+      const anchors = [
+        ...(lesson.vocabulary || []).map((x) => String(x.word || "").toLowerCase()),
+        ...(lesson.expressions || []).map((x) => String(x.phrase || "").toLowerCase().replace(/'/g, "").replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim()),
+        String(lesson.title || "").toLowerCase().replace(/[^a-z ]/g, " ").trim()
+      ].filter((a) => a.length >= 3);
+      const locked = qs.slice(0, 20).map((question, i) => {
+        const low = question.toLowerCase().replace(/'/g, "").replace(/[^a-z ]/g, " ").replace(/\s+/g, " ");
+        return anchors.some((a) => low.includes(a)) ? question : fallback[i];
+      });
+      if (qs.length >= 20) return { questions: locked, source: "gemini" };
       if (qs.length >= 10) return { questions: [...qs, ...fallback].slice(0, 20), source: "gemini+fallback" };
     } catch (err) {
       // try next model, then fallback
