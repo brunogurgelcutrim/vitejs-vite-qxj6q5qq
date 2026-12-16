@@ -20,6 +20,9 @@ import {
 import {
   normalizeReviewItems,
   dueReviewItems,
+  dailyReviewQueue,
+  seedChunkReviewItems,
+  DAILY_REVIEW_CAP,
   reviewStats,
   applyReviewResult,
   buildReviewPrompt,
@@ -862,8 +865,9 @@ Return ONLY JSON:
 - "score": 0-100 (lesson relevance + target language use + clarity, grammar, naturalness)
 - "transcript": exact words spoken
 - "whatWentWell": 1 short encouraging sentence, specific
-- "feedback": 1-2 short sentences: the main fix (grammar/word choice/pronunciation) and how to say it better
-- "correctedSentence": natural improved version of their idea, easy to repeat`;
+- "feedback": 1-2 short sentences: ONLY the single most important fix (what most blocks understanding, or this lesson's target) and how to say it better. Never list many errors.
+- "focusCorrections": array of AT MOST 2 short corrections, priority order, each like "Say 'I went' (not 'I go yesterday')". Empty array if already natural.
+- "correctedSentence": natural improved version of their idea, easy to repeat (the model to shadow before re-recording)`;
 
     const modelsToTry = ["gemini-3.5-flash-lite", "gemini-3-flash-preview"];
     for (const modelId of modelsToTry) {
@@ -886,6 +890,7 @@ Return ONLY JSON:
                   transcript: { type: "STRING" },
                   whatWentWell: { type: "STRING" },
                   feedback: { type: "STRING" },
+                  focusCorrections: { type: "ARRAY", items: { type: "STRING" } },
                   correctedSentence: { type: "STRING" }
                 },
                 required: ["score", "transcript", "whatWentWell", "feedback", "correctedSentence"]
@@ -904,6 +909,7 @@ Return ONLY JSON:
         feedback:
           parsed.feedback ||
           "To sound even more natural, try linking your clauses with 'because' or 'and' and stressing the key words in your sentence.",
+        focusCorrections: (Array.isArray(parsed.focusCorrections) ? parsed.focusCorrections : []).slice(0, 2),
         correctedSentence:
           parsed.correctedSentence || parsed.transcript || ""
       };
@@ -977,13 +983,19 @@ const generateRoleplayReplyWithGemini = async (audioBlob, scenario, history, lev
       .join("\n");
     const prompt = `You are playing the role of ${scenario.partnerRole} in a realistic English role-play ("${scenario.title}") with a ${level} student.
 LESSON LOCK: This conversation is ONLY about the student's current lesson "${scenario.title}". Objective: ${scenario.objective || ""} Student mission: ${scenario.mission || ""} Target vocabulary: ${(scenario.vocabulary || []).join(", ")}. Target expressions: ${(scenario.expressions || []).join(" | ")}. Never switch to another topic or lesson; if the student drifts, gently bring them back to this lesson's mission.
+NEGOTIATE MEANING (this is how speaking actually grows):
+- Hold a real information gap: you know one detail the student needs (a price, a time, an option, a problem) and only reveal it when they ask or clarify. The mission cannot finish without questions.
+- At least once every few turns, ask a genuine clarification question ("Do you mean Tuesday or Thursday?", "Sorry, can you say that again?") so the student must repair and reformulate.
+- If the student is stuck or makes a meaning-blocking mistake, give a HINT first (first word, or "Try starting with 'I'd like...'") and let them self-correct — do not just give the full answer. Escalate hint → model only if they stay stuck.
+- Correct only what blocks meaning or is this lesson's target; let small errors pass to keep fluency.
+CHUNK MISSION: the student must use at least 3 of the target expressions above during this conversation. If they have not yet, naturally create an opening for one and name it in coachTip.
 Conversation so far:
 ${historySummary}
 
 Listen carefully to the student's latest spoken audio reply. Return ONLY valid JSON with:
 - "studentTranscript": exact words the student spoke
-- "partnerReply": your natural, friendly 1-2 sentence in-character response continuing the conversation
-- "coachTip": 1–2 concrete sentences showing the student HOW they can say their reply even better, ideally using one target expression from this lesson (including a more natural native phrasing example).`;
+- "partnerReply": your natural, friendly 1-2 sentence in-character response continuing the conversation (include your clarification question or information-gap detail when appropriate)
+- "coachTip": 1–2 concrete sentences: a hint or prompt for self-correction first, then how they can say it even better using one target expression from this lesson.`;
 
     const res = await geminiGenerateWithRetry("gemini-3-flash-preview", {
           contents: [
@@ -2596,6 +2608,13 @@ const SpeakingRecorderCard = ({
       lessonContextForGrader(LESSONS.find((l) => l.id === lessonId))
     );
     setIsEvaluating(false);
+    // Re-record cycle: XP rewards IMPROVEMENT over the student's previous
+    // best on this same prompt, not just the first score.
+    const prevBest = myPreviousAnswers.reduce(
+      (m, x) => Math.max(m, Number(x.aiEvaluation?.score) || 0), 0);
+    const newScore = Number(aiEvaluation?.score) || 0;
+    const improvement = prevBest > 0 ? newScore - prevBest : 0;
+    const improvementXp = improvement > 0 ? Math.min(20, Math.max(5, Math.round(improvement / 2))) : 0;
     const submissionEntry = {
       id: `sub-${Date.now()}`,
       lessonId,
@@ -2607,7 +2626,9 @@ const SpeakingRecorderCard = ({
       submittedAt: new Date().toLocaleString(),
       submittedAtIso: new Date().toISOString(),
       aiEvaluation,
-      xpReward,
+      xpReward: xpReward + improvementXp,
+      improvement,
+      prevBestScore: prevBest || null,
       kind: submissionKind,
       reviewItemId
     };
@@ -2818,9 +2839,23 @@ const SpeakingRecorderCard = ({
                     </p>
                   )}
                   <p className="text-slate-800 bg-amber-50/70 border border-amber-200 px-3 py-2 rounded-lg leading-relaxed">
-                    <strong>🚀 How You Can Be Even Better:</strong>{" "}
+                    <strong>🚀 Your ONE focus fix:</strong>{" "}
                     {submittedResult.aiEvaluation.feedback}
                   </p>
+                  {(submittedResult.aiEvaluation.focusCorrections || []).length > 0 && (
+                    <ul className="text-slate-700 bg-white border border-slate-200 px-3 py-2 rounded-lg space-y-1">
+                      {submittedResult.aiEvaluation.focusCorrections.slice(0, 2).map((c, i) => (
+                        <li key={i}>🎯 {c}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {submittedResult.prevBestScore != null && (
+                    <p className={`px-3 py-2 rounded-lg font-bold ${submittedResult.improvement > 0 ? "text-emerald-800 bg-emerald-50 border border-emerald-200" : "text-slate-600 bg-slate-50 border border-slate-200"}`}>
+                      {submittedResult.improvement > 0
+                        ? `📈 You improved ${submittedResult.improvement} points (was ${submittedResult.prevBestScore}) — bonus XP for the re-record!`
+                        : `Previous best: ${submittedResult.prevBestScore}. Listen to the model below, compare, and re-record fixing ONE thing.`}
+                    </p>
+                  )}
                   {submittedResult.aiEvaluation.correctedSentence && (
                     <div className="pt-2 mt-1 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                       <p className="text-[#0E234B] font-extrabold">
@@ -2849,14 +2884,14 @@ const SpeakingRecorderCard = ({
                 {!hideGuidance ? (
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
                   <p className="text-xs font-extrabold text-[#0E234B]">
-                    💬 Would you like to try again using the tip above to boost your score?
+                    🔁 Step 4 — Re-record: listen to the model, compare with yours, fix ONE thing, and speak again. Improvement earns bonus XP!
                   </p>
                   <button
                     type="button"
                     onClick={handleStartRecording}
                     className="inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shadow-sm shrink-0"
                   >
-                    <RotateCcw className="w-3.5 h-3.5" /> Yes, Try Again!
+                    <RotateCcw className="w-3.5 h-3.5" /> Re-record & Improve!
                   </button>
                 </div>
                 ) : (
@@ -3266,6 +3301,24 @@ export default function App() {
     () => LESSONS.find((l) => l.id === currentLessonId) || LESSONS[0],
     [currentLessonId]
   );
+
+  // SRS chunk seeding (once per student): expressions from completed
+  // lessons enter the spaced-review queue. Idempotent, never deletes data.
+  const chunkSeedRef = useRef(new Set());
+  useEffect(() => {
+    if (authSession !== "student" || !activeStudent?.id) return;
+    if (activeStudent.chunkSeedV1 || chunkSeedRef.current.has(activeStudent.id)) return;
+    chunkSeedRef.current.add(activeStudent.id);
+    const { items, added } = seedChunkReviewItems(activeStudent, LESSONS);
+    const updated = { ...activeStudent, reviewItems: items, chunkSeedV1: true };
+    setStudents((prev) => prev.map((x) => (x.id === updated.id ? updated : x)));
+    persistStudentToCloud(updated);
+    if (added > 0) {
+      setSaveToast(`🔁 ${added} expressions from your past lessons joined your daily review queue!`);
+      setTimeout(() => setSaveToast(null), 4500);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authSession, activeStudent?.id, activeStudent?.chunkSeedV1]);
 
   // Speaking Studio follows the current lesson: a new lesson means a fresh
   // role-play conversation and speed prompts from that lesson.
@@ -3982,6 +4035,11 @@ export default function App() {
         // Test existed) is grandfathered and cannot be revoked.
 
         const { _justCompleted, ...dailyFields } = applyDailyAnswer(s);
+        // Completed lesson → its expressions join the spaced-review queue.
+        const seededReview = seedChunkReviewItems(
+          { ...s, completedLessons: Array.from(completedSet), reviewItems: nextReviewItems },
+          LESSONS
+        ).items;
         const updated = {
           ...s,
           ...dailyFields,
@@ -4002,7 +4060,8 @@ export default function App() {
             )
           ].slice(0, 1500),
           mistakeBank: [...newMistake, ...existingMistakes].slice(0, 20),
-          reviewItems: nextReviewItems
+          reviewItems: seededReview,
+          chunkSeedV1: true
         };
         persistStudentToCloud(updated);
         return updated;
@@ -5137,7 +5196,7 @@ export default function App() {
             <div className="bg-[#0E234B] text-white rounded-3xl shadow-sm p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-4">
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-black flex items-center gap-2">
-                  <RotateCcw className="w-5 h-5 text-[#FFC72C]" /> Review your corrections
+                  <RotateCcw className="w-5 h-5 text-[#FFC72C]" /> Daily review — speak from memory
                   {stats.due > 0 && (
                     <span className="px-2.5 py-0.5 rounded-full bg-[#FFC72C] text-[#0E234B] text-xs font-black">
                       {stats.due} due today
@@ -5146,7 +5205,7 @@ export default function App() {
                 </p>
                 <p className="text-[11px] font-bold text-blue-200 mt-1">
                   {stats.due > 0
-                    ? "Your past corrections come back until they're automatic. Quick wins, real fluency!"
+                    ? "Corrections + expressions from past lessons, spaced until automatic. 5–10 minutes of speaking!"
                     : `All caught up! ${stats.upcoming} coming up • ${stats.mastered} mastered 🏆`}
                   {stats.topPatterns.length > 0 && ` • Focus: ${stats.topPatterns[0].pattern}`}
                 </p>
@@ -7275,7 +7334,7 @@ export default function App() {
                         { id: "shadowing", label: "🎵 Shadowing Lab" },
                         {
                           id: "fixit",
-                          label: `🔁 Review Corrections (${dueReviewItems(activeStudent).length} due)`
+                          label: `🔁 Daily Review (${dailyReviewQueue(activeStudent).length} today)`
                         }
                       ].map((mode) => (
                         <button
@@ -7367,6 +7426,31 @@ export default function App() {
                             <span>Start / Hear Opening Line</span>
                           </button>
                         </div>
+
+                        {/* Chunk mission: use 3 expressions from THIS lesson */}
+                        {(() => {
+                          const exprs = buildLessonRoleplayScenario(currentLesson).expressions;
+                          const said = roleplayHistory.filter((t) => t.isStudent).map((t) => t.text.toLowerCase()).join(" ");
+                          const used = exprs.filter((e) => {
+                            const core = e.toLowerCase().replace(/[^a-z' ]/g, "").split(" ").filter((w) => w.length > 2).slice(0, 3).join(" ");
+                            return core && said.includes(core);
+                          });
+                          return (
+                            <div className="p-3.5 rounded-2xl bg-amber-50 border border-amber-200 space-y-2">
+                              <p className="text-xs font-black text-[#0E234B]">
+                                🎯 Mission: use at least 3 of these expressions in the conversation ({Math.min(used.length, 3)}/3{used.length >= 3 ? " — mission complete! 🏆" : ""})
+                              </p>
+                              <div className="flex flex-wrap gap-1.5">
+                                {exprs.map((e) => (
+                                  <span key={e} className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${used.includes(e) ? "bg-emerald-600 text-white" : "bg-white border border-amber-300 text-slate-700"}`}>
+                                    {used.includes(e) ? "✅ " : ""}{e}
+                                  </span>
+                                ))}
+                              </div>
+                              <p className="text-[11px] text-slate-500">Your partner will ask questions and clarify — ask back, repair, and keep the mission going. Stuck? They'll give you a hint first.</p>
+                            </div>
+                          );
+                        })()}
 
                         {/* Conversation Chat History */}
                         <div className="space-y-3 max-h-80 overflow-y-auto p-3 rounded-2xl bg-slate-50 border border-slate-200">
@@ -7592,20 +7676,22 @@ export default function App() {
                     {/* MODE 5: MISTAKE REPETITION — spaced repetition of AI corrections */}
                     {studioMode === "fixit" && (() => {
                       const stats = reviewStats(activeStudent);
-                      const due = dueReviewItems(activeStudent);
+                      const dueAll = dueReviewItems(activeStudent);
+                      const due = dailyReviewQueue(activeStudent);
                       const all = normalizeReviewItems(activeStudent);
-                      const upcoming = all.filter((i) => !i.mastered && !due.some((d) => d.id === i.id));
+                      const upcoming = all.filter((i) => !i.mastered && !dueAll.some((d) => d.id === i.id));
                       const mastered = all.filter((i) => i.mastered);
                       return (
                       <div className="space-y-4">
                         <div className="p-4 rounded-2xl bg-[#0E234B] text-white space-y-1.5">
-                          <p className="text-sm font-black">🔁 Review your corrections</p>
+                          <p className="text-sm font-black">🔁 Daily review — 5 to 10 minutes of speaking</p>
                           <p className="text-xs text-blue-100">
-                            Every AI correction comes back on a schedule — tomorrow, then 3, 7 and 21 days —
-                            until it's automatic. Score {REVIEW_SUCCESS_SCORE}+ to move forward. (+15 XP each)
+                            Corrections and expressions from past lessons come back on a spaced schedule —
+                            1, 3, 7, 14, 30 and 60 days — until they're automatic. Today's queue is capped at {DAILY_REVIEW_CAP}.
+                            Speak from memory, no script. Score {REVIEW_SUCCESS_SCORE}+ to move forward. (+15 XP each)
                           </p>
                           <p className="text-[11px] font-extrabold text-[#FFC72C]">
-                            {stats.due} due today • {stats.upcoming} upcoming • {stats.mastered} mastered
+                            {due.length} in today's queue{dueAll.length > due.length ? ` (${dueAll.length - due.length} wait for tomorrow)` : ""} • {stats.upcoming} upcoming • {stats.mastered} mastered
                             {stats.topPatterns.length > 0 && ` • Focus: ${stats.topPatterns.map((t) => t.pattern).join(" · ")}`}
                           </p>
                         </div>
@@ -7631,9 +7717,18 @@ export default function App() {
                                     Review #{(item.reps || 0) + 1} • next gap {SRS_INTERVALS[Math.min((item.stage || 0) + 1, SRS_INTERVALS.length - 1)]}d
                                   </span>
                                 </div>
-                                {item.original && <p className="text-xs text-slate-500">You said: <span className="line-through">{item.original}</span></p>}
-                                <p className="text-sm font-black text-[#0E234B]">Natural English: "{item.corrected}"</p>
-                                {item.tip && <p className="text-xs text-slate-600">{item.tip}</p>}
+                                {item.kind === "chunk" ? (
+                                  <>
+                                    <p className="text-sm font-black text-[#0E234B]">🧠 From memory: say an expression meaning “{item.cue || item.lessonTitle}”</p>
+                                    <p className="text-xs text-slate-600">From {item.lessonTitle || "a past lesson"} — don't look it up, pull it from memory and use it in your own true sentence.</p>
+                                  </>
+                                ) : (
+                                  <>
+                                    {item.original && <p className="text-xs text-slate-500">You said: <span className="line-through">{item.original}</span></p>}
+                                    <p className="text-sm font-black text-[#0E234B]">Natural English: "{item.corrected}"</p>
+                                    {item.tip && <p className="text-xs text-slate-600">{item.tip}</p>}
+                                  </>
+                                )}
                                 <div className="flex flex-wrap gap-2 pt-1">
                                   <button type="button" onClick={() => playNaturalVoice(ex.speakText, `rev-${item.id}`)}
                                     className="px-3.5 py-2 rounded-xl bg-[#0E234B] text-[#FFC72C] text-xs font-extrabold inline-flex items-center gap-1.5">
@@ -7642,7 +7737,7 @@ export default function App() {
                                   <button type="button" aria-expanded={expanded}
                                     onClick={() => setReviewExpandedId(expanded ? null : item.id)}
                                     className="px-3.5 py-2 rounded-xl bg-[#FFC72C] text-[#0E234B] text-xs font-black">
-                                    {expanded ? "Close" : ex.kind === "shadow" ? "🎵 Shadow it" : "🗣️ Use it in my life"}
+                                    {expanded ? "Close" : ex.kind === "chunk" ? "🧠 Say it from memory" : ex.kind === "shadow" ? "🎵 Shadow it" : "🗣️ Use it in my life"}
                                   </button>
                                 </div>
                               </div>
@@ -7676,7 +7771,7 @@ export default function App() {
                             {upcoming.map((item) => (
                               <div key={item.id} className="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
                                 <p className="text-xs font-bold text-slate-700 min-w-0">
-                                  "{item.corrected}" <span className="text-slate-400">• {item.pattern}</span>
+                                  {item.kind === "chunk" ? `🧠 Expression: “${item.cue || item.lessonTitle}”` : `"${item.corrected}"`} <span className="text-slate-400">• {item.pattern}</span>
                                 </p>
                                 <span className="text-[11px] font-extrabold text-[#0E234B] shrink-0">Due {item.dueDay}</span>
                               </div>
