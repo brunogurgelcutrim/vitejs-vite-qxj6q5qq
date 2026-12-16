@@ -822,7 +822,7 @@ const fetchGeminiTtsUrl = async (text, voiceName = "Aoede", onProgress = null) =
 };
 
 
-const evaluateStudentAudioWithGemini = async (audioBlob, promptQuestion, level = "A1", mode = "answer") => {
+const evaluateStudentAudioWithGemini = async (audioBlob, promptQuestion, level = "A1", mode = "answer", lessonContext = null) => {
   const key = resolveGeminiApiKey();
   if (!key) {
     return {
@@ -838,6 +838,9 @@ const evaluateStudentAudioWithGemini = async (audioBlob, promptQuestion, level =
     const wavBlob = await convertAudioBlobToUniversalWav(audioBlob);
     const base64Audio = await blobToBase64(wavBlob);
     const mimeType = wavBlob.type || "audio/wav";
+    const lessonLine = lessonContext
+      ? `\nLESSON CONTEXT (grade ONLY against this lesson): "${lessonContext.title}" (${lessonContext.level}). Objective: ${lessonContext.objective || ""} Target vocabulary: ${(lessonContext.vocabulary || []).join(", ")}. Target expressions: ${(lessonContext.expressions || []).join(" | ")}. Speaking mission: ${lessonContext.speakingPrompt || ""}`
+      : "";
     const systemPrompt = mode === "shadow"
       ? `The ${level} student is SHADOWING this exact sentence: "${promptQuestion}". Grade how accurately and naturally they repeated it: exact words, rhythm, linking, intonation, fluency.
 Return ONLY JSON:
@@ -854,9 +857,10 @@ Return ONLY JSON:
 - "whatWentWell": 1 short encouraging sentence, specific
 - "feedback": 1-2 short sentences: whether the pattern landed, and the main fix if not
 - "correctedSentence": natural improved version of their sentence`
-      : `Grade this ${level} student's spoken English answer to: "${promptQuestion}".
+      : `Grade this ${level} student's spoken English answer to: "${promptQuestion}".${lessonLine}
+Criteria: relevance to THIS lesson's mission, natural use of this lesson's target vocabulary/expressions, clarity, grammar, naturalness. Do not reward content from a different lesson topic.
 Return ONLY JSON:
-- "score": 0-100 (clarity, grammar, naturalness)
+- "score": 0-100 (lesson relevance + target language use + clarity, grammar, naturalness)
 - "transcript": exact words spoken
 - "whatWentWell": 1 short encouraging sentence, specific
 - "feedback": 1-2 short sentences: the main fix (grammar/word choice/pronunciation) and how to say it better
@@ -918,7 +922,7 @@ Return ONLY JSON:
   }
 };
 
-const evaluateWrittenDraftWithGemini = async (draftText, promptQuestion, level = "A1") => {
+const evaluateWrittenDraftWithGemini = async (draftText, promptQuestion, level = "A1", lessonContext = null) => {
   const key = resolveGeminiApiKey();
   if (!key) {
     return {
@@ -928,7 +932,7 @@ const evaluateWrittenDraftWithGemini = async (draftText, promptQuestion, level =
     };
   }
   try {
-    const prompt = `You are Teacher Bruno, a supportive English coach for a ${level} student. The student wrote a draft response to: "${promptQuestion}".
+    const prompt = `You are Teacher Bruno, a supportive English coach for a ${level} student. The student wrote a draft response to: "${promptQuestion}".${lessonContext ? `\nLESSON CONTEXT (grade ONLY against this lesson): "${lessonContext.title}". Objective: ${lessonContext.objective || ""} Target vocabulary: ${(lessonContext.vocabulary || []).join(", ")}. Target expressions: ${(lessonContext.expressions || []).join(" | ")}. Reward natural use of this lesson's language; do not reward another topic.` : ""}
 Student's draft: "${draftText}"
 Return ONLY valid JSON with keys:
 - "score": number 0-100
@@ -961,7 +965,7 @@ const generateRoleplayReplyWithGemini = async (audioBlob, scenario, history, lev
   if (!key) {
     return {
       studentTranscript: "Spoken reply captured.",
-      partnerReply: "That sounds great! Tell me a little more about what you would like today.",
+      partnerReply: scenario.openingLine || "That sounds great! Tell me a little more.",
       coachTip: "How to be even better: Try using polite full sentences like 'I'd love to...' or 'Could you please...'. Add your Gemini API Key for custom feedback!"
     };
   }
@@ -973,13 +977,14 @@ const generateRoleplayReplyWithGemini = async (audioBlob, scenario, history, lev
       .map((h) => `${h.speaker}: ${h.text}`)
       .join("\n");
     const prompt = `You are playing the role of ${scenario.partnerRole} in a realistic English role-play ("${scenario.title}") with a ${level} student.
+LESSON LOCK: This conversation is ONLY about the student's current lesson "${scenario.title}". Objective: ${scenario.objective || ""} Student mission: ${scenario.mission || ""} Target vocabulary: ${(scenario.vocabulary || []).join(", ")}. Target expressions: ${(scenario.expressions || []).join(" | ")}. Never switch to another topic or lesson; if the student drifts, gently bring them back to this lesson's mission.
 Conversation so far:
 ${historySummary}
 
 Listen carefully to the student's latest spoken audio reply. Return ONLY valid JSON with:
 - "studentTranscript": exact words the student spoke
 - "partnerReply": your natural, friendly 1-2 sentence in-character response continuing the conversation
-- "coachTip": 1–2 concrete sentences showing the student HOW they can say their reply even better (including a more natural native phrasing example).`;
+- "coachTip": 1–2 concrete sentences showing the student HOW they can say their reply even better, ideally using one target expression from this lesson (including a more natural native phrasing example).`;
 
     const res = await geminiGenerateWithRetry("gemini-3-flash-preview", {
           contents: [
@@ -1022,41 +1027,64 @@ const TTS_VOICES = [
 ];
 
 
-const ROLEPLAY_SCENARIOS = [
-  {
-    id: "rp-cafe",
-    title: "Ordering at a Coffee Shop",
-    partnerRole: "Friendly Barista",
-    openingLine: "Hi there! Welcome to Sunrise Coffee. What can I get started for you today?"
-  },
-  {
-    id: "rp-airport",
-    title: "Airport Check-In & Boarding",
-    partnerRole: "Airline Check-In Agent",
-    openingLine: "Good morning! May I see your passport and booking confirmation, please?"
-  },
-  {
-    id: "rp-interview",
-    title: "Job Interview Warm-Up",
-    partnerRole: "Hiring Manager",
-    openingLine: "Thanks for coming in today! To start, could you tell me a little about yourself?"
-  },
-  {
-    id: "rp-restaurant",
-    title: "Dinner at a Busy Restaurant",
-    partnerRole: "Restaurant Server",
-    openingLine: "Good evening! Do you have a reservation with us tonight, or a table for two?"
-  }
-];
+// Speaking Studio is ALWAYS based on the lesson the student is doing.
+// Scenario, opening line, mission and speed prompts are derived from that
+// lesson's own title/objective/vocabulary/expressions/speakingPrompt —
+// never from a fixed list (the old fixed list showed Coffee Shop in L3).
+const inferPartnerRole = (lesson) => {
+  const t = `${lesson?.title || ""} ${lesson?.objective || ""}`.toLowerCase();
+  if (/coffee shop|caf/.test(t)) return "Friendly Barista";
+  if (/clothes|store|supermarket|shopping|buying/.test(t)) return "Shop Assistant";
+  if (/doctor|health|fitness/.test(t)) return "Doctor";
+  if (/hotel/.test(t)) return "Hotel Receptionist";
+  if (/airport|flight/.test(t)) return "Airline Check-In Agent";
+  if (/restaurant|food|chef|cooking|recipe/.test(t)) return "Restaurant Server";
+  if (/interview|job|work|office|career/.test(t)) return "Hiring Manager";
+  if (/direction|city|town|neighborhood/.test(t)) return "Friendly Local";
+  if (/school|magic/.test(t)) return "Classmate";
+  if (/family|friends|feel/.test(t)) return "Good Friend";
+  if (/movie|superhero|series|book/.test(t)) return "Movie Buddy";
+  if (/kingdom|dragon|galaxy|trip|travel|tourism/.test(t)) return "Travel Companion";
+  if (/game|numbers/.test(t)) return "Game Host";
+  return "Conversation Partner";
+};
 
-const SPEED_PROMPTS = [
-  "Quick! Order a large iced coffee and a croissant politely.",
-  "Quick! Explain what you did yesterday evening in two sentences.",
-  "Quick! Ask a stranger for directions to the nearest subway station.",
-  "Quick! Recommend your favorite movie and explain why you like it.",
-  "Quick! Call a restaurant to book a table for four people at 8 PM.",
-  "Quick! Describe your ideal weekend trip in 15 seconds."
-];
+const buildLessonRoleplayScenario = (lesson) => {
+  const safe = lesson || {};
+  const warmup = (safe.warmupQuestions || []).filter(Boolean);
+  return {
+    id: `rp-${safe.id || "lesson"}`,
+    lessonId: safe.id || null,
+    title: safe.title || "English Conversation",
+    partnerRole: inferPartnerRole(safe),
+    objective: safe.objective || "",
+    mission: safe.speakingPrompt || `Talk about ${safe.title || "this lesson"}.`,
+    vocabulary: (safe.vocabulary || []).map((v) => v.word).filter(Boolean),
+    expressions: (safe.expressions || []).map((e) => e.phrase).filter(Boolean),
+    openingLine: warmup[0]
+      ? `Hi! Let's practice "${safe.title}". ${warmup[0]}`
+      : `Hi! Let's practice "${safe.title || "English"}". ${safe.speakingPrompt || "Tell me about it."}`
+  };
+};
+
+const buildLessonSpeedPrompts = (lesson) => {
+  const safe = lesson || {};
+  const prompts = (safe.warmupQuestions || []).filter(Boolean).map((q) => `Quick! ${q}`);
+  if (safe.speakingPrompt) prompts.push(`Quick! ${safe.speakingPrompt}`);
+  return prompts.length ? prompts : [`Quick! Talk about ${safe.title || "this lesson"} in two sentences.`];
+};
+
+const lessonContextForGrader = (lesson) =>
+  lesson
+    ? {
+        title: lesson.title,
+        level: lesson.level,
+        objective: lesson.objective,
+        speakingPrompt: lesson.speakingPrompt,
+        vocabulary: (lesson.vocabulary || []).map((v) => v.word).filter(Boolean),
+        expressions: (lesson.expressions || []).map((e) => e.phrase).filter(Boolean)
+      }
+    : null;
 
 const LESSON_BLUEPRINTS = [
   // A1 (20 Lessons: 10 book lessons, then 10 pop-culture mission lessons CLT+TBLT)
@@ -2370,7 +2398,7 @@ const INITIAL_STUDENTS = [
 // ============================================================================
 // SPEAKING RECORDER CARD COMPONENT
 // ============================================================================
-const buildSpeakingTipForPrompt = (promptQuestion, level = "A1") => {
+const buildSpeakingTipForPrompt = (promptQuestion, level = "A1", lesson = null) => {
   const q = String(promptQuestion || "").toLowerCase();
   if (q.includes("introduce yourself")) {
     return {
@@ -2378,7 +2406,7 @@ const buildSpeakingTipForPrompt = (promptQuestion, level = "A1") => {
       starter: "Hi! My name is [Your Name], and I'm originally from [City]. I work as a [Job], and in my spare time I really enjoy [Hobby]."
     };
   }
-  if (q.includes("café") || q.includes("order")) {
+  if ((q.includes("café") || q.includes("order")) && /coffee|caf/i.test(lesson?.title || "")) {
     return {
       tip: "Use polite phrases like 'Can I get...' or 'I'd like...', specify the size or details, and end with 'please' and 'could we have the check?'",
       starter: "Hi! Can I get a medium iced latte and a toasted bagel, please? Also, could we have the check when you have a moment?"
@@ -2430,6 +2458,14 @@ const buildSpeakingTipForPrompt = (promptQuestion, level = "A1") => {
       starter: "If I could travel anywhere right now, I would fly to Japan because I've always wanted to try authentic street food there."
     };
   }
+  if (lesson) {
+    const words = (lesson.vocabulary || []).map((v) => v.word).slice(0, 3).join(", ");
+    const expr = (lesson.expressions || [])[0]?.phrase;
+    return {
+      tip: `Stay on this lesson — "${lesson.title}". Aim for 2–3 clear sentences (${level}) using its words${words ? ` (${words})` : ""}${expr ? ` and expressions like "${expr}"` : ""}.`,
+      starter: expr ? `${expr} ...` : `In this lesson, "${lesson.title}", I can say...`
+    };
+  }
   return {
     tip: `Aim for 2–3 clear, complete sentences at a calm, steady pace (${level} level). Use linking words like 'because', 'for example', and 'also' to sound natural!`,
     starter: "In my opinion, this is really interesting because... For example, in my daily life I usually..."
@@ -2463,8 +2499,8 @@ const SpeakingRecorderCard = ({
   const [submittedResult, setSubmittedResult] = useState(null);
 
   const guidance = useMemo(
-    () => buildSpeakingTipForPrompt(promptQuestion, level),
-    [promptQuestion, level]
+    () => buildSpeakingTipForPrompt(promptQuestion, level, LESSONS.find((l) => l.id === lessonId)),
+    [promptQuestion, level, lessonId]
   );
 
   const mediaRecorderRef = useRef(null);
@@ -2557,7 +2593,8 @@ const SpeakingRecorderCard = ({
       cleanWavBlob,
       promptQuestion,
       level,
-      evaluationMode
+      evaluationMode,
+      lessonContextForGrader(LESSONS.find((l) => l.id === lessonId))
     );
     setIsEvaluating(false);
     const submissionEntry = {
@@ -3152,7 +3189,6 @@ export default function App() {
 
   // Speaking Studio Sub-Modes
   const [studioMode, setStudioMode] = useState("recorder"); // 'recorder' | 'roleplay' | 'speed' | 'shadowing' | 'fixit'
-  const [selectedScenarioId, setSelectedScenarioId] = useState("rp-cafe");
   const [roleplayHistory, setRoleplayHistory] = useState([]);
   const [isRoleplayRecording, setIsRoleplayRecording] = useState(false);
   const [isRoleplayThinking, setIsRoleplayThinking] = useState(false);
@@ -3233,6 +3269,24 @@ export default function App() {
     () => LESSONS.find((l) => l.id === currentLessonId) || LESSONS[0],
     [currentLessonId]
   );
+
+  // Speaking Studio follows the current lesson: a new lesson means a fresh
+  // role-play conversation and speed prompts from that lesson.
+  useEffect(() => {
+    setRoleplayHistory([]);
+    setSpeedPromptIdx(0);
+    setSelectedWarmupIdx(0);
+    setSelectedVocabIdx(0);
+    setSelectedExprIdx(0);
+    setFlashcardIndex(0);
+    setFlashcardFlipped(false);
+    setPersonalExpandedIdx(0);
+    setShadowExpandedIdx(0);
+    setQuizSelections({});
+    setPracticeInput("");
+    setPracticeCompleted(false);
+    setPracticeAiFeedback(null);
+  }, [currentLessonId]);
 
   const filteredLessons = useMemo(
     () => LESSONS.filter((l) => l.level === selectedLevelFilter),
@@ -4110,12 +4164,12 @@ export default function App() {
         const blob = new Blob(roleplayChunksRef.current, { type: mr.mimeType || "audio/webm" });
         stream.getTracks().forEach((t) => t.stop());
         setIsRoleplayThinking(true);
-        const scenario = ROLEPLAY_SCENARIOS.find((r) => r.id === selectedScenarioId) || ROLEPLAY_SCENARIOS[0];
+        const scenario = buildLessonRoleplayScenario(currentLesson);
         const aiTurn = await generateRoleplayReplyWithGemini(
           blob,
           scenario,
           roleplayHistory,
-          activeStudent.level
+          currentLesson.level
         );
         setIsRoleplayThinking(false);
         setRoleplayHistory((prev) => [
@@ -7039,7 +7093,7 @@ export default function App() {
                   <div ref={preListeningRecorderRef} className="pt-2">
                     <SpeakingRecorderCard
                       promptTitle="Listening Retell & Pronunciation Echo"
-                      promptQuestion={`Summarize what you heard in your own words, or read the listening passage aloud with natural rhythm!`}
+                      promptQuestion={`Summarize the "${currentLesson.title}" listening in your own words, using this lesson's vocabulary, or read the passage aloud with natural rhythm!`}
                       lessonId={currentLesson.id}
                       level={currentLesson.level}
                       onSaveSubmission={handleSaveStudentSubmission}
@@ -7106,7 +7160,8 @@ export default function App() {
                           const res = await evaluateWrittenDraftWithGemini(
                             practiceInput,
                             currentLesson.speakingPrompt,
-                            currentLesson.level
+                            currentLesson.level,
+                            lessonContextForGrader(currentLesson)
                           );
                           setIsCheckingDraft(false);
                           setPracticeAiFeedback(res);
@@ -7298,31 +7353,19 @@ export default function App() {
                       <div className="space-y-4">
                         <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-4 rounded-2xl border border-slate-200">
                           <div className="space-y-1 flex-1 min-w-[200px]">
-                            <label className="block text-xs font-extrabold text-[#0E234B]">
-                              Choose Real-Life Conversation Scenario:
-                            </label>
-                            <select
-                              value={selectedScenarioId}
-                              onChange={(e) => {
-                                setSelectedScenarioId(e.target.value);
-                                setRoleplayHistory([]);
-                              }}
-                              className="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-bold bg-white"
-                            >
-                              {ROLEPLAY_SCENARIOS.map((sc) => (
-                                <option key={sc.id} value={sc.id}>
-                                  {sc.title} ({sc.partnerRole})
-                                </option>
-                              ))}
-                            </select>
+                            <span className="block text-[11px] font-black uppercase tracking-wider text-rose-600">
+                              Lesson {currentLesson.number} Role-Play — based on this lesson
+                            </span>
+                            <p className="text-sm sm:text-base font-extrabold text-[#0E234B]">
+                              {currentLesson.title} ({buildLessonRoleplayScenario(currentLesson).partnerRole})
+                            </p>
+                            <p className="text-xs text-slate-500">{currentLesson.speakingPrompt}</p>
                           </div>
 
                           <button
                             type="button"
                             onClick={() => {
-                              const sc =
-                                ROLEPLAY_SCENARIOS.find((r) => r.id === selectedScenarioId) ||
-                                ROLEPLAY_SCENARIOS[0];
+                              const sc = buildLessonRoleplayScenario(currentLesson);
                               setRoleplayHistory([
                                 { speaker: sc.partnerRole, text: sc.openingLine, isStudent: false }
                               ]);
@@ -7426,13 +7469,13 @@ export default function App() {
                             </span>
                           </div>
                           <p className="text-base sm:text-lg font-extrabold">
-                            "{SPEED_PROMPTS[speedPromptIdx]}"
+                            "{buildLessonSpeedPrompts(currentLesson)[speedPromptIdx % buildLessonSpeedPrompts(currentLesson).length]}"
                           </p>
                           <div className="flex flex-wrap gap-2 pt-1">
                             <button
                               type="button"
                               onClick={() => {
-                                const prompt = SPEED_PROMPTS[speedPromptIdx];
+                                const prompt = buildLessonSpeedPrompts(currentLesson)[speedPromptIdx % buildLessonSpeedPrompts(currentLesson).length];
                                 setSpeedTimer(15);
                                 setIsSpeedRunning(true);
                                 playNaturalVoice(prompt, "speed-tts");
@@ -7446,7 +7489,7 @@ export default function App() {
                               onClick={() => {
                                 setIsSpeedRunning(false);
                                 setSpeedTimer(15);
-                                setSpeedPromptIdx((prev) => (prev + 1) % SPEED_PROMPTS.length);
+                                setSpeedPromptIdx((prev) => (prev + 1) % buildLessonSpeedPrompts(currentLesson).length);
                               }}
                               className="px-4 py-2 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-bold"
                             >
@@ -7456,8 +7499,8 @@ export default function App() {
                         </div>
 
                         <SpeakingRecorderCard
-                          promptTitle="15-Second Speed Reflex Challenge"
-                          promptQuestion={SPEED_PROMPTS[speedPromptIdx]}
+                          promptTitle={`15-Second Speed Challenge • Lesson ${currentLesson.number}: ${currentLesson.title}`}
+                          promptQuestion={buildLessonSpeedPrompts(currentLesson)[speedPromptIdx % buildLessonSpeedPrompts(currentLesson).length]}
                           lessonId={currentLesson.id}
                           level={currentLesson.level}
                           onSaveSubmission={handleSaveStudentSubmission}
