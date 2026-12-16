@@ -4656,8 +4656,9 @@ export default function App() {
 
             <p className="text-sm sm:text-base lg:text-lg text-blue-100 max-w-xl leading-relaxed">
               Welcome to <strong className="text-white">Teacher Bruno's Conversation Portal</strong>.
-              Practice real-life English across 50 guided lessons, listen to natural human voices,
-              record your answers, get instant AI speaking feedback, and earn XP badges!
+              Practice real-life English across 60 guided lessons — 20 in A1 alone, from the
+              coffee shop to the family WhatsApp group. Listen, speak, re-record with focused
+              feedback, negotiate in live role plays, and review a little every day!
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1 max-w-2xl">
@@ -4665,9 +4666,9 @@ export default function App() {
                 <div className="w-9 h-9 rounded-xl bg-[#FFC72C]/20 text-[#FFC72C] flex items-center justify-center mb-2">
                   <BookOpen className="w-5 h-5" />
                 </div>
-                <h3 className="font-extrabold text-sm text-white">50 Structured Lessons</h3>
+                <h3 className="font-extrabold text-sm text-white">60 Structured Lessons</h3>
                 <p className="text-xs text-blue-200 mt-1">
-                  Complete A1 to C1 roadmap unlocked weekly by Teacher Bruno.
+                  A1 to C1 roadmap — 20 everyday-life lessons in A1, unlocked weekly by Teacher Bruno.
                 </p>
               </div>
 
@@ -4675,9 +4676,9 @@ export default function App() {
                 <div className="w-9 h-9 rounded-xl bg-[#FFC72C]/20 text-[#FFC72C] flex items-center justify-center mb-2">
                   <Mic className="w-5 h-5" />
                 </div>
-                <h3 className="font-extrabold text-sm text-white">Voice & AI Grader</h3>
+                <h3 className="font-extrabold text-sm text-white">Speak, Fix & Re-Record</h3>
                 <p className="text-xs text-blue-200 mt-1">
-                  Record answers, get pronunciation scores, and receive voice feedback.
+                  Focused AI feedback, live role plays that negotiate with you, and voice replies from Teacher Bruno.
                 </p>
               </div>
 
@@ -4685,9 +4686,9 @@ export default function App() {
                 <div className="w-9 h-9 rounded-xl bg-[#FFC72C]/20 text-[#FFC72C] flex items-center justify-center mb-2">
                   <Trophy className="w-5 h-5" />
                 </div>
-                <h3 className="font-extrabold text-sm text-white">XP, Ranks & Streaks</h3>
+                <h3 className="font-extrabold text-sm text-white">Daily Review & XP</h3>
                 <p className="text-xs text-blue-200 mt-1">
-                  Level up from Starter Explorer to Global Communicator as you practice.
+                  A few minutes of smart review every day, plus XP, ranks and streaks as you level up.
                 </p>
               </div>
             </div>
