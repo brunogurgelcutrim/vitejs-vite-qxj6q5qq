@@ -142,7 +142,7 @@ async function listStudents() {
 }
 const publicStudent = (s) => {
   if (!s) return s;
-  const { pin, pushSubscription, ...rest } = s;
+  const { pin, pushSubscription, teacherNotes, ...rest } = s;
   return rest;
 };
 const leagueOf = (students) =>
@@ -242,6 +242,7 @@ module.exports = async (req, res) => {
       const fields = body.fields || {};
       // A student can never change identity/credential fields.
       delete fields.pin;
+      delete fields.teacherNotes;
       delete fields.id;
       delete fields.name;
       const keys = Object.keys(fields);
