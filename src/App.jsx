@@ -1012,7 +1012,7 @@ Listen carefully to the student's latest spoken audio reply. Return ONLY valid J
 };
 
 // ============================================================================
-// CURRICULUM DATA: 50 LESSONS ACROSS A1, A2, B1, B2 & C1
+// CURRICULUM DATA: 60 LESSONS ACROSS A1, A2, B1, B2 & C1
 // ============================================================================
 const TTS_VOICES = [
   { id: "Aoede", label: "Clara (Warm Natural Female)" },
@@ -1059,7 +1059,7 @@ const SPEED_PROMPTS = [
 ];
 
 const LESSON_BLUEPRINTS = [
-  // A1 (10 Lessons)
+  // A1 (20 Lessons: book lessons interleaved with pop-culture lessons)
   { id: "a1-l1", level: "A1", number: 1, title: "Ordering at a Coffee Shop", iconName: "Coffee", objective: "Talk about ordering food and drinks in a coffee shop, use polite expressions, ask about prices, and describe a coffee shop experience.",
     warmupQuestions: ["Do you like coffee shops?", "What do you usually drink in a café?", "Do you like eating sandwiches or cake?", "Is it easy or difficult to order food in English?"],
     vocabulary: [
@@ -1087,7 +1087,34 @@ const LESSON_BLUEPRINTS = [
     ],
     speakingPrompt: "Imagine you are in a coffee shop. Create your order: say your drink, your food, and ask the price politely. Example: I'd like a coffee and a sandwich, please. How much is it?"
   },
-  { id: "a1-l2", level: "A1", number: 2, title: "Talking About a Daily Routine", iconName: "Sun", objective: "Talk about daily routines, say simple actions in order, use basic time expressions, and describe a simple day.",
+  { id: "a1-friends", level: "A1", number: 2, title: "Coffee with Friends", iconName: "Coffee", objective: "Introduce yourself, say where you live and what you do, talk about likes, and chat with friends in a coffee shop.",
+    warmupQuestions: ["Do you like meeting friends in a coffee shop?", "Where do you live?", "What is your job?", "Do you like music, movies, or sports?"],
+    vocabulary: [
+      { word: "Friend", phonetics: "/frend/", meaning: "A person you like and know well", example: "My friend is funny." },
+      { word: "Job", phonetics: "/dʒɑːb/", meaning: "The work you do", example: "My job is in a school." },
+      { word: "Teacher", phonetics: "/ˈtiː.tʃɚ/", meaning: "A person who helps students learn", example: "I am a teacher." },
+      { word: "City", phonetics: "/ˈsɪt̬.i/", meaning: "A big town", example: "I live in a small city." },
+      { word: "Music", phonetics: "/ˈmjuː.zɪk/", meaning: "Songs and sounds you listen to", example: "I like happy music." },
+      { word: "Movie", phonetics: "/ˈmuː.vi/", meaning: "A film you watch", example: "The movie is funny." },
+      { word: "Funny", phonetics: "/ˈfʌn.i/", meaning: "Making people laugh", example: "My friend is very funny." },
+      { word: "Together", phonetics: "/təˈɡeð.ɚ/", meaning: "With other people", example: "We drink coffee together." }
+    ],
+    expressions: [
+      { phrase: "Hi, I'm Ana.", meaning: "Say your name", example: "Hi, I'm Ana. Nice to meet you!" },
+      { phrase: "I live in Mossoró.", meaning: "Say your city", example: "I live in Mossoró, in Brazil." },
+      { phrase: "I work as a teacher.", meaning: "Say your job", example: "I work as a teacher in a school." },
+      { phrase: "Do you like music?", meaning: "Ask about likes", example: "Do you like music? — Yes, I do!" },
+      { phrase: "Me too!", meaning: "Say you like the same thing", example: "I like coffee. — Me too!" }
+    ],
+    listeningScript: "Today I meet my friends in a coffee shop. We sit together at a big table. My friend Lucas is very funny. He talks about movies and music. My friend Maria is a teacher. She lives in my city. I drink a coffee and eat a cake. We talk about our jobs and our families. I like music, and Lucas likes music too. Maria likes movies. We laugh a lot. It is a simple afternoon, but I feel happy. Friends and coffee are a perfect day for me.",
+    listeningQuestions: [
+      { q: "Where does the person meet friends?", options: ["In a coffee shop", "At work", "At school"], answer: "In a coffee shop" },
+      { q: "What is Maria's job?", options: ["Doctor", "Teacher", "Singer"], answer: "Teacher" },
+      { q: "What does Lucas like?", options: ["Music and movies", "Only sports", "Books"], answer: "Music and movies" }
+    ],
+    speakingPrompt: "Introduce yourself like in a coffee shop with friends: say your name, your city, your job, and two things you like. Example: Hi, I'm Bruno. I live in Mossoró. I work as a teacher. I like music and movies."
+  },
+  { id: "a1-l2", level: "A1", number: 3, title: "Talking About a Daily Routine", iconName: "Sun", objective: "Talk about daily routines, say simple actions in order, use basic time expressions, and describe a simple day.",
     warmupQuestions: ["What time do you wake up?", "What do you do in the morning?", "Do you have breakfast every day?", "Is your routine busy or simple?"],
     vocabulary: [
       { word: "Wake up", phonetics: "/weɪk ʌp/", meaning: "To stop sleeping", example: "I wake up at seven o'clock." },
@@ -1114,7 +1141,34 @@ const LESSON_BLUEPRINTS = [
     ],
     speakingPrompt: "Create your own daily routine and talk about your day: your wake-up time, breakfast, work or school time, afternoon and night activities, and bedtime. Example: I wake up at seven o'clock. I have breakfast. I go to work at nine o'clock."
   },
-  { id: "a1-l3", level: "A1", number: 3, title: "Buying Clothes at a Store", iconName: "ShoppingBag", objective: "Talk about buying clothes at a store, describe color, size, price, and comfort, and describe your own shopping choice.",
+  { id: "a1-office", level: "A1", number: 4, title: "A Day at the Office", iconName: "Briefcase", objective: "Talk about work, say what you can and cannot do, and describe a busy day at the office.",
+    warmupQuestions: ["Do you work in an office?", "Is your job busy or calm?", "Can you speak English at work?", "Do you like Mondays?"],
+    vocabulary: [
+      { word: "Office", phonetics: "/ˈɔː.fɪs/", meaning: "A place where people work at desks", example: "My office is small." },
+      { word: "Boss", phonetics: "/bɔːs/", meaning: "The person who is the leader at work", example: "My boss is kind." },
+      { word: "Meeting", phonetics: "/ˈmiː.t̬ɪŋ/", meaning: "People talking together about work", example: "The meeting is at ten." },
+      { word: "Computer", phonetics: "/kəmˈpjuː.t̬ɚ/", meaning: "A machine for work and internet", example: "I work on my computer." },
+      { word: "Busy", phonetics: "/ˈbɪz.i/", meaning: "With a lot of work to do", example: "Today I am very busy." },
+      { word: "Tired", phonetics: "/taɪrd/", meaning: "Needing rest or sleep", example: "I feel tired on Monday." },
+      { word: "Email", phonetics: "/ˈiː.meɪl/", meaning: "A message on the computer", example: "I write an email to my boss." },
+      { word: "Team", phonetics: "/tiːm/", meaning: "People who work together", example: "My team is friendly." }
+    ],
+    expressions: [
+      { phrase: "I can speak English.", meaning: "Say something you can do", example: "I can speak English a little." },
+      { phrase: "I can't drive a bus.", meaning: "Say something you cannot do", example: "I can't drive a bus, but I can drive a car." },
+      { phrase: "I have a meeting today.", meaning: "Talk about your work day", example: "I have a meeting today at ten." },
+      { phrase: "I'm very busy today.", meaning: "Say you have a lot of work", example: "I'm very busy today, sorry!" },
+      { phrase: "See you tomorrow!", meaning: "Say goodbye at work", example: "Bye! See you tomorrow!" }
+    ],
+    listeningScript: "Today is Monday and I am at the office. I sit at my desk and turn on my computer. I write emails and talk to my team. At ten o'clock, we have a meeting with my boss. My boss is kind but very busy. I can speak English a little, so I help a visitor from Canada. I can't fix computers, but my friend Paulo can. At lunch, we eat together and laugh. The day is busy and I feel tired, but my team is friendly. Work is better with good people.",
+    listeningQuestions: [
+      { q: "What day is it?", options: ["Friday", "Monday", "Sunday"], answer: "Monday" },
+      { q: "What can the person do?", options: ["Fix computers", "Speak English a little", "Drive a bus"], answer: "Speak English a little" },
+      { q: "Who can fix computers?", options: ["The boss", "Paulo", "The visitor"], answer: "Paulo" }
+    ],
+    speakingPrompt: "Talk about your work: say your job, one thing you can do, one thing you can't do, and how you feel on Monday. Example: I work in an office. I can speak English a little. I can't fix computers. On Monday I feel tired but happy."
+  },
+  { id: "a1-l3", level: "A1", number: 5, title: "Buying Clothes at a Store", iconName: "ShoppingBag", objective: "Talk about buying clothes at a store, describe color, size, price, and comfort, and describe your own shopping choice.",
     warmupQuestions: ["Do you like buying clothes?", "What clothes do you usually buy?", "What is your favorite color?", "Do you prefer cheap or expensive clothes?"],
     vocabulary: [
       { word: "Clothes store", phonetics: "/kloʊðz stɔːr/", meaning: "A place where people buy clothes", example: "Today, I go to a clothes store." },
@@ -1141,7 +1195,34 @@ const LESSON_BLUEPRINTS = [
     ],
     speakingPrompt: "Imagine you are buying clothes. Create your shopping choice and talk about it: the clothing item, the color, the size, the price, and why you like it. Example: I need a new T-shirt. It is blue. The size is medium. The price is fifteen dollars. It is comfortable."
   },
-  { id: "a1-l4", level: "A1", number: 4, title: "Asking for Directions in the City", iconName: "Globe", objective: "Talk about places in the city, give and understand simple directions, and describe locations and routes.",
+  { id: "a1-dragons", level: "A1", number: 6, title: "A Kingdom of Dragons", iconName: "Globe", objective: "Talk about a king, a queen, a castle and a dragon, describe weather, and say what you wear.",
+    warmupQuestions: ["Do you like stories with dragons?", "Is it cold or hot in your city?", "What color do you like to wear?", "Do you want to live in a castle?"],
+    vocabulary: [
+      { word: "King", phonetics: "/kɪŋ/", meaning: "A man who rules a country", example: "The king is old and wise." },
+      { word: "Queen", phonetics: "/kwiːn/", meaning: "A woman who rules a country", example: "The queen is brave." },
+      { word: "Castle", phonetics: "/ˈkæs.əl/", meaning: "A big strong house for a king", example: "The castle is on a mountain." },
+      { word: "Dragon", phonetics: "/ˈdræɡ.ən/", meaning: "A big animal in stories that can fly", example: "The dragon can fly." },
+      { word: "Winter", phonetics: "/ˈwɪn.t̬ɚ/", meaning: "The cold season of the year", example: "Winter is coming." },
+      { word: "Cold", phonetics: "/koʊld/", meaning: "Not hot; low temperature", example: "It is very cold today." },
+      { word: "Brave", phonetics: "/breɪv/", meaning: "Not afraid", example: "The queen is brave." },
+      { word: "Black", phonetics: "/blæk/", meaning: "The color of the night", example: "She wears a black dress." }
+    ],
+    expressions: [
+      { phrase: "Winter is near.", meaning: "Say cold weather is near", example: "Winter is near. Take a coat!" },
+      { phrase: "The dragon can fly.", meaning: "Talk about a special power", example: "The dragon can fly over the castle." },
+      { phrase: "She wears a black dress.", meaning: "Describe clothes and color", example: "She wears a black dress today." },
+      { phrase: "It is very cold today.", meaning: "Talk about the weather", example: "It is very cold today. I need a jacket." },
+      { phrase: "Long live the queen!", meaning: "Celebrate a queen", example: "Long live the queen!" }
+    ],
+    listeningScript: "In a far kingdom, there is a big castle on a mountain. The king is old and the queen is brave. She wears a black dress and a gold crown. Winter is coming, and the days are cold and dark. Near the castle lives a dragon. The dragon is big and strong, and it can fly over the mountains. The people are afraid, but the queen is calm. She talks to the dragon like a friend. Now the dragon helps the kingdom. It is a strange story, but I love it.",
+    listeningQuestions: [
+      { q: "Where is the castle?", options: ["On a mountain", "Near the sea", "In a city"], answer: "On a mountain" },
+      { q: "What does the queen wear?", options: ["A red dress", "A black dress", "A blue coat"], answer: "A black dress" },
+      { q: "What can the dragon do?", options: ["Swim", "Fly", "Sing"], answer: "Fly" }
+    ],
+    speakingPrompt: "Describe a kingdom: say where the castle is, describe the queen or king, talk about the weather, and say what the dragon can do. Example: The castle is on a mountain. The queen is brave. She wears a black dress. It is cold. The dragon can fly."
+  },
+  { id: "a1-l4", level: "A1", number: 7, title: "Asking for Directions in the City", iconName: "Globe", objective: "Talk about places in the city, give and understand simple directions, and describe locations and routes.",
     warmupQuestions: ["Do you often walk in the city?", "Do you use a map on your phone?", "What places can you see in your city?", "Is it easy or difficult to find places in a new city?"],
     vocabulary: [
       { word: "City", phonetics: "/ˈsɪt̬.i/", meaning: "A large place with streets, buildings, cars, and people", example: "Today, I am in the city." },
@@ -1168,7 +1249,34 @@ const LESSON_BLUEPRINTS = [
     ],
     speakingPrompt: "Imagine you are in the city. Choose a place and explain where it is: the place you want to find, a place you see first, two directions, and what the place is near. Example: I want to go to the train station. I see a supermarket. I walk straight. Then I turn left. The train station is near the bank."
   },
-  { id: "a1-l5", level: "A1", number: 5, title: "Talking About Food You Like", iconName: "Utensils", objective: "Talk about food preferences and simple meals, use I like, I do not like, and I prefer, and describe your favorite meal.",
+  { id: "a1-strange-town", level: "A1", number: 8, title: "A Strange Little Town", iconName: "Home", objective: "Talk about places in a small town, say where things are, and ride a bike with friends.",
+    warmupQuestions: ["Do you live in a big city or a small town?", "Do you ride a bike?", "Where is your school?", "Do you like strange stories?"],
+    vocabulary: [
+      { word: "Town", phonetics: "/taʊn/", meaning: "A small city", example: "My town is quiet." },
+      { word: "Bike", phonetics: "/baɪk/", meaning: "A bicycle with two wheels", example: "I ride my bike to school." },
+      { word: "Park", phonetics: "/pɑːrk/", meaning: "A green place with trees", example: "The park is next to my house." },
+      { word: "Shop", phonetics: "/ʃɑːp/", meaning: "A place where you buy things", example: "The shop is near the school." },
+      { word: "Strange", phonetics: "/streɪndʒ/", meaning: "Not normal; a little scary", example: "I hear a strange sound." },
+      { word: "Night", phonetics: "/naɪt/", meaning: "The dark part of the day", example: "At night, the town is quiet." },
+      { word: "Light", phonetics: "/laɪt/", meaning: "Something that makes a place bright", example: "The light is on in the house." },
+      { word: "Friendship", phonetics: "/ˈfrend.ʃɪp/", meaning: "Being friends with someone", example: "Friendship is very important." }
+    ],
+    expressions: [
+      { phrase: "Where is the park?", meaning: "Ask about a place", example: "Where is the park? — Next to the school." },
+      { phrase: "It's next to my house.", meaning: "Say a place is near your house", example: "The shop is next to my house." },
+      { phrase: "I ride my bike every day.", meaning: "Talk about your bike", example: "I ride my bike every day." },
+      { phrase: "That's strange!", meaning: "React to something not normal", example: "The light is on and off. That's strange!" },
+      { phrase: "Let's go together!", meaning: "Invite a friend", example: "Let's go together!" }
+    ],
+    listeningScript: "I live in a small town. My house is next to a park, and my school is near a little shop. Every day, I ride my bike with my friends. We go to school in the morning and play in the park in the afternoon. At night, my town is very quiet. But sometimes, strange things happen. The lights in my house go on and off. I hear sounds in the street. My friends are brave, and we look together. We are not afraid because friendship makes us strong.",
+    listeningQuestions: [
+      { q: "Where is the person's house?", options: ["Next to a park", "Next to a shop", "In a big city"], answer: "Next to a park" },
+      { q: "How does the person go to school?", options: ["By bus", "By bike", "On foot"], answer: "By bike" },
+      { q: "What strange thing happens?", options: ["The lights go on and off", "It rains a lot", "A dog sings"], answer: "The lights go on and off" }
+    ],
+    speakingPrompt: "Describe your town: say three places, where they are, and how you move in your town. Example: I live in a small town. My house is next to a park. The school is near a shop. I ride my bike every day."
+  },
+  { id: "a1-l5", level: "A1", number: 9, title: "Talking About Food You Like", iconName: "Utensils", objective: "Talk about food preferences and simple meals, use I like, I do not like, and I prefer, and describe your favorite meal.",
     warmupQuestions: ["What food do you like?", "What do you usually eat for breakfast?", "What do you usually eat for lunch?", "Do you like pizza?"],
     vocabulary: [
       { word: "Bread", phonetics: "/bred/", meaning: "A common food made with flour", example: "For breakfast, I like bread and eggs." },
@@ -1195,7 +1303,34 @@ const LESSON_BLUEPRINTS = [
     ],
     speakingPrompt: "Create your favorite meal and talk about your food: breakfast food, lunch food, favorite weekend food, a drink, a food you do not like, and a person you like eating with. Example: For breakfast, I like bread and fruit. For lunch, I eat rice, beans, and chicken. On the weekend, I like pizza."
   },
-  { id: "a1-l6", level: "A1", number: 6, title: "Making Weekend Plans", iconName: "Music", objective: "Talk about simple weekend plans, use I want to + verb, and describe your own weekend plan.",
+  { id: "a1-chef", level: "A1", number: 10, title: "A Little Chef in Paris", iconName: "Utensils", objective: "Talk about cooking, name ingredients, say what you want to eat, and praise delicious food.",
+    warmupQuestions: ["Do you like cooking?", "What is your favorite food?", "Do you want to visit Paris?", "Can you cook eggs?"],
+    vocabulary: [
+      { word: "Chef", phonetics: "/ʃef/", meaning: "A person who cooks in a restaurant", example: "The chef is very good." },
+      { word: "Kitchen", phonetics: "/ˈkɪtʃ.ən/", meaning: "The room where you cook", example: "The kitchen is clean." },
+      { word: "Cheese", phonetics: "/tʃiːz/", meaning: "A food made from milk", example: "I love cheese." },
+      { word: "Tomato", phonetics: "/təˈmeɪ.t̬oʊ/", meaning: "A red fruit for salads and sauce", example: "The tomato is fresh." },
+      { word: "Egg", phonetics: "/eɡ/", meaning: "Food from a chicken", example: "I cook an egg for breakfast." },
+      { word: "Cook", phonetics: "/kʊk/", meaning: "To make food hot and ready to eat", example: "I cook dinner at home." },
+      { word: "Delicious", phonetics: "/dɪˈlɪʃ.əs/", meaning: "Very good to eat", example: "This soup is delicious!" },
+      { word: "Recipe", phonetics: "/ˈres.ə.pi/", meaning: "Instructions to make food", example: "This is my favorite recipe." }
+    ],
+    expressions: [
+      { phrase: "I want to eat pasta.", meaning: "Say what food you want", example: "I want to eat pasta today." },
+      { phrase: "This is delicious!", meaning: "Praise good food", example: "Wow, this is delicious!" },
+      { phrase: "Can you cook?", meaning: "Ask about cooking", example: "Can you cook? — Yes, a little." },
+      { phrase: "A little more cheese, please.", meaning: "Ask for more of an ingredient", example: "A little more cheese, please." },
+      { phrase: "Yummy!", meaning: "Say food is very good", example: "Yummy! I love this cake." }
+    ],
+    listeningScript: "In Paris, there is a small restaurant with a big kitchen. The chef is young and very good. He cooks with fresh tomatoes, cheese, and eggs. Today he makes a special soup. The soup is hot and delicious. People in the restaurant smile and say, 'Yummy!' The chef is happy because cooking is his dream. He has a secret recipe from his grandmother. In the kitchen, a little mouse watches him cook. It is funny, but the food is perfect. Paris is a city of love and good food.",
+    listeningQuestions: [
+      { q: "Where is the restaurant?", options: ["In Paris", "In London", "In New York"], answer: "In Paris" },
+      { q: "What does the chef make today?", options: ["A cake", "A special soup", "Pizza"], answer: "A special soup" },
+      { q: "Whose recipe is it?", options: ["His mother's", "His grandmother's", "His friend's"], answer: "His grandmother's" }
+    ],
+    speakingPrompt: "Talk about cooking: say if you can cook, name three ingredients you like, and say your favorite food. Example: I can cook a little. I like cheese, tomato, and egg. My favorite food is pasta. It is delicious!"
+  },
+  { id: "a1-l6", level: "A1", number: 11, title: "Making Weekend Plans", iconName: "Music", objective: "Talk about simple weekend plans, use I want to + verb, and describe your own weekend plan.",
     warmupQuestions: ["Do you like weekends?", "What do you usually do on Saturday?", "What do you usually do on Sunday?", "Do you prefer busy weekends or quiet weekends?"],
     vocabulary: [
       { word: "Weekend", phonetics: "/ˈwiːk.end/", meaning: "Saturday and Sunday", example: "This weekend, I want to relax." },
@@ -1222,7 +1357,34 @@ const LESSON_BLUEPRINTS = [
     ],
     speakingPrompt: "Create your weekend plan and talk about your weekend: Saturday morning, after breakfast, afternoon, Saturday night, Sunday, and a person you want to see. Example: This weekend, I want to relax. On Saturday morning, I want to sleep more. After breakfast, I want to go to the park."
   },
-  { id: "a1-l7", level: "A1", number: 7, title: "At the Supermarket", iconName: "ShoppingBag", objective: "Talk about shopping at the supermarket, use food vocabulary, simple quantities, prices, and needs, and create your own shopping list.",
+  { id: "a1-hero", level: "A1", number: 12, title: "Superhero Movie Night", iconName: "Music", objective: "Invite a friend to watch a movie, talk about heroes and powers, and accept or refuse an invitation.",
+    warmupQuestions: ["Do you like superhero movies?", "Who is your favorite hero?", "Do you watch movies at home or at the cinema?", "Can you fly? No? What power do you want?"],
+    vocabulary: [
+      { word: "Movie", phonetics: "/ˈmuː.vi/", meaning: "A film you watch", example: "The movie starts at eight." },
+      { word: "Hero", phonetics: "/ˈhɪr.oʊ/", meaning: "A brave person who helps people", example: "The hero saves the city." },
+      { word: "Strong", phonetics: "/strɔːŋ/", meaning: "With a lot of power in the body", example: "He is very strong." },
+      { word: "Fast", phonetics: "/fæst/", meaning: "Quick; not slow", example: "She runs very fast." },
+      { word: "Fly", phonetics: "/flaɪ/", meaning: "To move in the air", example: "The hero can fly." },
+      { word: "Cinema", phonetics: "/ˈsɪn.ə.mə/", meaning: "A place to watch movies", example: "Let's go to the cinema." },
+      { word: "Popcorn", phonetics: "/ˈpɑːp.kɔːrn/", meaning: "A snack for movies", example: "I love popcorn." },
+      { word: "Save", phonetics: "/seɪv/", meaning: "To help someone in danger", example: "The hero saves the people." }
+    ],
+    expressions: [
+      { phrase: "Do you want to watch a movie?", meaning: "Invite a friend", example: "Do you want to watch a movie tonight?" },
+      { phrase: "Let's go!", meaning: "Accept an invitation with energy", example: "A superhero movie? Let's go!" },
+      { phrase: "Sorry, I can't tonight.", meaning: "Refuse politely", example: "Sorry, I can't tonight. Tomorrow?" },
+      { phrase: "He can fly!", meaning: "Talk about a power", example: "Look! He can fly!" },
+      { phrase: "That was amazing!", meaning: "Say a movie was great", example: "That was amazing!" }
+    ],
+    listeningScript: "Tonight is movie night with my friends. We go to the cinema to watch a superhero movie. I buy popcorn and juice. In the movie, the hero is strong and fast. He can fly over the city. A bad man wants to hurt the people, but the hero saves everyone. My friends and I cheer and clap. The movie is exciting and funny. After the movie, we eat pizza and talk about our favorite heroes. I want to be strong like a hero, but first, I need more popcorn.",
+    listeningQuestions: [
+      { q: "Where do they watch the movie?", options: ["At home", "At the cinema", "At school"], answer: "At the cinema" },
+      { q: "What can the hero do?", options: ["Fly", "Swim", "Cook"], answer: "Fly" },
+      { q: "What do they eat after the movie?", options: ["Cake", "Pizza", "Soup"], answer: "Pizza" }
+    ],
+    speakingPrompt: "Invite a friend to a movie: say the movie, the time, and one power of the hero. Example: Do you want to watch a superhero movie tonight? It starts at eight. The hero is strong and he can fly. Let's go!"
+  },
+  { id: "a1-l7", level: "A1", number: 13, title: "At the Supermarket", iconName: "ShoppingBag", objective: "Talk about shopping at the supermarket, use food vocabulary, simple quantities, prices, and needs, and create your own shopping list.",
     warmupQuestions: ["Do you like going to the supermarket?", "What do you usually buy at the supermarket?", "Do you use a shopping list?", "What food do you always have at home?"],
     vocabulary: [
       { word: "Supermarket", phonetics: "/ˈsuː.pɚˌmɑːr.kɪt/", meaning: "A place where people buy food and other things", example: "Today, I go to the supermarket." },
@@ -1249,7 +1411,34 @@ const LESSON_BLUEPRINTS = [
     ],
     speakingPrompt: "Create your supermarket trip and talk about it: the store, the things you need, fruit you want to buy, something cheap, something expensive, and something you do not need. Example: Today, I go to the supermarket. I have a shopping list. I need milk, bread, eggs, rice, and apples. I buy four apples."
   },
-  { id: "a1-l8", level: "A1", number: 8, title: "Talking About Family and Friends", iconName: "Heart", objective: "Talk about family and friends, describe people with simple adjectives, say what people like doing, and explain why relationships are important.",
+  { id: "a1-numbers", level: "A1", number: 14, title: "The Numbers Game", iconName: "ShoppingBag", objective: "Say numbers and colors, name shapes, and follow simple game instructions.",
+    warmupQuestions: ["Can you count to ten in English?", "What is your favorite color?", "Do you like games?", "Red light or green light?"],
+    vocabulary: [
+      { word: "Number", phonetics: "/ˈnʌm.bɚ/", meaning: "One, two, three are numbers", example: "My favorite number is seven." },
+      { word: "Red", phonetics: "/red/", meaning: "The color of a tomato", example: "Stop at the red light." },
+      { word: "Green", phonetics: "/ɡriːn/", meaning: "The color of trees", example: "Go at the green light." },
+      { word: "Circle", phonetics: "/ˈsɝː.kəl/", meaning: "A round shape", example: "Draw a circle." },
+      { word: "Square", phonetics: "/skwer/", meaning: "A shape with four equal sides", example: "The box is a square." },
+      { word: "Game", phonetics: "/ɡeɪm/", meaning: "Something fun you play", example: "This game is easy." },
+      { word: "Win", phonetics: "/wɪn/", meaning: "To be first in a game", example: "I want to win!" },
+      { word: "Turn", phonetics: "/tɝːn/", meaning: "Your time to play", example: "Now it's your turn." }
+    ],
+    expressions: [
+      { phrase: "One, two, three, go!", meaning: "Start a game", example: "One, two, three, go!" },
+      { phrase: "Stop!", meaning: "Tell someone not to move", example: "Red light — stop!" },
+      { phrase: "It's your turn.", meaning: "Tell a friend to play", example: "Now it's your turn." },
+      { phrase: "I win!", meaning: "Celebrate winning", example: "Yes! I win!" },
+      { phrase: "Good game!", meaning: "Be nice after a game", example: "Good game, my friend!" }
+    ],
+    listeningScript: "Today we play a numbers game at school. The teacher says numbers and colors. When she says 'green', we walk. When she says 'red', we stop. One, two, three — go! I walk fast, but then I hear 'Stop!' I stop like a statue. My friend Ana draws a circle and a square on the board. We count together: one, two, three, four, five. Ana wins the game, and we clap for her. It is a simple game, but we laugh a lot. Numbers and colors are easy and fun.",
+    listeningQuestions: [
+      { q: "What do they do at 'green'?", options: ["Stop", "Walk", "Sit"], answer: "Walk" },
+      { q: "What does Ana draw?", options: ["A house", "A circle and a square", "A dog"], answer: "A circle and a square" },
+      { q: "Who wins the game?", options: ["The teacher", "Ana", "Nobody"], answer: "Ana" }
+    ],
+    speakingPrompt: "Play teacher: count from one to ten, say three colors, and give two game instructions. Example: One, two, three, four, five, six, seven, eight, nine, ten. Red, green, blue. Go! Stop! It's your turn."
+  },
+  { id: "a1-l8", level: "A1", number: 15, title: "Talking About Family and Friends", iconName: "Heart", objective: "Talk about family and friends, describe people with simple adjectives, say what people like doing, and explain why relationships are important.",
     warmupQuestions: ["Do you have a big family or a small family?", "Who do you live with?", "Do you have a best friend?", "What do you like doing with your family or friends?"],
     vocabulary: [
       { word: "Family", phonetics: "/ˈfæm.əl.i/", meaning: "People related to you, like mother, father, brother, or sister", example: "I have a small family." },
@@ -1276,7 +1465,34 @@ const LESSON_BLUEPRINTS = [
     ],
     speakingPrompt: "Talk about people you love: choose one person in your family and one friend. Say who they are, what they are like, what they like, and what you like doing together. Example: My mother is kind. She likes cooking. My best friend is Ana. She is friendly and smart. We like going to cafés together."
   },
-  { id: "a1-l9", level: "A1", number: 9, title: "My Hotel Room", iconName: "Home", objective: "Describe a hotel, its location, and a hotel room, use There is to talk about things in a room, and talk about your own hotel room.",
+  { id: "a1-feelings", level: "A1", number: 16, title: "How Do You Feel Today?", iconName: "Heart", objective: "Talk about feelings, describe people in your family, and say how you feel today.",
+    warmupQuestions: ["How do you feel today?", "What makes you happy?", "Is your mother calm or funny?", "Do you feel tired today?"],
+    vocabulary: [
+      { word: "Happy", phonetics: "/ˈhæp.i/", meaning: "Feeling good and smiling", example: "I feel happy today." },
+      { word: "Sad", phonetics: "/sæd/", meaning: "Not happy; wanting to cry", example: "She feels sad sometimes." },
+      { word: "Angry", phonetics: "/ˈæŋ.ɡri/", meaning: "Feeling mad about something", example: "He is angry at the traffic." },
+      { word: "Afraid", phonetics: "/əˈfreɪd/", meaning: "Feeling fear", example: "I am afraid of spiders." },
+      { word: "Calm", phonetics: "/kɑːm/", meaning: "Quiet and relaxed", example: "My mother is calm." },
+      { word: "Feel", phonetics: "/fiːl/", meaning: "To have an emotion", example: "I feel tired today." },
+      { word: "Smile", phonetics: "/smaɪl/", meaning: "To show happiness on your face", example: "She has a big smile." },
+      { word: "Hug", phonetics: "/hʌɡ/", meaning: "To hold someone with your arms", example: "I hug my daughter." }
+    ],
+    expressions: [
+      { phrase: "How do you feel today?", meaning: "Ask about feelings", example: "How do you feel today? — I feel happy." },
+      { phrase: "I feel happy.", meaning: "Say your emotion", example: "I feel happy today." },
+      { phrase: "I'm a little tired.", meaning: "Say you need rest", example: "I'm a little tired today." },
+      { phrase: "Don't be sad.", meaning: "Comfort a friend", example: "Don't be sad. I'm here." },
+      { phrase: "I love my family.", meaning: "Talk about family love", example: "I love my family very much." }
+    ],
+    listeningScript: "Inside my head, there are many feelings. Sometimes I feel happy and I smile all day. Sometimes I feel sad and I want a hug. My mother is calm. She talks slowly and helps me. My father is funny. He makes jokes and we laugh together. My sister is brave. She is not afraid of anything. Today I feel a little tired, but also happy. I hug my family and we eat dinner together. Feelings are like colors in our life. Every feeling is important.",
+    listeningQuestions: [
+      { q: "How is the mother?", options: ["Angry", "Calm", "Afraid"], answer: "Calm" },
+      { q: "How does the person feel today?", options: ["Sad and angry", "Tired but happy", "Afraid"], answer: "Tired but happy" },
+      { q: "What does the father do?", options: ["Makes jokes", "Cooks soup", "Sleeps all day"], answer: "Makes jokes" }
+    ],
+    speakingPrompt: "Talk about feelings: say how you feel today, describe two people in your family, and say what makes you happy. Example: I feel happy today. My mother is calm. My father is funny. Music makes me happy."
+  },
+  { id: "a1-l9", level: "A1", number: 17, title: "My Hotel Room", iconName: "Home", objective: "Describe a hotel, its location, and a hotel room, use There is to talk about things in a room, and talk about your own hotel room.",
     warmupQuestions: ["Do you like staying at hotels?", "When do people stay at a hotel?", "What things can you find in a hotel room?", "Do you prefer a big room or a small room?"],
     vocabulary: [
       { word: "Hotel", phonetics: "/hoʊˈtel/", meaning: "A place where people sleep when they travel", example: "Today, I arrive at a hotel." },
@@ -1303,7 +1519,34 @@ const LESSON_BLUEPRINTS = [
     ],
     speakingPrompt: "Imagine you are staying at a hotel. Describe your room: the hotel location, the floor, what the room is like, things in the room, and what you can see from the window. Example: The hotel is in the city center. My room is on the second floor. The room is small, but comfortable. There is a bed. There is a bathroom."
   },
-  { id: "a1-l10", level: "A1", number: 10, title: "Going to the Doctor: Simple Problems", iconName: "Heart", objective: "Talk about simple health problems, say how you feel, describe basic symptoms, and understand simple advice from a doctor.",
+  { id: "a1-galaxy", level: "A1", number: 18, title: "A Trip to a Galaxy Far Away", iconName: "Plane", objective: "Talk about a trip, describe the weather, take photos, and ask for help in a new place.",
+    warmupQuestions: ["Do you like trips?", "Is it sunny or cold today?", "Do you take photos on trips?", "Do you want to visit space?"],
+    vocabulary: [
+      { word: "Trip", phonetics: "/trɪp/", meaning: "Travel to a place", example: "My trip is in January." },
+      { word: "Sunny", phonetics: "/ˈsʌn.i/", meaning: "With a lot of sun", example: "It is sunny today." },
+      { word: "Planet", phonetics: "/ˈplæn.ɪt/", meaning: "A big world in space, like Earth", example: "The planet is blue." },
+      { word: "Spaceship", phonetics: "/ˈspeɪs.ʃɪp/", meaning: "A vehicle to travel in space", example: "The spaceship is fast." },
+      { word: "Star", phonetics: "/stɑːr/", meaning: "A bright point of light in the night sky", example: "I see a star." },
+      { word: "Photo", phonetics: "/ˈfoʊ.t̬oʊ/", meaning: "A picture from a camera or phone", example: "Take a photo, please." },
+      { word: "Robot", phonetics: "/ˈroʊ.bɑːt/", meaning: "A machine that moves and helps", example: "The robot is my friend." },
+      { word: "Brave", phonetics: "/breɪv/", meaning: "Not afraid", example: "The pilot is brave." }
+    ],
+    expressions: [
+      { phrase: "It's sunny today.", meaning: "Talk about the weather", example: "It's sunny today. Perfect for a trip!" },
+      { phrase: "Excuse me, where is...?", meaning: "Ask for help in a new place", example: "Excuse me, where is the station?" },
+      { phrase: "Take a photo, please.", meaning: "Ask for a photo", example: "Take a photo, please!" },
+      { phrase: "Good luck on your trip!", meaning: "Wish someone a good trip", example: "Good luck on your trip!" },
+      { phrase: "What a trip!", meaning: "React to an amazing trip", example: "What a trip!" }
+    ],
+    listeningScript: "I am on a trip to a galaxy far away. My spaceship is small but fast. My friend is a little robot. He is funny and helps me every day. We visit a blue planet. It is sunny and warm there. I take photos of the stars and the mountains. The people on the planet are kind. They give us food and water. At night, I look at the sky and smile. I miss my home, but this trip is amazing. Space is big, beautiful, and full of friends.",
+    listeningQuestions: [
+      { q: "Who travels with the person?", options: ["A little robot", "A dog", "A teacher"], answer: "A little robot" },
+      { q: "What color is the planet?", options: ["Red", "Blue", "Green"], answer: "Blue" },
+      { q: "How is the weather on the planet?", options: ["Cold and rainy", "Sunny and warm", "Very dark"], answer: "Sunny and warm" }
+    ],
+    speakingPrompt: "Describe a dream trip: say where you go, the weather, who goes with you, and what you take photos of. Example: I go on a trip to a blue planet. It is sunny and warm. My robot friend goes with me. I take photos of the stars."
+  },
+  { id: "a1-l10", level: "A1", number: 19, title: "Going to the Doctor: Simple Problems", iconName: "Heart", objective: "Talk about simple health problems, say how you feel, describe basic symptoms, and understand simple advice from a doctor.",
     warmupQuestions: ["Do you often feel tired?", "What do you do when you have a headache?", "Do you drink water when you feel sick?", "Is going to the doctor easy or difficult for you?"],
     vocabulary: [
       { word: "Doctor", phonetics: "/ˈdɑːk.tɚ/", meaning: "A person who helps sick people", example: "So I go to the doctor." },
@@ -1329,6 +1572,33 @@ const LESSON_BLUEPRINTS = [
       { q: "How does the person feel after some hours?", options: ["A little better", "Very angry", "Very hungry"], answer: "A little better" }
     ],
     speakingPrompt: "Imagine you feel sick. Describe your problem and what you need: how you feel, two problems, what you drink, what you need, and who helps you. Example: I do not feel very well. I have a headache. My throat hurts. I drink water. I need rest. The doctor helps me."
+  },
+  { id: "a1-magic", level: "A1", number: 20, title: "A Magic School Day", iconName: "Home", objective: "Review the A1 level in a magic school: introduce yourself, talk about abilities, animals, and objects.",
+    warmupQuestions: ["Do you like magic stories?", "Can you ride a bike?", "What animal do you like?", "Are you brave or calm?"],
+    vocabulary: [
+      { word: "Magic", phonetics: "/ˈmædʒ.ɪk/", meaning: "Special power in stories", example: "Magic is fun." },
+      { word: "Owl", phonetics: "/aʊl/", meaning: "A bird that flies at night", example: "The owl is wise." },
+      { word: "Wand", phonetics: "/wɑːnd/", meaning: "A small stick for magic", example: "She has a magic wand." },
+      { word: "School", phonetics: "/skuːl/", meaning: "A place where students learn", example: "My school is big." },
+      { word: "Brave", phonetics: "/breɪv/", meaning: "Not afraid", example: "You are brave!" },
+      { word: "Smart", phonetics: "/smɑːrt/", meaning: "Good at learning and thinking", example: "He is smart and kind." },
+      { word: "Welcome", phonetics: "/ˈwel.kəm/", meaning: "A word to greet someone new", example: "Welcome to our school!" },
+      { word: "Dream", phonetics: "/driːm/", meaning: "Something you want very much", example: "My dream is to speak English." }
+    ],
+    expressions: [
+      { phrase: "Welcome to our school!", meaning: "Greet a new student", example: "Welcome to our school!" },
+      { phrase: "I can speak English.", meaning: "Say your new ability", example: "Now I can speak English!" },
+      { phrase: "This is my owl.", meaning: "Talk about an animal friend", example: "This is my owl. She is wise." },
+      { phrase: "You are brave and smart.", meaning: "Praise a friend", example: "You are brave and smart!" },
+      { phrase: "My dream is coming true.", meaning: "Talk about a dream", example: "My dream is coming true." }
+    ],
+    listeningScript: "Today is my first day at a magic school. The school is a big castle near a lake. A teacher says, 'Welcome to our school!' I meet new friends from many cities. I have a small owl. She is wise and quiet. In class, we learn magic words in English. I can say my name, talk about my family, and ask for coffee. I am brave and smart. At night, we eat together in a big hall with candles. My dream is coming true: I speak English and I have magic friends.",
+    listeningQuestions: [
+      { q: "Where is the magic school?", options: ["Near a lake", "In a city center", "On a planet"], answer: "Near a lake" },
+      { q: "What animal does the person have?", options: ["A cat", "An owl", "A dragon"], answer: "An owl" },
+      { q: "What is the person's dream?", options: ["To fly", "To speak English", "To cook"], answer: "To speak English" }
+    ],
+    speakingPrompt: "Celebrate your A1: introduce yourself, say three things you can do in English now, and say your dream. Example: Hi, I'm Bruno. I can introduce myself, order coffee, and talk about my family. My dream is to travel and speak English with the world."
   },
   // A2 (10 Lessons)
   { id: "a2-l1", level: "A2", number: 11, title: "Talking About Past Weekends", iconName: "Coffee", objective: "Use past tense naturally to share stories about your weekend.",
@@ -2068,7 +2338,7 @@ const INITIAL_STUDENTS = [
     level: "A1",
     pin: "",
     activeLessonId: "a1-l1",
-    unlockedLessons: ["a1-l1", "a1-l2"],
+    unlockedLessons: ["a1-l1", "a1-friends"],
     completedLessons: [],
     lessonGrades: {},
     homeworkLessons: ["a1-l1"],
@@ -2967,7 +3237,7 @@ export default function App() {
   );
 
   const getStudentUnlockedSet = (studentObj) => {
-    if (!studentObj) return new Set(["a1-l1", "a1-l2"]);
+    if (!studentObj) return new Set(["a1-l1", "a1-friends"]);
     if (Array.isArray(studentObj.unlockedLessons)) {
       return new Set(studentObj.unlockedLessons);
     }
@@ -5198,7 +5468,7 @@ export default function App() {
                                   {stu.xp || 0} XP (Level {getLevel(stu.xp).level} {getLevel(stu.xp).title}) • {currentWeeklyXp(stu)} XP this week •{" "}
                                   {getStreakState(stu).streak}d streak • {getStreakState(stu).freezes} freezes •{" "}
                                   {getBadges(stu, LESSONS).filter((b) => b.earned).length} badges •{" "}
-                                  <strong>{completedCount}/50</strong> lessons completed •{" "}
+                                  <strong>{completedCount}/{LESSONS.length}</strong> lessons completed •{" "}
                                   {(stu.unlockedLessons || []).length} unlocked •{" "}
                                   {(stu.submissions || []).length} voice recordings
                                 </p>
@@ -5319,7 +5589,7 @@ export default function App() {
                         Total Lessons Completed
                       </p>
                       <p className="text-lg font-black text-emerald-700 mt-0.5">
-                        {completedSet.size} / 50 Lessons
+                        {completedSet.size} / {LESSONS.length} Lessons
                       </p>
                     </div>
                     <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-200">
@@ -6270,7 +6540,7 @@ export default function App() {
               <div className="bg-white rounded-3xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4">
                 <div className="flex items-center justify-between">
                   <h3 className="font-black text-sm text-[#0E234B]">Curriculum (A1 – C1)</h3>
-                  <span className="text-xs font-bold text-slate-400">50 Lessons</span>
+                  <span className="text-xs font-bold text-slate-400">{LESSONS.length} Lessons</span>
                 </div>
 
                 <div className="grid grid-cols-5 gap-1.5">
