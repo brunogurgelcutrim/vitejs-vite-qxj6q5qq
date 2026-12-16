@@ -82,7 +82,6 @@ const Star = ({ className = "" }) => (<SvgIcon className={className}><polygon po
 const Pin = ({ className = "" }) => (<SvgIcon className={className}><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1z"/></SvgIcon>);
 const Radio = ({ className = "" }) => (<SvgIcon className={className}><path d="M4.9 19.1C1 15.2 1 8.8 4.9 4.9"/><path d="M7.8 16.2c-2.3-2.3-2.3-6.1 0-8.5"/><circle cx="12" cy="12" r="2"/><path d="M16.2 7.8c2.3 2.3 2.3 6.1 0 8.5"/><path d="M19.1 4.9C23 8.8 23 15.1 19.1 19"/></SvgIcon>);
 const FileBadge = ({ className = "" }) => (<SvgIcon className={className}><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><circle cx="12" cy="14" r="3"/><path d="m10.5 16.5-1 4 2.5-1.5 2.5 1.5-1-4"/></SvgIcon>);
-const Layers = ({ className = "" }) => (<SvgIcon className={className}><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"/><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65"/><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65"/></SvgIcon>);
 const Bell = ({ className = "" }) => (<SvgIcon className={className}><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></SvgIcon>);
 const Snowflake = ({ className = "" }) => (<SvgIcon className={className}><path d="M12 2v20"/><path d="m4 6 16 12"/><path d="m20 6-16 12"/><path d="m8 4 4 3 4-3"/><path d="m8 20 4-3 4 3"/></SvgIcon>);
 const SunIcon = ({ className = "" }) => (<SvgIcon className={className}><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></SvgIcon>);
@@ -3233,8 +3232,6 @@ export default function App() {
   const [showChangePassModal, setShowChangePassModal] = useState(false);
   const [showCertificateModal, setShowCertificateModal] = useState(false);
   const [certificateLevel, setCertificateLevel] = useState("A1");
-  const [flashcardIndex, setFlashcardIndex] = useState(0);
-  const [flashcardFlipped, setFlashcardFlipped] = useState(false);
   const [newGeminiKeyDraft, setNewGeminiKeyDraft] = useState("");
   const [cachedAudioKeys, setCachedAudioKeys] = useState({});
 
@@ -3278,8 +3275,6 @@ export default function App() {
     setSelectedWarmupIdx(0);
     setSelectedVocabIdx(0);
     setSelectedExprIdx(0);
-    setFlashcardIndex(0);
-    setFlashcardFlipped(false);
     setPersonalExpandedIdx(0);
     setShadowExpandedIdx(0);
     setQuizSelections({});
@@ -4268,7 +4263,7 @@ export default function App() {
     setIsTeacherRecording(false);
   };
 
-  // Teacher Bruno Voice Feedback Recorder for Any Question / Activity (Quiz, Draft, Flashcard, Roleplay)
+  // Teacher Bruno Voice Feedback Recorder for Any Question / Activity (Quiz, Draft, Roleplay)
   const handleStartTeacherActivityReply = async (activityId, targetStudentId = activeStudent.id) => {
     setReplyingActivityId(activityId);
     try {
@@ -6045,7 +6040,7 @@ export default function App() {
                     </h4>
                     {(activeStudent.activityLog || []).length === 0 ? (
                       <p className="text-xs text-slate-500 bg-slate-50 p-4 rounded-2xl border border-slate-200">
-                        As {activeStudent.name} answers quizzes, writes drafts, flips flashcards, or records audio, every action will appear here in real time.
+                        As {activeStudent.name} answers quizzes, writes drafts, or records audio, every action will appear here in real time.
                       </p>
                     ) : (
                       <div className="max-h-72 overflow-y-auto border border-slate-200 rounded-2xl divide-y divide-slate-100 bg-slate-50">
@@ -7278,7 +7273,6 @@ export default function App() {
                         { id: "roleplay", label: "🎭 Live AI Role-Play" },
                         { id: "speed", label: "⚡ 15s Speed Challenge" },
                         { id: "shadowing", label: "🎵 Shadowing Lab" },
-                        { id: "flashcards", label: "🗂️ Smart Flashcards" },
                         {
                           id: "fixit",
                           label: `🔁 Review Corrections (${dueReviewItems(activeStudent).length} due)`
@@ -7592,116 +7586,6 @@ export default function App() {
                           );
                         })}
                       </div>
-                      );
-                    })()}
-
-                    {/* MODE 4B: INTERACTIVE VOCABULARY & EXPRESSION FLASHCARDS */}
-                    {studioMode === "flashcards" && (() => {
-                      const deck = [
-                        ...(currentLesson.vocabulary || []).map((v) => ({
-                          type: "Vocabulary",
-                          front: v.word,
-                          phonetics: v.phonetics,
-                          back: v.meaning,
-                          example: v.example
-                        })),
-                        ...(currentLesson.expressions || []).map((e) => ({
-                          type: "Native Expression",
-                          front: e.phrase,
-                          phonetics: "",
-                          back: e.meaning,
-                          example: e.example
-                        }))
-                      ];
-                      const card = deck[flashcardIndex % Math.max(1, deck.length)] || deck[0];
-                      return (
-                        <div className="space-y-4">
-                          <div className="flex items-center justify-between text-xs font-extrabold text-slate-500">
-                            <span className="inline-flex items-center gap-1.5 text-[#0E234B]">
-                              <Layers className="w-4 h-4" /> Lesson {currentLesson.number} Active Recall Deck
-                            </span>
-                            <span>
-                              Card {(flashcardIndex % deck.length) + 1} of {deck.length}
-                            </span>
-                          </div>
-
-                          <div
-                            onClick={() => setFlashcardFlipped(!flashcardFlipped)}
-                            className={`cursor-pointer rounded-3xl p-6 sm:p-8 min-h-[210px] flex flex-col items-center justify-center text-center border-2 transition-all shadow-sm ${
-                              flashcardFlipped
-                                ? "bg-white border-[#0E234B] text-slate-800"
-                                : "bg-gradient-to-br from-[#0E234B] to-[#14336B] border-[#0E234B] text-white"
-                            }`}
-                          >
-                            <span
-                              className={`text-[10px] font-black uppercase tracking-widest px-3 py-1 rounded-full mb-3 ${
-                                flashcardFlipped
-                                  ? "bg-[#FFC72C] text-[#0E234B]"
-                                  : "bg-white/15 text-[#FFC72C]"
-                              }`}
-                            >
-                              {flashcardFlipped ? "Meaning & Example" : `${card.type} • Tap to Flip`}
-                            </span>
-
-                            {!flashcardFlipped ? (
-                              <>
-                                <h4 className="text-xl sm:text-2xl font-black">{card.front}</h4>
-                                {card.phonetics && (
-                                  <p className="text-xs font-mono text-blue-200 mt-1">{card.phonetics}</p>
-                                )}
-                              </>
-                            ) : (
-                              <div className="space-y-2 max-w-md">
-                                <p className="text-sm sm:text-base font-extrabold text-[#0E234B]">
-                                  {card.back}
-                                </p>
-                                <p className="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-200">
-                                  "{card.example}"
-                                </p>
-                              </div>
-                            )}
-                          </div>
-
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <button
-                              type="button"
-                              onClick={() => playNaturalVoice(`${card.front}. ${card.example}`, "fc-tts")}
-                              className="px-4 py-2.5 rounded-xl bg-[#0E234B] text-[#FFC72C] text-xs font-extrabold inline-flex items-center gap-1.5"
-                            >
-                              <Volume2 className="w-3.5 h-3.5" /> Hear Pronunciation (AI)
-                            </button>
-
-                            <div className="flex items-center gap-2">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  awardStudentXp(15, "Mastered Flashcard!", {
-                                    type: "flashcard",
-                                    lessonId: currentLesson.id,
-                                    title: `Mastered Flashcard: ${card.front}`,
-                                    detail: card.back
-                                  });
-                                  setFlashcardFlipped(false);
-                                  setFlashcardIndex((prev) => (prev + 1) % deck.length);
-                                }}
-                                className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold"
-                              >
-                                Next Card →
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  awardStudentXp(15, "Mastered Flashcard!");
-                                  setFlashcardFlipped(false);
-                                  setFlashcardIndex((prev) => (prev + 1) % deck.length);
-                                }}
-                                className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold"
-                              >
-                                Got It! (+15 XP)
-                              </button>
-                            </div>
-                          </div>
-                        </div>
                       );
                     })()}
 
