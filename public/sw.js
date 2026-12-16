@@ -1,4 +1,4 @@
-const CACHE = "teacher-bruno-v1";
+const CACHE = "teacher-bruno-v2";
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(["/", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png"])).then(() => self.skipWaiting()));
 });
