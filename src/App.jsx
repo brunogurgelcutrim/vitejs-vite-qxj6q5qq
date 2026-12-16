@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import ListeningPlayer from "./ListeningPlayer.jsx";
+import TeacherClassroom from "./TeacherClassroom.jsx";
 import {
   PROFILE_QUESTIONS,
   profileAnsweredCount,
@@ -3546,7 +3547,7 @@ export default function App() {
     const out = { ...remote };
     const keys = new Set([...Object.keys(local), ...Object.keys(remote)]);
     keys.forEach((k) => {
-      if (["submissions", "activityLog", "mistakeBank", "reviewItems"].includes(k)) {
+      if (["submissions", "activityLog", "mistakeBank", "reviewItems", "teacherNotes"].includes(k)) {
         out[k] = mergeArrayById(b[k], local[k], remote[k]);
       } else if (["unlockedLessons", "completedLessons", "homeworkLessons"].includes(k)) {
         out[k] = Array.from(new Set([...(remote[k] || []), ...(local[k] || [])]));
@@ -5307,6 +5308,7 @@ export default function App() {
 
               <div className="flex overflow-x-auto pb-1 sm:pb-0 gap-2">
                 {[
+                  { id: "classroom", label: "🎓 Área do Professor" },
                   { id: "students", label: "Students & Info" },
                   { id: "progress", label: "Student Progress" },
                   { id: "lessons", label: "Unlock Lessons (A1–C1)" },
@@ -5327,6 +5329,19 @@ export default function App() {
                 ))}
               </div>
             </div>
+
+            {teacherSubTab === "classroom" && (
+              <TeacherClassroom
+                students={students}
+                activeStudent={activeStudent}
+                onSelectStudent={setSelectedStudentId}
+                lessons={LESSONS}
+                onUpdateStudent={(updated) => {
+                  setStudents((prev) => prev.map((x) => (x.id === updated.id ? updated : x)));
+                  persistStudentToCloud(updated);
+                }}
+              />
+            )}
 
             {teacherSubTab === "students" && (
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
