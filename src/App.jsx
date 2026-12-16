@@ -843,7 +843,7 @@ const evaluateStudentAudioWithGemini = async (audioBlob, promptQuestion, level =
     const base64Audio = await blobToBase64(wavBlob);
     const mimeType = wavBlob.type || "audio/wav";
     const lessonLine = lessonContext
-      ? `\nLESSON CONTEXT (grade ONLY against this lesson): "${lessonContext.title}" (${lessonContext.level}). Objective: ${lessonContext.objective || ""} Target vocabulary: ${(lessonContext.vocabulary || []).join(", ")}. Target expressions: ${(lessonContext.expressions || []).join(" | ")}. Speaking mission: ${lessonContext.speakingPrompt || ""}`
+      ? `\nLESSON BACKGROUND (context ONLY — never a grading requirement): "${lessonContext.title}" (${lessonContext.level}). The lesson also covers: ${(lessonContext.vocabulary || []).join(", ")}. This background must NEVER lower the score: the student is NOT required to use this vocabulary, these expressions, the lesson objective, or the speaking mission unless the exact question above asks for them.`
       : "";
     const systemPrompt = mode === "shadow"
       ? `The ${level} student is SHADOWING this exact sentence: "${promptQuestion}". Grade how accurately and naturally they repeated it: exact words, rhythm, linking, intonation, fluency.
@@ -861,15 +861,21 @@ Return ONLY JSON:
 - "whatWentWell": 1 short encouraging sentence, specific
 - "feedback": 1-2 short sentences: whether the pattern landed, and the main fix if not
 - "correctedSentence": natural improved version of their sentence`
-      : `Grade this ${level} student's spoken English answer to: "${promptQuestion}".${lessonLine}
-Criteria: relevance to THIS lesson's mission, natural use of this lesson's target vocabulary/expressions, clarity, grammar, naturalness. Do not reward content from a different lesson topic.
+      : `Grade this ${level} student's spoken English answer to this EXACT question/prompt: "${promptQuestion}".${lessonLine}
+QUESTION LOCK — the single most important rule:
+- Judge ONLY whether the student answered THIS exact question, and how correct, clear and natural their English was in THAT answer.
+- NEVER require content from another part of the lesson (mission, objective, target vocabulary/expressions, ordering, prices, role-play) unless this exact question asks for it. Missing lesson content is NOT an error and must never lower the score or appear as a correction.
+- A correct, natural answer to the question scores 90-100, even if it is short ("Yes, I do.") and even if it uses none of the lesson vocabulary.
+- Calibration example: question "Do you like coffee shops?" + answer "I love coffee shops. I think they're great." = CORRECT, score 95-100, NO correction. It is WRONG to correct it into "I'd like a coffee, please. How much is it?" — that answers a different question the student was never asked.
+- Correct ONLY real English errors or intelligibility problems inside the answer the student actually gave. Never invent a correction for a correct answer.
+- Only if the answer truly does not address the question at all may relevance lower the score — and then feedback must point back to THIS question, not to the lesson mission.
 Return ONLY JSON:
-- "score": 0-100 (lesson relevance + target language use + clarity, grammar, naturalness)
+- "score": 0-100 (answered THIS question + clarity, grammar, naturalness of the answer given)
 - "transcript": exact words spoken
 - "whatWentWell": 1 short encouraging sentence, specific
-- "feedback": 1-2 short sentences: ONLY the single most important fix (what most blocks understanding, or this lesson's target) and how to say it better. Never list many errors.
-- "focusCorrections": array of AT MOST 2 short corrections, priority order, each like "Say 'I went' (not 'I go yesterday')". Empty array if already natural.
-- "correctedSentence": natural improved version of their idea, easy to repeat (the model to shadow before re-recording)`;
+- "feedback": 1-2 short sentences. If the answer was correct and natural, say so warmly and optionally suggest one small way to expand it. If there is a real error, give ONLY the single most important fix. Never list many errors, never mention missing lesson/mission content.
+- "focusCorrections": array of AT MOST 2 short corrections for REAL errors in their answer, each like "Say 'I went' (not 'I go yesterday')". Empty array if the answer was already correct and natural.
+- "correctedSentence": a natural version of THE STUDENT'S OWN answer to THIS question (same meaning, same content) — never a different sentence about another topic. If their answer was already natural, return it as-is or with only a tiny polish.`;
 
     const modelsToTry = ["gemini-3.5-flash-lite", "gemini-3-flash-preview"];
     for (const modelId of modelsToTry) {
@@ -939,12 +945,13 @@ const evaluateWrittenDraftWithGemini = async (draftText, promptQuestion, level =
     };
   }
   try {
-    const prompt = `You are Teacher Bruno, a supportive English coach for a ${level} student. The student wrote a draft response to: "${promptQuestion}".${lessonContext ? `\nLESSON CONTEXT (grade ONLY against this lesson): "${lessonContext.title}". Objective: ${lessonContext.objective || ""} Target vocabulary: ${(lessonContext.vocabulary || []).join(", ")}. Target expressions: ${(lessonContext.expressions || []).join(" | ")}. Reward natural use of this lesson's language; do not reward another topic.` : ""}
+    const prompt = `You are Teacher Bruno, a supportive English coach for a ${level} student. The student wrote a draft response to this EXACT question/prompt: "${promptQuestion}".${lessonContext ? `\nLESSON BACKGROUND (context only, never a requirement): "${lessonContext.title}". The student is NOT required to use the lesson objective, mission, vocabulary or expressions unless the exact question asks for them; missing lesson content must never lower the score.` : ""}
+QUESTION LOCK: judge ONLY whether the draft answers THIS exact question and how correct, clear and natural the English is. A correct, natural answer scores 90-100 even if short. Correct only real errors in what they wrote; never invent a correction or demand content from another part of the lesson.
 Student's draft: "${draftText}"
 Return ONLY valid JSON with keys:
-- "score": number 0-100
-- "feedback": 2 short, encouraging sentences correcting any grammar or vocabulary issues
-- "upgradedVersion": a natural, native-sounding version of their draft at ${level}–B1 level.`;
+- "score": number 0-100 (answered THIS question + clarity, grammar, naturalness)
+- "feedback": 2 short, encouraging sentences; fix only real grammar/vocabulary errors, or praise and suggest one small expansion if already correct
+- "upgradedVersion": a natural, native-sounding version of THEIR OWN draft (same meaning and content) at ${level}–B1 level; if already natural, return it as-is or with a tiny polish.`;
 
     const res = await geminiGenerateWithRetry("gemini-3.5-flash-lite", {
           contents: [{ parts: [{ text: prompt }] }],
@@ -997,7 +1004,7 @@ ${historySummary}
 Listen carefully to the student's latest spoken audio reply. Return ONLY valid JSON with:
 - "studentTranscript": exact words the student spoke
 - "partnerReply": your natural, friendly 1-2 sentence in-character response continuing the conversation (include your clarification question or information-gap detail when appropriate)
-- "coachTip": 1–2 concrete sentences: a hint or prompt for self-correction first, then how they can say it even better using one target expression from this lesson.`;
+- "coachTip": 1–2 concrete sentences judging the student's reply ONLY against what your character just asked/said to them in this conversation. If their reply correctly and naturally answers you, praise it — never correct a correct reply or demand mission/vocabulary content they were not asked for in that turn. Only if there is a real error or they did not answer your question: a hint for self-correction first, then how to say THEIR OWN idea better.`;
 
     const res = await geminiGenerateWithRetry("gemini-3-flash-preview", {
           contents: [
