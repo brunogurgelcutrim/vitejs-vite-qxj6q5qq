@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
+import ListeningPlayer from "./ListeningPlayer.jsx";
 import {
   PROFILE_QUESTIONS,
   profileAnsweredCount,
@@ -7025,37 +7026,16 @@ export default function App() {
                         <Radio className="w-5 h-5" /> Active Listening Comprehension
                       </h3>
                       <p className="text-xs text-slate-500">
-                        Listen carefully at normal speed or 0.8x slow speed, then answer the comprehension questions.
+                        Play, pause, go back, tap the sound wave — white lines are the natural pauses. Turn on Shadowing to repeat sentence by sentence, then answer the questions.
                       </p>
                     </div>
-                    <div className="flex items-center gap-2">
-                      <button
-                        onClick={() => playNaturalVoice(currentLesson.listeningScript, "listen-normal", 1.0)}
-                        disabled={loadingAudioState?.id === "listen-normal"}
-                        className="px-4 py-2.5 rounded-xl bg-[#0E234B] text-[#FFC72C] text-xs font-extrabold flex items-center gap-1.5 disabled:opacity-80"
-                      >
-                        <Play className="w-4 h-4" />
-                        <span>
-                          {loadingAudioState?.id === "listen-normal"
-                            ? `Loading ${loadingAudioState.percent}%`
-                            : playingTextId === "listen-normal"
-                            ? "Playing..."
-                            : isAudioReady(currentLesson.listeningScript)
-                            ? "Play Audio (1.0x ⚡)"
-                            : "Play Audio (1.0x)"}
-                        </span>
-                      </button>
-                      <button
-                        onClick={() => playNaturalVoice(currentLesson.listeningScript, "listen-slow", 0.8)}
-                        disabled={loadingAudioState?.id === "listen-slow"}
-                        className="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-extrabold disabled:opacity-80"
-                      >
-                        {loadingAudioState?.id === "listen-slow"
-                          ? `${loadingAudioState.percent}%`
-                          : "0.8x Slow"}
-                      </button>
-                    </div>
                   </div>
+
+                  <ListeningPlayer
+                    key={currentLesson.id}
+                    script={currentLesson.listeningScript}
+                    loadAudio={() => fetchGeminiTtsUrl(currentLesson.listeningScript, selectedVoice)}
+                  />
 
                   <div className="space-y-4">
                     {currentLesson.listeningQuestions.map((lq, qIdx) => {
