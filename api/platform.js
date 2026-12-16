@@ -125,11 +125,25 @@ function verifySession(token) {
 }
 
 // ---------- Helpers ----------
-const normalizeName = (n) => String(n || "").trim().toLowerCase().replace(/\s+/g, " ");
+const normalizeName = (n) =>
+  String(n || "")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9 ]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 function nameMatches(storedName, typedName) {
   const stored = normalizeName(storedName);
   const typed = normalizeName(typedName);
-  return stored === typed || stored.split(" ")[0] === typed || typed.split(" ")[0] === stored;
+  if (!stored || !typed) return false;
+  return (
+    stored === typed ||
+    stored.split(" ")[0] === typed ||
+    typed.split(" ")[0] === stored ||
+    stored.split(" ")[0] === typed.split(" ")[0]
+  );
 }
 async function listStudents() {
   const res = await fsFetch(`/tb_students?pageSize=100`);
@@ -156,16 +170,27 @@ const leagueOf = (students) =>
 
 // Best-effort login throttling per warm instance (PINs are short).
 const loginAttempts = new Map();
+// Only FAILED logins count toward the throttle, and a successful login
+// clears the record — a legitimate student can never lock himself out
+// by logging in correctly many times (Handson incident, 15/12/2026).
 function loginThrottled(key) {
-  const now = Date.now();
-  const rec = loginAttempts.get(key) || { count: 0, first: now };
-  if (now - rec.first > 10 * 60 * 1000) {
-    loginAttempts.set(key, { count: 1, first: now });
+  const rec = loginAttempts.get(key);
+  if (!rec) return false;
+  if (Date.now() - rec.first > 10 * 60 * 1000) {
+    loginAttempts.delete(key);
     return false;
+  }
+  return rec.count > 20;
+}
+function recordLoginFailure(key) {
+  const now = Date.now();
+  const rec = loginAttempts.get(key);
+  if (!rec || now - rec.first > 10 * 60 * 1000) {
+    loginAttempts.set(key, { count: 1, first: now });
+    return;
   }
   rec.count += 1;
   loginAttempts.set(key, rec);
-  return rec.count > 20;
 }
 
 async function verifyTeacherToken(idToken) {
@@ -212,13 +237,22 @@ module.exports = async (req, res) => {
 
     if (action === "login") {
       const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0] || "unknown";
-      if (loginThrottled(`${ip}:${normalizeName(body.name)}`))
+      const throttleKey = `${ip}:${normalizeName(body.name)}`;
+      if (loginThrottled(throttleKey))
         return res.status(429).json({ error: "too-many-attempts" });
+      // Fresh server-side lookup on every login — never a cached list,
+      // so a registered student is never told he does not exist.
       const students = await listStudents();
       const stu = students.find((s) => nameMatches(s.name, body.name));
-      if (!stu) return res.status(404).json({ error: "name-not-found" });
-      if (stu.pin && String(body.pin || "").trim() !== String(stu.pin).trim())
+      if (!stu) {
+        recordLoginFailure(throttleKey);
+        return res.status(404).json({ error: "name-not-found" });
+      }
+      if (stu.pin && String(body.pin || "").trim() !== String(stu.pin).trim()) {
+        recordLoginFailure(throttleKey);
         return res.status(401).json({ error: "wrong-pin" });
+      }
+      loginAttempts.delete(throttleKey);
       return res.status(200).json({
         sessionToken: signSession(stu.id),
         student: publicStudent(stu),
