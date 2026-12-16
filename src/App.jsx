@@ -3550,7 +3550,24 @@ export default function App() {
       if (["submissions", "activityLog", "mistakeBank", "reviewItems", "teacherNotes"].includes(k)) {
         out[k] = mergeArrayById(b[k], local[k], remote[k]);
       } else if (["unlockedLessons", "completedLessons", "homeworkLessons"].includes(k)) {
-        out[k] = Array.from(new Set([...(remote[k] || []), ...(local[k] || [])]));
+        // 3-way set merge: additions from either side survive, but a
+        // REMOVAL vs baseline also wins — a plain union made the
+        // teacher's "Bloquear aula" silently revert (remote still had
+        // the lesson, so the union re-added it on every save/poll).
+        if (!Array.isArray(b[k])) {
+          out[k] = [...(local[k] || [])];
+        } else {
+          const baseSet = new Set(b[k]);
+          const localSet = new Set(local[k] || []);
+          const remoteSet = new Set(remote[k] || []);
+          const mergedSet = new Set(baseSet);
+          localSet.forEach((id) => { if (!baseSet.has(id)) mergedSet.add(id); });
+          remoteSet.forEach((id) => { if (!baseSet.has(id)) mergedSet.add(id); });
+          baseSet.forEach((id) => {
+            if (!localSet.has(id) || !remoteSet.has(id)) mergedSet.delete(id);
+          });
+          out[k] = Array.from(mergedSet);
+        }
       } else if (k === "lessonGrades") {
         const grades = { ...(remote[k] || {}) };
         Object.entries(local[k] || {}).forEach(([lesson, g]) => {
