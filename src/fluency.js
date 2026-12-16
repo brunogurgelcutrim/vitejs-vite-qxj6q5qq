@@ -111,6 +111,13 @@ export const normalizeReviewItems = (student, now = new Date()) => {
     if (!ev?.correctedSentence || !String(ev.correctedSentence).trim()) return;
     // Skip review/shadowing submissions themselves — no correction loops.
     if (/^(Review|Shadowing)/.test(String(sub.promptTitle || ""))) return;
+    // A correct answer is not a mistake: never seed a correction item when
+    // the grader found no real error (high score, no focus corrections, or
+    // the "corrected" sentence is just the student's own words).
+    const noRealError =
+      (Number(ev.score) >= 90 && !(ev.focusCorrections || []).length) ||
+      norm(ev.correctedSentence) === norm(ev.transcript || "");
+    if (noRealError) return;
     push(makeItem({
       original: ev.transcript, corrected: ev.correctedSentence, tip: ev.feedback,
       lessonId: sub.lessonId || null, createdDay: today
