@@ -88,9 +88,9 @@ export const buildFallbackPersonalQuestions = (answers, lesson, studentName = ""
   ];
 };
 
-export const generatePersonalQuestions = async ({ apiKey, answers, lesson, studentName }) => {
+export const generatePersonalQuestions = async ({ generate, answers, lesson, studentName }) => {
   const fallback = buildFallbackPersonalQuestions(answers, lesson, studentName);
-  if (!apiKey) return { questions: fallback, source: "fallback" };
+  if (!generate) return { questions: fallback, source: "fallback" };
   const profileText = PROFILE_QUESTIONS.map(
     (q) => `- ${q.en} Answer: ${String((answers || {})[q.id] || "(not answered)").trim() || "(not answered)"}`
   ).join("\n");
@@ -120,17 +120,10 @@ Return ONLY valid JSON: {"questions": ["...", ...]} with exactly 20 strings.`;
   const modelsToTry = ["gemini-3.5-flash-lite", "gemini-3-flash-preview"];
   for (const modelId of modelsToTry) {
     try {
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(apiKey)}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
+      const res = await generate(modelId, {
             contents: [{ parts: [{ text: prompt }] }],
             generationConfig: { maxOutputTokens: 1500, responseMimeType: "application/json" }
-          })
-        }
-      );
+          });
       if (!res.ok) continue;
       const data = await res.json();
       const parsed = JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}");

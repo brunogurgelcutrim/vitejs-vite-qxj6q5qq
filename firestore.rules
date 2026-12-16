@@ -1,17 +1,198 @@
 rules_version = '2';
-// Teacher Bruno — regras propostas (13/12/2026)
-// Hoje o banco está em modo teste (leitura/escrita abertas).
-// Estas regras exigem login anônimo do Firebase para ler/escrever,
-// bloqueando leitura direta sem autenticação.
-// ATENÇÃO: só publicar depois que o app passar a autenticar
-// (signInAnonymously) — senão o site para de sincronizar.
+// Publicar no console do Firebase (Firestore > Regras).
+// Plataforma do aluno fechada: tb_students/tb_settings só Bruno + serviço,
+// restringe as coleções administrativas somente ao Bruno e libera a
+// matrícula pública (crianças e adultos): qualquer pessoa pode CRIAR um cadastro em
+// tb_enrollment_submissions (sem ler nada), só o Bruno lê/edita/apaga.
+// Vagas: tb_public_vagas é contagem pública (só números, sem dado pessoal),
+// escrita só pelo Bruno. Assinatura: tb_public_contratos é o resumo do
+// contrato lido por quem tem o token (get, sem listagem); a assinatura em si
+// (tb_contract_signatures) pode ser CRIADA pelo público com validação e só
+// o Bruno lê. tb_admin_settings (chave Pix) é só do Bruno.
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /tb_students/{studentId} {
-      allow read, write: if request.auth != null;
+    function isBruno() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ['brunogurgelcutrim@gmail.com', 'srcutrim@gmail.com']
+        && request.auth.token.firebase.sign_in_provider == 'password';
     }
+    function textoValido(v, max) {
+      return v is string && v.size() <= max;
+    }
+    function matriculaValida() {
+      let d = request.resource.data;
+      // tipo 'crianca': aluno + responsável (resp* = pai/mãe).
+      // tipo 'adulto': o próprio aluno (resp* espelha nome/CPF/contato dele),
+      // local só 'Online'/'Presencial'. Plano montado livremente (sem venda casada):
+      // aulas 0-8 x R$100 + plataforma OPCIONAL (bool): sozinha R$100,
+      // com 1-3 aulas +R$50 (50% off), com 4+ aulas grátis. Preço fechado validado.
+      return d.keys().hasOnly(['id','tipo','nome','nascimento','cpfAluno','local','turma','turno',
+          'respNome','respCpf','respTel','respEmail','respEndereco','respCep','respLogradouro','respNumero','respComplemento','respBairro','respCidade','respUf','mensalidade','pacote','aulasMes','plataforma','valorMensal','vencDia','desconto',
+          'forma','status','imagem','obs','listaEspera','origem','criadoEm'])
+        && d.tipo in ['crianca', 'adulto']
+        && d.status == 'novo'
+        && d.origem == 'matricula-publica'
+        && textoValido(d.nome, 120) && d.nome.size() >= 3
+        && textoValido(d.nascimento, 20)
+        && textoValido(d.cpfAluno, 20)
+        && textoValido(d.local, 60)
+        && (!('turma' in d) || textoValido(d.turma, 100))
+        && textoValido(d.turno, 20)
+        && textoValido(d.respNome, 120) && d.respNome.size() >= 3
+        && textoValido(d.respTel, 30) && d.respTel.size() >= 10
+        && textoValido(d.respCpf, 20) && d.respCpf.size() >= 11
+        && textoValido(d.respEmail, 120)
+        && textoValido(d.respEndereco, 300)
+        // Endereço estruturado por CEP (opcionais p/ cadastros antigos)
+        && (!('respCep' in d) || textoValido(d.respCep, 12))
+        && (!('respLogradouro' in d) || textoValido(d.respLogradouro, 200))
+        && (!('respNumero' in d) || textoValido(d.respNumero, 30))
+        && (!('respComplemento' in d) || textoValido(d.respComplemento, 80))
+        && (!('respBairro' in d) || textoValido(d.respBairro, 100))
+        && (!('respCidade' in d) || textoValido(d.respCidade, 100))
+        && (!('respUf' in d) || textoValido(d.respUf, 4))
+        && textoValido(d.forma, 30)
+        && d.imagem in ['sim', 'nao']
+        && textoValido(d.obs, 1000)
+        && (!('listaEspera' in d) || d.listaEspera is bool)
+        && textoValido(d.criadoEm, 40)
+        && textoValido(d.pacote, 80)
+        && d.aulasMes is int && d.aulasMes >= 0 && d.aulasMes <= 8
+        && d.plataforma is bool
+        && d.valorMensal is number && d.valorMensal >= 0 && d.valorMensal <= 10000
+        && (d.tipo == 'crianca'
+            ? (d.plataforma == false && d.aulasMes == 0)
+            : (d.local in ['Online', 'Presencial']
+                && d.mensalidade == d.valorMensal
+                && (d.aulasMes > 0 || d.plataforma == true)
+                && (d.aulasMes > 0 || d.local == 'Online')
+                && d.valorMensal == d.aulasMes * 100
+                     + (d.plataforma
+                         ? (d.aulasMes == 0 ? 100 : (d.aulasMes <= 3 ? 50 : 0))
+                         : 0)))
+        && d.mensalidade is number && d.mensalidade >= 0 && d.mensalidade <= 10000
+        && d.vencDia is number && d.vencDia >= 1 && d.vencDia <= 31
+        && d.desconto is number && d.desconto >= 0 && d.desconto <= 10000;
+    }
+    // Plataforma do aluno (segurança 15/12/2026): aluno NÃO acessa o
+    // Firestore direto — entra pelo porteiro /api/platform (nome+PIN no
+    // servidor, sessão assinada, só o próprio documento). Aqui só o Bruno
+    // (dashboard/gestão) e a conta de serviço da plataforma.
+    function isPlatformService() {
+      return request.auth != null
+        && request.auth.token.email == 'servico.plataforma@teacher-bruno-academy-583b7.web.app'
+        && request.auth.token.firebase.sign_in_provider == 'password';
+    }
+    match /tb_students/{studentId} {
+      allow read, write: if isBruno() || isPlatformService();
+    }
+    match /tb_students/{studentId}/audios/{audioId} {
+      allow read, write: if isBruno() || isPlatformService();
+    }
+    // tb_settings/admin guarda a chave Gemini; tb_settings/tts-* é o cache
+    // de áudio. Nada disso é legível pelo público/anônimo.
     match /tb_settings/{docId} {
-      allow read, write: if request.auth != null;
+      allow read, write: if isBruno() || isPlatformService();
+    }
+    // Gestão (sensível): somente Bruno autenticado por e-mail/senha
+    match /tb_admin_students/{docId} {
+      allow read, write: if isBruno();
+    }
+    match /tb_finance_receitas/{docId} {
+      allow read, write: if isBruno();
+    }
+    match /tb_finance_despesas/{docId} {
+      allow read, write: if isBruno();
+    }
+    // Matrícula pública: criar sem login (validado), ler/editar/apagar só Bruno
+    match /tb_enrollment_submissions/{docId} {
+      allow create: if matriculaValida();
+      allow read, update, delete: if isBruno();
+    }
+    // Aulas experimentais (panfleto): criar sem login (validado), ler só Bruno
+    match /tb_trial_signups/{docId} {
+      allow create: if request.resource.data.keys().hasOnly(['id','nome','idade','respNome','respTel','slot','status','origem','criadoEm'])
+        && textoValido(request.resource.data.nome,120) && request.resource.data.nome.size()>=3
+        && request.resource.data.idade is int && request.resource.data.idade>=5 && request.resource.data.idade<=8
+        && textoValido(request.resource.data.respNome,120) && request.resource.data.respNome.size()>=3
+        && textoValido(request.resource.data.respTel,30) && request.resource.data.respTel.size()>=10
+        && textoValido(request.resource.data.slot,120)
+        && request.resource.data.status=='novo'
+        && request.resource.data.origem=='panfleto-experimental'
+        && textoValido(request.resource.data.criadoEm,40);
+      allow read, update, delete: if isBruno();
+    }
+    // Configurações da gestão (chave Pix): somente Bruno
+    match /tb_admin_settings/{docId} {
+      allow read, write: if isBruno();
+    }
+    // Contadores públicos de vagas por turma: leitura pública (só números,
+    // nenhum dado pessoal), escrita somente Bruno com validação de formato.
+    match /tb_public_vagas/{turmaId} {
+      allow read: if true;
+      allow write: if isBruno()
+        && request.resource.data.keys().hasOnly(['turmaId','local','turma','ocupadas','capacidade','atualizadoEm'])
+        && request.resource.data.turmaId == turmaId
+        && textoValido(request.resource.data.local, 60)
+        && textoValido(request.resource.data.turma, 100)
+        && request.resource.data.ocupadas is int
+        && request.resource.data.ocupadas >= 0 && request.resource.data.ocupadas <= 30
+        && request.resource.data.capacidade is int
+        && request.resource.data.capacidade >= 1 && request.resource.data.capacidade <= 30
+        && textoValido(request.resource.data.atualizadoEm, 40);
+    }
+    // Resumo público do contrato p/ página de assinatura: quem tem o token
+    // (link enviado ao contratante) lê UM documento (get); listagem proibida
+    // p/ não vazar resumos de outros alunos. Escrita somente Bruno.
+    match /tb_public_contratos/{token} {
+      allow get: if true;
+      allow list: if isBruno();
+      allow write: if isBruno()
+        && request.resource.data.keys().hasOnly(['token','alunoNome','respNome','tipo','local','turma','pacote','mensalidade','vencDia','status','criadoEm','nivel','turno','dias','horario','forma','aulasMes','plataforma'])
+        && request.resource.data.token == token
+        && textoValido(request.resource.data.alunoNome, 120)
+        && textoValido(request.resource.data.respNome, 120)
+        && request.resource.data.tipo in ['crianca', 'adulto']
+        && textoValido(request.resource.data.local, 60)
+        && textoValido(request.resource.data.turma, 100)
+        && textoValido(request.resource.data.pacote, 80)
+        && request.resource.data.mensalidade is number
+        && request.resource.data.mensalidade >= 0 && request.resource.data.mensalidade <= 10000
+        && request.resource.data.vencDia is number
+        && request.resource.data.vencDia >= 1 && request.resource.data.vencDia <= 31
+        && textoValido(request.resource.data.status, 40)
+        && textoValido(request.resource.data.criadoEm, 40)
+        // Campos do contrato por extenso (opcionais p/ resumos antigos;
+        // sem nascimento/telefone/e-mail/endereço — privacidade)
+        && (!('nivel' in request.resource.data) || textoValido(request.resource.data.nivel, 100))
+        && (!('turno' in request.resource.data) || textoValido(request.resource.data.turno, 20))
+        && (!('dias' in request.resource.data) || textoValido(request.resource.data.dias, 60))
+        && (!('horario' in request.resource.data) || textoValido(request.resource.data.horario, 60))
+        && (!('forma' in request.resource.data) || textoValido(request.resource.data.forma, 30))
+        && (!('aulasMes' in request.resource.data) || (request.resource.data.aulasMes is int
+            && request.resource.data.aulasMes >= 0 && request.resource.data.aulasMes <= 8))
+        && (!('plataforma' in request.resource.data) || request.resource.data.plataforma is bool);
+    }
+    // Assinatura eletrônica do contrato: público pode CRIAR (validado, com o
+    // token do link), somente Bruno lê/edita/apaga. Sem leitura pública:
+    // nome/CPF do assinante nunca ficam expostos.
+    function assinaturaValida() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['id','token','alunoNome','nomeCompleto','cpf','imagem','aceito','assinadoEm','origem'])
+        && textoValido(d.id, 40) && d.id.size() >= 6
+        && textoValido(d.token, 64) && d.token.size() >= 16
+        && textoValido(d.alunoNome, 120)
+        && textoValido(d.nomeCompleto, 120) && d.nomeCompleto.size() >= 5
+        && textoValido(d.cpf, 20) && d.cpf.size() >= 11
+        && (!('imagem' in d) || d.imagem in ['sim', 'nao'])
+        && d.aceito == true
+        && textoValido(d.assinadoEm, 40)
+        && d.origem == 'assinatura-publica';
+    }
+    match /tb_contract_signatures/{docId} {
+      allow create: if assinaturaValida();
+      allow read, update, delete: if isBruno();
     }
     match /{document=**} {
       allow read, write: if false;

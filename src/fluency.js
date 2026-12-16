@@ -217,9 +217,9 @@ export const buildFallbackShadowSentences = (answers, lesson, studentName = "") 
   return out.slice(0, 8);
 };
 
-export const generateShadowSentences = async ({ apiKey, answers, lesson, studentName }) => {
+export const generateShadowSentences = async ({ generate, answers, lesson, studentName }) => {
   const fallback = buildFallbackShadowSentences(answers, lesson, studentName);
-  if (!apiKey) return { sentences: fallback, source: "fallback" };
+  if (!generate) return { sentences: fallback, source: "fallback" };
   const profileText = PROFILE_QUESTIONS.map(
     (q) => `- ${q.en} Answer: ${String((answers || {})[q.id] || "(not answered)").trim() || "(not answered)"}`
   ).join("\n");
@@ -238,12 +238,8 @@ Create EXACTLY 8 natural spoken sentences to shadow. Rules:
 Return ONLY valid JSON: {"sentences": ["...", ...]} with exactly 8 strings.`;
   for (const modelId of ["gemini-3.5-flash-lite", "gemini-3-flash-preview"]) {
     try {
-      const res = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(apiKey)}`,
-        { method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }],
-            generationConfig: { maxOutputTokens: 700, responseMimeType: "application/json" } }) }
-      );
+      const res = await generate(modelId, { contents: [{ parts: [{ text: prompt }] }],
+            generationConfig: { maxOutputTokens: 700, responseMimeType: "application/json" } });
       if (!res.ok) continue;
       const data = await res.json();
       const parsed = JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}");

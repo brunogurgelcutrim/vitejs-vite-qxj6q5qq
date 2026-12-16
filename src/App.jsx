@@ -185,35 +185,90 @@ const FIRESTORE_STUDENTS_URL = `${FIRESTORE_BASE_URL}/tb_students`;
 const FIRESTORE_ADMIN_URL = `${FIRESTORE_BASE_URL}/tb_settings/admin`;
 
 
-// Firebase Anonymous Auth: every visitor gets a token so Firestore rules
-// can require authentication and block direct unauthenticated access.
-let cachedAuthToken = null;
-let cachedAuthExpiry = 0;
-const getFirebaseAuthToken = async () => {
-  if (cachedAuthToken && Date.now() < cachedAuthExpiry) return cachedAuthToken;
+// Security (15/12/2026): students never talk to Firestore directly.
+// They log in through /api/platform (name + PIN verified server-side,
+// signed session, own document only). The teacher signs in with Firebase
+// email/password (same account as the gestão) and only then reads/writes
+// Firestore directly — rules allow Bruno + the platform service account.
+const platformAuth = { sessionToken: null, studentId: null, teacherIdToken: null, teacherRefreshToken: null, teacherEmail: null };
+const platformApi = async (action, payload = {}) => {
+  const res = await fetch("/api/platform", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      action,
+      sessionToken: platformAuth.sessionToken || undefined,
+      teacherIdToken: platformAuth.teacherIdToken || undefined,
+      ...payload
+    })
+  });
+  const data = await res.json().catch(() => ({}));
+  return { ok: res.ok, status: res.status, data };
+};
+// Gemini through the server proxy: the API key never reaches the browser.
+const geminiGenerate = async (model, payload) => {
+  const { ok, status, data } = await platformApi("gemini", { model, payload });
+  return { ok, status, json: async () => data };
+};
+const geminiGenerateWithRetry = async (model, payload, retries = 3) => {
+  let delay = 800;
+  for (let attempt = 0; attempt <= retries; attempt++) {
+    const res = await geminiGenerate(model, payload);
+    if (res.ok) return res;
+    if ((res.status === 429 || res.status >= 500) && attempt < retries) {
+      await new Promise((r) => setTimeout(r, delay));
+      delay *= 2;
+      continue;
+    }
+    return res;
+  }
+};
+const teacherSignIn = async (email, password) => {
+  const res = await fetch(
+    `https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key=${EMBEDDED_FIREBASE_CONFIG.apiKey}`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email: email.trim(), password, returnSecureToken: true })
+    }
+  );
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.idToken) return null;
+  return data;
+};
+const refreshTeacherToken = async () => {
+  if (!platformAuth.teacherRefreshToken) return null;
   try {
     const res = await fetch(
-      `https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${EMBEDDED_FIREBASE_CONFIG.apiKey}`,
+      `https://securetoken.googleapis.com/v1/token?key=${EMBEDDED_FIREBASE_CONFIG.apiKey}`,
       {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ returnSecureToken: true })
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: new URLSearchParams({ grant_type: "refresh_token", refresh_token: platformAuth.teacherRefreshToken })
       }
     );
     if (!res.ok) return null;
     const data = await res.json();
-    cachedAuthToken = data.idToken;
-    cachedAuthExpiry = Date.now() + (Number(data.expiresIn || 3600) - 120) * 1000;
-    return cachedAuthToken;
+    platformAuth.teacherIdToken = data.id_token;
+    platformAuth.teacherRefreshToken = data.refresh_token || platformAuth.teacherRefreshToken;
+    return platformAuth.teacherIdToken;
   } catch (e) {
     return null;
   }
 };
+// Direct Firestore access is teacher-only now.
 const firestoreFetch = async (url, options = {}) => {
-  const token = await getFirebaseAuthToken();
+  if (!platformAuth.teacherIdToken) await refreshTeacherToken();
   const headers = { ...(options.headers || {}) };
-  if (token) headers.Authorization = `Bearer ${token}`;
-  return fetch(url, { ...options, headers });
+  if (platformAuth.teacherIdToken) headers.Authorization = `Bearer ${platformAuth.teacherIdToken}`;
+  let res = await fetch(url, { ...options, headers });
+  if ((res.status === 401 || res.status === 403) && platformAuth.teacherRefreshToken) {
+    const fresh = await refreshTeacherToken();
+    if (fresh) {
+      res = await fetch(url, { ...options, headers: { ...headers, Authorization: `Bearer ${fresh}` } });
+    }
+  }
+  return res;
 };
 
 const toFirestoreValue = (val) => {
@@ -276,30 +331,9 @@ const fromFirestoreDocument = (doc) => {
 // ============================================================================
 // GEMINI API HELPERS: NATURAL HUMAN TTS, ROLEPLAY & SPEAKING EVALUATION
 // ============================================================================
-const apiKey = "";
-
-const resolveGeminiApiKey = () => {
-  try {
-    if (typeof window !== "undefined" && window.__TEACHER_BRUNO_GEMINI_KEY) {
-      return String(window.__TEACHER_BRUNO_GEMINI_KEY).trim();
-    }
-    if (typeof globalThis !== "undefined" && globalThis.__TEACHER_BRUNO_GEMINI_KEY) {
-      return String(globalThis.__TEACHER_BRUNO_GEMINI_KEY).trim();
-    }
-    if (typeof import.meta !== "undefined" && import.meta.env && import.meta.env.VITE_GEMINI_API_KEY) {
-      return String(import.meta.env.VITE_GEMINI_API_KEY).trim();
-    }
-    if (typeof process !== "undefined" && process.env && process.env.VITE_GEMINI_API_KEY) {
-      return String(process.env.VITE_GEMINI_API_KEY).trim();
-    }
-    if (apiKey && String(apiKey).trim()) {
-      return String(apiKey).trim();
-    }
-  } catch (e) {
-    // Safe fallback
-  }
-  return apiKey ? String(apiKey).trim() : "";
-};
+// The Gemini key lives server-side (tb_settings/admin, Bruno/service only)
+// and is used by /api/platform. The browser only knows the proxy exists.
+const resolveGeminiApiKey = () => "proxy";
 
 const fetchWithRetry = async (url, options, retries = 3) => {
   let delay = 800;
@@ -413,18 +447,9 @@ const ttsCacheDocId = async (cacheKey) => {
 const readSharedTtsCache = async (cacheKey) => {
   try {
     const id = await ttsCacheDocId(cacheKey);
-    const res = await firestoreFetch(`${FIRESTORE_BASE_URL}/tb_settings/${id}`);
-    if (!res.ok) return null;
-    const doc = fromFirestoreDocument(await res.json());
-    if (!doc || !doc.chunks) return null;
-    let b64 = doc.data || "";
-    for (let i = 1; i < Number(doc.chunks); i++) {
-      const r = await firestoreFetch(`${FIRESTORE_BASE_URL}/tb_settings/${id}-${i}`);
-      if (!r.ok) return null;
-      b64 += fromFirestoreDocument(await r.json()).data || "";
-    }
-    if (!b64) return null;
-    const blob = new Blob([base64ToUint8Array(b64)], { type: "audio/wav" });
+    const { ok, data } = await platformApi("tts-cache-get", { cacheId: id });
+    if (!ok || !data.data) return null;
+    const blob = new Blob([base64ToUint8Array(data.data)], { type: "audio/wav" });
     const url = URL.createObjectURL(blob);
     GEMINI_TTS_CACHE.set(cacheKey, url);
     writePersistentTtsCache(cacheKey, blob);
@@ -438,17 +463,9 @@ const writeSharedTtsCache = async (cacheKey, wavBlob) => {
     if (!wavBlob || wavBlob.size > 4000000) return;
     const id = await ttsCacheDocId(cacheKey);
     const b64 = await blobToBase64(wavBlob);
-    const chunks = Math.ceil(b64.length / TTS_CHUNK_CHARS);
-    for (let i = 0; i < chunks; i++) {
-      const docId = i === 0 ? id : `${id}-${i}`;
-      const fields = { data: b64.slice(i * TTS_CHUNK_CHARS, (i + 1) * TTS_CHUNK_CHARS) };
-      if (i === 0) { fields.chunks = chunks; fields.createdAt = new Date().toISOString(); }
-      await firestoreFetch(`${FIRESTORE_BASE_URL}/tb_settings/${docId}`, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(toFirestoreFields(fields))
-      });
-    }
+    const chunks = [];
+    for (let i = 0; i < b64.length; i += TTS_CHUNK_CHARS) chunks.push(b64.slice(i, i + TTS_CHUNK_CHARS));
+    await platformApi("tts-cache-put", { cacheId: id, chunks });
   } catch (e) {
     // Cache write is best-effort; playback already succeeded.
   }
@@ -748,28 +765,13 @@ const fetchGeminiTtsUrl = async (text, voiceName = "Aoede", onProgress = null) =
     for (const modelId of modelsToTry) {
       try {
         if (onProgress) onProgress(18);
-        const res = await fetch(
-          `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(key)}`,
-          {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              contents: [
-                {
-                  parts: [{ text: cleanText }]
-                }
-              ],
-              generationConfig: {
-                responseModalities: ["AUDIO"],
-                speechConfig: {
-                  voiceConfig: {
-                    prebuiltVoiceConfig: { voiceName }
-                  }
-                }
-              }
-            })
+        const res = await geminiGenerate(modelId, {
+          contents: [{ parts: [{ text: cleanText }] }],
+          generationConfig: {
+            responseModalities: ["AUDIO"],
+            speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName } } }
           }
-        );
+        });
 
         if (onProgress) onProgress(72);
 
@@ -862,12 +864,7 @@ Return ONLY JSON:
 
     const modelsToTry = ["gemini-3.5-flash-lite", "gemini-3-flash-preview"];
     for (const modelId of modelsToTry) {
-      const res = await fetchWithRetry(
-        `https://generativelanguage.googleapis.com/v1beta/models/${modelId}:generateContent?key=${encodeURIComponent(key)}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
+      const res = await geminiGenerateWithRetry(modelId, {
             contents: [
               {
                 parts: [
@@ -891,9 +888,7 @@ Return ONLY JSON:
                 required: ["score", "transcript", "whatWentWell", "feedback", "correctedSentence"]
               }
             }
-          })
-        }
-      );
+          });
       if (!res || !res.ok) continue;
       const data = await res.json();
       const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
@@ -940,17 +935,10 @@ Return ONLY valid JSON with keys:
 - "feedback": 2 short, encouraging sentences correcting any grammar or vocabulary issues
 - "upgradedVersion": a natural, native-sounding version of their draft at ${level}–B1 level.`;
 
-    const res = await fetchWithRetry(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=${encodeURIComponent(key)}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+    const res = await geminiGenerateWithRetry("gemini-3.5-flash-lite", {
           contents: [{ parts: [{ text: prompt }] }],
           generationConfig: { maxOutputTokens: 300, responseMimeType: "application/json" }
-        })
-      }
-    );
+        });
     if (!res || !res.ok) throw new Error("Draft API error");
     const data = await res.json();
     const parsed = JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}");
@@ -993,12 +981,7 @@ Listen carefully to the student's latest spoken audio reply. Return ONLY valid J
 - "partnerReply": your natural, friendly 1-2 sentence in-character response continuing the conversation
 - "coachTip": 1–2 concrete sentences showing the student HOW they can say their reply even better (including a more natural native phrasing example).`;
 
-    const res = await fetchWithRetry(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${encodeURIComponent(key)}`,
-      {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
+    const res = await geminiGenerateWithRetry("gemini-3-flash-preview", {
           contents: [
             {
               parts: [
@@ -1008,9 +991,7 @@ Listen carefully to the student's latest spoken audio reply. Return ONLY valid J
             }
           ],
           generationConfig: { responseMimeType: "application/json" }
-        })
-      }
-    );
+        });
     if (!res || !res.ok) throw new Error("Roleplay API error");
     const data = await res.json();
     const parsed = JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}");
@@ -1040,7 +1021,6 @@ const TTS_VOICES = [
   { id: "Orus", label: "Daniel (Clear Studio Male)" }
 ];
 
-const DEFAULT_TEACHER_PASSWORD = "bruno";
 
 const ROLEPLAY_SCENARIOS = [
   {
@@ -2086,7 +2066,7 @@ const INITIAL_STUDENTS = [
     id: "stu-1",
     name: "Ana Clara",
     level: "A1",
-    pin: "1234",
+    pin: "",
     activeLessonId: "a1-l1",
     unlockedLessons: ["a1-l1", "a1-l2"],
     completedLessons: [],
@@ -2101,7 +2081,7 @@ const INITIAL_STUDENTS = [
     id: "stu-2",
     name: "Gabriel Santos",
     level: "B1",
-    pin: "2026",
+    pin: "",
     activeLessonId: "b1-l1",
     unlockedLessons: ["a1-l1", "a1-l2", "b1-l1", "b1-l2"],
     completedLessons: ["a1-l1"],
@@ -2807,7 +2787,9 @@ export default function App() {
   const [loginRoleTab, setLoginRoleTab] = useState("student");
   const [loginStudentName, setLoginStudentName] = useState("");
   const [loginStudentPin, setLoginStudentPin] = useState("");
+  const [loginTeacherEmail, setLoginTeacherEmail] = useState("srcutrim@gmail.com");
   const [loginTeacherPassword, setLoginTeacherPassword] = useState("");
+  const [leagueStudents, setLeagueStudents] = useState([]);
   const [loginError, setLoginError] = useState("");
   const [showPasswordInput, setShowPasswordInput] = useState(false);
 
@@ -2875,7 +2857,6 @@ export default function App() {
     return () => window.removeEventListener("beforeinstallprompt", handler);
   }, []);
   const [selectedStudentId, setSelectedStudentId] = useState("stu-1");
-  const [teacherPassword, setTeacherPassword] = useState(DEFAULT_TEACHER_PASSWORD);
   const [customGeminiKey, setCustomGeminiKey] = useState("");
   const [cloudSyncStatus, setCloudSyncStatus] = useState("connecting");
 
@@ -2945,7 +2926,6 @@ export default function App() {
   const [certificateLevel, setCertificateLevel] = useState("A1");
   const [flashcardIndex, setFlashcardIndex] = useState(0);
   const [flashcardFlipped, setFlashcardFlipped] = useState(false);
-  const [newTeacherPassDraft, setNewTeacherPassDraft] = useState("");
   const [newGeminiKeyDraft, setNewGeminiKeyDraft] = useState("");
   const [cachedAudioKeys, setCachedAudioKeys] = useState({});
 
@@ -2999,66 +2979,100 @@ export default function App() {
     return getStudentUnlockedSet(activeStudent).has(lesson.id);
   };
 
-  // Sync with Firebase Firestore REST API
+  // Sync: teacher reads Firestore directly (Firebase email/password);
+  // student syncs only their own document through /api/platform.
+  const applyStudentSync = (student, league) => {
+    if (!student) return;
+    if (league) setLeagueStudents(league);
+    if (persistInFlightRef.current === 0 && pendingSaveRef.current.size === 0) {
+      syncedBaselineRef.current[student.id] = extractAudios(student).clean;
+      setStudents([student]);
+      hydrateStudentAudios(student).then((hydrated) => {
+        if (persistInFlightRef.current === 0 && pendingSaveRef.current.size === 0)
+          setStudents([hydrated]);
+      });
+    }
+    setCloudSyncStatus("synced");
+  };
   useEffect(() => {
     let isMounted = true;
     const syncFromCloud = async () => {
       try {
-        // Settings first: teacher login must never wait on student audio hydration
-        try {
+        if (platformAuth.teacherIdToken || platformAuth.teacherRefreshToken) {
           const settingsRes = await firestoreFetch(FIRESTORE_ADMIN_URL);
-          if (settingsRes.ok) {
-            const sDoc = await settingsRes.json();
-            const parsedSettings = fromFirestoreDocument(sDoc);
-            if (isMounted && parsedSettings.teacherPassword) setTeacherPassword(parsedSettings.teacherPassword);
-            if (isMounted && parsedSettings.geminiApiKey) {
-              setCustomGeminiKey(parsedSettings.geminiApiKey);
-              if (typeof window !== "undefined") window.__TEACHER_BRUNO_GEMINI_KEY = parsedSettings.geminiApiKey;
+          if (settingsRes.ok && isMounted) {
+            const parsedSettings = fromFirestoreDocument(await settingsRes.json());
+            if (parsedSettings.geminiApiKey) setCustomGeminiKey(parsedSettings.geminiApiKey);
+          }
+          const res = await firestoreFetch(`${FIRESTORE_STUDENTS_URL}?pageSize=100`);
+          if (res.ok) {
+            const data = await res.json();
+            if (isMounted && Array.isArray(data.documents) && data.documents.length > 0) {
+              const loaded = data.documents.map((doc) => {
+                const parsed = fromFirestoreDocument(doc);
+                const docId = doc.name.split("/").pop();
+                return { ...parsed, id: parsed.id || docId };
+              });
+              if (persistInFlightRef.current === 0 && pendingSaveRef.current.size === 0) {
+                loaded.forEach((s) => { syncedBaselineRef.current[s.id] = extractAudios(s).clean; });
+                if (isMounted) setStudents(loaded);
+                const hydrated = await Promise.all(loaded.map((s) => hydrateStudentAudios(s)));
+                if (isMounted && persistInFlightRef.current === 0 && pendingSaveRef.current.size === 0) setStudents(hydrated);
+              }
             }
+            if (isMounted) setCloudSyncStatus("synced");
           }
-        } catch (e) {}
-        const res = await firestoreFetch(`${FIRESTORE_STUDENTS_URL}?pageSize=100`);
-        if (res.ok) {
-          const data = await res.json();
-          if (isMounted && Array.isArray(data.documents) && data.documents.length > 0) {
-            const loaded = data.documents.map((doc) => {
-              const parsed = fromFirestoreDocument(doc);
-              const docId = doc.name.split("/").pop();
-              return { ...parsed, id: parsed.id || docId };
-            });
-            if (persistInFlightRef.current === 0 && pendingSaveRef.current.size === 0) {
-              loaded.forEach((s) => { syncedBaselineRef.current[s.id] = extractAudios(s).clean; });
-              if (isMounted) setStudents(loaded);
-              const hydrated = await Promise.all(loaded.map((s) => hydrateStudentAudios(s)));
-              if (isMounted && persistInFlightRef.current === 0 && pendingSaveRef.current.size === 0) setStudents(hydrated);
-            }
-          }
-          if (isMounted) setCloudSyncStatus("synced");
-        }
-        const settingsRes = await firestoreFetch(FIRESTORE_ADMIN_URL);
-        if (settingsRes.ok) {
-          const sDoc = await settingsRes.json();
-          const parsedSettings = fromFirestoreDocument(sDoc);
-          if (isMounted && parsedSettings.teacherPassword) {
-            setTeacherPassword(parsedSettings.teacherPassword);
-          }
-          if (isMounted && parsedSettings.geminiApiKey) {
-            setCustomGeminiKey(parsedSettings.geminiApiKey);
-            if (typeof window !== "undefined") {
-              window.__TEACHER_BRUNO_GEMINI_KEY = parsedSettings.geminiApiKey;
-            }
-          }
+        } else if (platformAuth.sessionToken) {
+          const { ok, data } = await platformApi("me");
+          if (ok && isMounted) applyStudentSync(data.student, data.league);
+          else if (isMounted) setCloudSyncStatus("offline");
         }
       } catch (err) {
         if (isMounted) setCloudSyncStatus("offline");
       }
     };
-    syncFromCloud();
-    const interval = setInterval(syncFromCloud, 8000);
-    return () => {
-      isMounted = false;
-      clearInterval(interval);
-    };
+    if (authSession) {
+      syncFromCloud();
+      const interval = setInterval(syncFromCloud, 8000);
+      return () => { isMounted = false; clearInterval(interval); };
+    }
+    return () => { isMounted = false; };
+  }, [authSession]);
+
+  // Restore a previous session on this device (student or teacher).
+  useEffect(() => {
+    (async () => {
+      try {
+        const savedStudent = sessionStorage.getItem("tb-student-session");
+        if (savedStudent) {
+          platformAuth.sessionToken = savedStudent;
+          const { ok, data } = await platformApi("me");
+          if (ok && data.student) {
+            platformAuth.studentId = data.student.id;
+            setSelectedStudentId(data.student.id);
+            const activeLes = LESSONS.find((l) => l.id === data.student.activeLessonId) || LESSONS[0];
+            setSelectedLevelFilter(activeLes.level);
+            setCurrentLessonId(activeLes.id);
+            applyStudentSync(data.student, data.league);
+            setAuthSession("student");
+            return;
+          }
+          platformAuth.sessionToken = null;
+          sessionStorage.removeItem("tb-student-session");
+        }
+        const savedTeacher = sessionStorage.getItem("tb-teacher-session");
+        if (savedTeacher) {
+          const parsed = JSON.parse(savedTeacher);
+          platformAuth.teacherRefreshToken = parsed.refreshToken;
+          platformAuth.teacherEmail = parsed.email;
+          const token = await refreshTeacherToken();
+          if (token) { setAuthSession("teacher"); return; }
+          platformAuth.teacherRefreshToken = null;
+          sessionStorage.removeItem("tb-teacher-session");
+        }
+      } catch (e) {}
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -3182,38 +3196,58 @@ export default function App() {
 
   const persistStudentOnce = async (studentObj) => {
     const { clean, audios } = extractAudios(studentObj);
+    const asStudent = Boolean(platformAuth.sessionToken && platformAuth.studentId === studentObj.id);
     for (const a of audios) {
       if (audioDocCacheRef.current[a.audioId] === a.audioDataUrl) continue;
-      const r = await firestoreFetch(
-        `${FIRESTORE_STUDENTS_URL}/${encodeURIComponent(studentObj.id)}/audios/${encodeURIComponent(a.audioId)}`,
-        {
-          method: "PATCH",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(toFirestoreFields({ audioDataUrl: a.audioDataUrl }))
-        }
-      );
-      if (!r.ok) throw new Error(`audio save failed: ${r.status}`);
+      if (asStudent || platformAuth.teacherIdToken) {
+        const { ok, status } = await platformApi("audio-put", {
+          studentId: studentObj.id, audioId: a.audioId, audioDataUrl: a.audioDataUrl
+        });
+        if (!ok) throw new Error(`audio save failed: ${status}`);
+      } else {
+        const r = await firestoreFetch(
+          `${FIRESTORE_STUDENTS_URL}/${encodeURIComponent(studentObj.id)}/audios/${encodeURIComponent(a.audioId)}`,
+          {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(toFirestoreFields({ audioDataUrl: a.audioDataUrl }))
+          }
+        );
+        if (!r.ok) throw new Error(`audio save failed: ${r.status}`);
+      }
       audioDocCacheRef.current[a.audioId] = a.audioDataUrl;
     }
-    const docUrl = `${FIRESTORE_STUDENTS_URL}/${encodeURIComponent(studentObj.id)}`;
-    const getRes = await firestoreFetch(docUrl);
     let remote = null;
-    if (getRes.ok) remote = { ...fromFirestoreDocument(await getRes.json()), id: studentObj.id };
-    else if (getRes.status !== 404) throw new Error(`student read failed: ${getRes.status}`);
+    if (asStudent) {
+      const { ok, status, data } = await platformApi("me");
+      if (!ok) throw new Error(`student read failed: ${status}`);
+      remote = { ...data.student, id: studentObj.id };
+    } else {
+      const docUrl = `${FIRESTORE_STUDENTS_URL}/${encodeURIComponent(studentObj.id)}`;
+      const getRes = await firestoreFetch(docUrl);
+      if (getRes.ok) remote = { ...fromFirestoreDocument(await getRes.json()), id: studentObj.id };
+      else if (getRes.status !== 404) throw new Error(`student read failed: ${getRes.status}`);
+    }
     const merged = mergeStudentDocs(syncedBaselineRef.current[studentObj.id], clean, remote);
     const changed = remote
       ? Object.keys(merged).filter((k) => !stableEq(merged[k], remote[k]))
       : Object.keys(merged);
     if (changed.length > 0) {
-      const mask = changed.map((k) => `updateMask.fieldPaths=${encodeURIComponent(k)}`).join("&");
       const body = {};
       changed.forEach((k) => { body[k] = merged[k]; });
-      const res = await firestoreFetch(remote ? `${docUrl}?${mask}` : docUrl, {
-        method: "PATCH",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(toFirestoreFields(body))
-      });
-      if (!res.ok) throw new Error(`student save failed: ${res.status}`);
+      if (asStudent) {
+        const { ok, status } = await platformApi("save", { fields: body });
+        if (!ok) throw new Error(`student save failed: ${status}`);
+      } else {
+        const docUrl = `${FIRESTORE_STUDENTS_URL}/${encodeURIComponent(studentObj.id)}`;
+        const mask = changed.map((k) => `updateMask.fieldPaths=${encodeURIComponent(k)}`).join("&");
+        const res = await firestoreFetch(remote ? `${docUrl}?${mask}` : docUrl, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(toFirestoreFields(body))
+        });
+        if (!res.ok) throw new Error(`student save failed: ${res.status}`);
+      }
     }
     syncedBaselineRef.current[studentObj.id] = merged;
     // Bring in anything the other side added (new submissions/feedback)
@@ -3283,13 +3317,8 @@ export default function App() {
     for (const audioId of needed) {
       if (audioDocCacheRef.current[audioId]) continue;
       try {
-        const r = await firestoreFetch(
-          `${FIRESTORE_STUDENTS_URL}/${encodeURIComponent(stu.id)}/audios/${encodeURIComponent(audioId)}`
-        );
-        if (r.ok) {
-          const parsed = fromFirestoreDocument(await r.json());
-          if (parsed.audioDataUrl) audioDocCacheRef.current[audioId] = parsed.audioDataUrl;
-        }
+        const { ok, data } = await platformApi("audio-get", { studentId: stu.id, audioId });
+        if (ok && data.audioDataUrl) audioDocCacheRef.current[audioId] = data.audioDataUrl;
       } catch (e) {}
     }
     const fill = (item) => {
@@ -3319,19 +3348,14 @@ export default function App() {
     }
   };
 
-  const saveAdminSettingsToCloud = async (newPass, newKey) => {
+  const saveAdminSettingsToCloud = async (newKey) => {
     try {
-      await firestoreFetch(FIRESTORE_ADMIN_URL, {
+      const res = await firestoreFetch(`${FIRESTORE_ADMIN_URL}?updateMask.fieldPaths=geminiApiKey`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(
-          toFirestoreFields({
-            teacherPassword: newPass,
-            geminiApiKey: newKey
-          })
-        )
+        body: JSON.stringify(toFirestoreFields({ geminiApiKey: newKey }))
       });
-      setCloudSyncStatus("synced");
+      setCloudSyncStatus(res.ok ? "synced" : "offline");
     } catch (e) {
       setCloudSyncStatus("offline");
     }
@@ -3713,7 +3737,7 @@ export default function App() {
     setGeneratingPersonalFor(lesson.id);
     try {
       const { questions, source } = await generatePersonalQuestions({
-        apiKey: resolveGeminiApiKey(),
+        generate: geminiGenerate,
         answers: activeStudent.profileAnswers,
         lesson,
         studentName: activeStudent.name
@@ -3749,7 +3773,7 @@ export default function App() {
     setGeneratingShadowFor(lesson.id);
     try {
       const { sentences, source } = await generateShadowSentences({
-        apiKey: resolveGeminiApiKey(),
+        generate: geminiGenerate,
         answers: activeStudent.profileAnswers || {},
         lesson,
         studentName: activeStudent.name
@@ -4104,65 +4128,71 @@ export default function App() {
   // Auth Handlers
   const handleStudentLogin = async (e) => {
     e.preventDefault();
-    const typedName = loginStudentName.trim().toLowerCase().replace(/\s+/g, " ");
-    if (!typedName) {
+    if (!loginStudentName.trim()) {
       setLoginError("Please enter your full name.");
       return;
     }
-    // Match exact name, or first name when the student types a surname too
-    // (e.g. stored "Handson", typed "Handson Silva") and vice versa.
-    const nameMatches = (s) => {
-      const stored = String(s.name || "").trim().toLowerCase().replace(/\s+/g, " ");
-      return stored === typedName || stored.split(" ")[0] === typedName || typedName.split(" ")[0] === stored;
-    };
-    let stu = students.find(nameMatches);
-    if (!stu) {
-      // Cloud list may not have loaded yet (slow connection): fetch fresh
-      // before rejecting, so a real student is never told "name not found"
-      // just because sync had not finished.
-      setLoginError("Checking your name…");
-      try {
-        const res = await firestoreFetch(`${FIRESTORE_STUDENTS_URL}?pageSize=100`);
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data.documents) && data.documents.length > 0) {
-            const loaded = data.documents.map((doc) => {
-              const parsed = fromFirestoreDocument(doc);
-              return { ...parsed, id: parsed.id || doc.name.split("/").pop() };
-            });
-            setStudents(loaded);
-            stu = loaded.find(nameMatches);
-          }
-        }
-      } catch (err) {}
+    setLoginError("Checking your name…");
+    try {
+      const { ok, status, data } = await platformApi("login", {
+        name: loginStudentName.trim(),
+        pin: loginStudentPin.trim()
+      });
+      if (!ok) {
+        setLoginError(
+          status === 404
+            ? "Student name not found. Check your spelling or ask Teacher Bruno."
+            : status === 401
+              ? "Incorrect Student Password. Ask Teacher Bruno if you forgot your password."
+              : status === 429
+                ? "Too many tries. Wait a few minutes and try again."
+                : "Could not connect. Check your internet and try again."
+        );
+        return;
+      }
+      platformAuth.sessionToken = data.sessionToken;
+      platformAuth.studentId = data.student.id;
+      try { sessionStorage.setItem("tb-student-session", data.sessionToken); } catch (err) {}
+      setLoginError("");
+      setSelectedStudentId(data.student.id);
+      const activeLes = LESSONS.find((l) => l.id === data.student.activeLessonId) || LESSONS[0];
+      setSelectedLevelFilter(activeLes.level);
+      setCurrentLessonId(activeLes.id);
+      applyStudentSync(data.student, data.league);
+      setAuthSession("student");
+    } catch (err) {
+      setLoginError("Could not connect. Check your internet and try again.");
     }
-    if (!stu) {
-      setLoginError("Student name not found. Check your spelling or ask Teacher Bruno.");
-      return;
-    }
-    if (stu.pin && loginStudentPin.trim() !== String(stu.pin).trim()) {
-      setLoginError("Incorrect Student Password. Ask Teacher Bruno if you forgot your password.");
-      return;
-    }
-    setLoginError("");
-    setSelectedStudentId(stu.id);
-    const activeLes = LESSONS.find((l) => l.id === stu.activeLessonId) || LESSONS[0];
-    setSelectedLevelFilter(activeLes.level);
-    setCurrentLessonId(activeLes.id);
-    setAuthSession("student");
   };
 
-  const handleTeacherLogin = (e) => {
+  const handleTeacherLogin = async (e) => {
     e.preventDefault();
-    if (loginTeacherPassword.trim() !== teacherPassword) {
-      setLoginError("Incorrect Teacher Bruno Admin Password.");
+    setLoginError("Checking…");
+    const data = await teacherSignIn(loginTeacherEmail, loginTeacherPassword);
+    if (!data) {
+      setLoginError("Incorrect e-mail or password. Use the same login as your gestão.");
       return;
     }
+    platformAuth.teacherIdToken = data.idToken;
+    platformAuth.teacherRefreshToken = data.refreshToken;
+    platformAuth.teacherEmail = data.email;
+    try {
+      sessionStorage.setItem("tb-teacher-session", JSON.stringify({ refreshToken: data.refreshToken, email: data.email }));
+    } catch (err) {}
     setLoginError("");
     setAuthSession("teacher");
   };
 
   const handleLogout = () => {
+    platformAuth.sessionToken = null;
+    platformAuth.studentId = null;
+    platformAuth.teacherIdToken = null;
+    platformAuth.teacherRefreshToken = null;
+    platformAuth.teacherEmail = null;
+    try {
+      sessionStorage.removeItem("tb-student-session");
+      sessionStorage.removeItem("tb-teacher-session");
+    } catch (err) {}
     setAuthSession(null);
     setLoginStudentName("");
     setLoginStudentPin("");
@@ -4382,7 +4412,20 @@ export default function App() {
 
                   <div>
                     <label className="block text-xs font-bold text-slate-700 mb-1">
-                      Teacher Admin Password
+                      Teacher E-mail (same as gestão)
+                    </label>
+                    <input
+                      type="email"
+                      required
+                      value={loginTeacherEmail}
+                      onChange={(e) => setLoginTeacherEmail(e.target.value)}
+                      placeholder="srcutrim@gmail.com"
+                      className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0E234B]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-slate-700 mb-1">
+                      Teacher Password
                     </label>
                     <div className="relative">
                       <input
@@ -4390,7 +4433,7 @@ export default function App() {
                         required
                         value={loginTeacherPassword}
                         onChange={(e) => setLoginTeacherPassword(e.target.value)}
-                        placeholder="Enter Teacher Bruno password"
+                        placeholder="Enter your gestão password"
                         className="w-full px-3.5 py-2.5 pr-10 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0E234B]"
                       />
                       <button
@@ -4637,8 +4680,7 @@ export default function App() {
             {authSession === "teacher" && (
               <button
                 onClick={() => {
-                  setNewTeacherPassDraft(teacherPassword);
-                  setNewGeminiKeyDraft(customGeminiKey || resolveGeminiApiKey() || "");
+                  setNewGeminiKeyDraft(customGeminiKey || "");
                   setShowChangePassModal(true);
                 }}
                 className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#0E234B]/90 hover:bg-[#0A1B3A] text-[11px] sm:text-xs font-bold text-[#FFC72C] border border-white/20 transition-colors"
@@ -4805,7 +4847,11 @@ export default function App() {
 
       {/* Weekly League + Badges */}
       {authSession === "student" && (() => {
-        const board = getWeeklyLeaderboard(students);
+        const board = getWeeklyLeaderboard(
+          authSession === "teacher"
+            ? students
+            : leagueStudents.map((s) => (s.id === activeStudent?.id ? { ...s, xp: activeStudent.xp, weekKey: activeStudent.weekKey, weeklyXp: activeStudent.weeklyXp } : s))
+        );
         const badges = getBadges(activeStudent, LESSONS);
         const earnedCount = badges.filter((b) => b.earned).length;
         return (
@@ -8022,28 +8068,19 @@ export default function App() {
         );
       })()}
 
-      {/* Teacher Admin Password & Gemini API Key Modal */}
+      {/* Gemini API Key Modal (teacher only; key stays server-side) */}
       {showChangePassModal && (
         <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border-2 border-[#0E234B] space-y-4">
             <h3 className="text-lg font-black text-[#0E234B] flex items-center gap-2">
-              <KeyRound className="w-5 h-5" /> Teacher Admin Settings & Gemini API
+              <KeyRound className="w-5 h-5" /> Gemini API Settings
             </h3>
             <p className="text-xs text-slate-500">
-              Update your Teacher Bruno login password or paste your Google Gemini API key (`AIza...`) so natural AI voices and speech grading work on every device.
+              Your Google Gemini API key powers the natural AI voices and speech grading.
+              It is stored privately and used only by the server — students never see it.
+              Your teacher login is your gestão e-mail and password.
             </p>
             <div className="space-y-3">
-              <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1">
-                  Teacher Admin Password
-                </label>
-                <input
-                  type="text"
-                  value={newTeacherPassDraft}
-                  onChange={(e) => setNewTeacherPassDraft(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-mono"
-                />
-              </div>
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">
                   Google Gemini API Key (Voices & AI Speech Grader)
@@ -8066,14 +8103,9 @@ export default function App() {
               </button>
               <button
                 onClick={() => {
-                  const cleanPass = newTeacherPassDraft.trim() || DEFAULT_TEACHER_PASSWORD;
                   const cleanKey = newGeminiKeyDraft.trim();
-                  setTeacherPassword(cleanPass);
                   setCustomGeminiKey(cleanKey);
-                  if (typeof window !== "undefined") {
-                    window.__TEACHER_BRUNO_GEMINI_KEY = cleanKey;
-                  }
-                  saveAdminSettingsToCloud(cleanPass, cleanKey);
+                  saveAdminSettingsToCloud(cleanKey);
                   setShowChangePassModal(false);
                 }}
                 className="px-5 py-2 rounded-xl bg-[#0E234B] text-[#FFC72C] text-xs font-extrabold"
