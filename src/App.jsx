@@ -1086,7 +1086,7 @@ const LESSON_BLUEPRINTS = [
       { q: "How much is the order?", options: ["Four dollars", "Five dollars", "Six dollars"], answer: "Six dollars" }
     ],
     speakingPrompt: "Imagine you are in a coffee shop. Create your order: say your drink, your food, and ask the price politely. Example: I'd like a coffee and a sandwich, please. How much is it?"
-  },,
+  },
   { id: "a1-l2", level: "A1", number: 2, title: "Talking About a Daily Routine", iconName: "Sun", objective: "Talk about daily routines, say simple actions in order, use basic time expressions, and describe a simple day.",
     warmupQuestions: ["What time do you wake up?", "What do you do in the morning?", "Do you have breakfast every day?", "Is your routine busy or simple?"],
     vocabulary: [
@@ -1113,7 +1113,7 @@ const LESSON_BLUEPRINTS = [
       { q: "What time does the person go to bed?", options: ["Nine thirty", "Ten o'clock", "Ten thirty"], answer: "Ten thirty" }
     ],
     speakingPrompt: "Create your own daily routine and talk about your day: your wake-up time, breakfast, work or school time, afternoon and night activities, and bedtime. Example: I wake up at seven o'clock. I have breakfast. I go to work at nine o'clock."
-  },,
+  },
   { id: "a1-l3", level: "A1", number: 3, title: "Buying Clothes at a Store", iconName: "ShoppingBag", objective: "Talk about buying clothes at a store, describe color, size, price, and comfort, and describe your own shopping choice.",
     warmupQuestions: ["Do you like buying clothes?", "What clothes do you usually buy?", "What is your favorite color?", "Do you prefer cheap or expensive clothes?"],
     vocabulary: [
@@ -1140,7 +1140,7 @@ const LESSON_BLUEPRINTS = [
       { q: "How much is the T-shirt?", options: ["Ten dollars", "Twelve dollars", "Fifteen dollars"], answer: "Fifteen dollars" }
     ],
     speakingPrompt: "Imagine you are buying clothes. Create your shopping choice and talk about it: the clothing item, the color, the size, the price, and why you like it. Example: I need a new T-shirt. It is blue. The size is medium. The price is fifteen dollars. It is comfortable."
-  },,
+  },
   { id: "a1-l4", level: "A1", number: 4, title: "Asking for Directions in the City", iconName: "Globe", objective: "Talk about places in the city, give and understand simple directions, and describe locations and routes.",
     warmupQuestions: ["Do you often walk in the city?", "Do you use a map on your phone?", "What places can you see in your city?", "Is it easy or difficult to find places in a new city?"],
     vocabulary: [
@@ -1167,7 +1167,7 @@ const LESSON_BLUEPRINTS = [
       { q: "Where is the train station?", options: ["Next to a small café", "Next to a hotel", "Next to a school"], answer: "Next to a small café" }
     ],
     speakingPrompt: "Imagine you are in the city. Choose a place and explain where it is: the place you want to find, a place you see first, two directions, and what the place is near. Example: I want to go to the train station. I see a supermarket. I walk straight. Then I turn left. The train station is near the bank."
-  },,
+  },
   { id: "a1-l5", level: "A1", number: 5, title: "Talking About Food You Like", iconName: "Utensils", objective: "Talk about food preferences and simple meals, use I like, I do not like, and I prefer, and describe your favorite meal.",
     warmupQuestions: ["What food do you like?", "What do you usually eat for breakfast?", "What do you usually eat for lunch?", "Do you like pizza?"],
     vocabulary: [
@@ -1194,7 +1194,7 @@ const LESSON_BLUEPRINTS = [
       { q: "What does the person not like?", options: ["Very spicy food", "Chocolate cake", "Juice"], answer: "Very spicy food" }
     ],
     speakingPrompt: "Create your favorite meal and talk about your food: breakfast food, lunch food, favorite weekend food, a drink, a food you do not like, and a person you like eating with. Example: For breakfast, I like bread and fruit. For lunch, I eat rice, beans, and chicken. On the weekend, I like pizza."
-  },,
+  },
   { id: "a1-l6", level: "A1", number: 6, title: "Making Weekend Plans", iconName: "Music", objective: "Talk about simple weekend plans, use I want to + verb, and describe your own weekend plan.",
     warmupQuestions: ["Do you like weekends?", "What do you usually do on Saturday?", "What do you usually do on Sunday?", "Do you prefer busy weekends or quiet weekends?"],
     vocabulary: [
@@ -1221,7 +1221,7 @@ const LESSON_BLUEPRINTS = [
       { q: "Who does the person want to visit on Sunday?", options: ["A teacher", "A friend", "Family"], answer: "Family" }
     ],
     speakingPrompt: "Create your weekend plan and talk about your weekend: Saturday morning, after breakfast, afternoon, Saturday night, Sunday, and a person you want to see. Example: This weekend, I want to relax. On Saturday morning, I want to sleep more. After breakfast, I want to go to the park."
-  },,
+  },
   { id: "a1-l7", level: "A1", number: 7, title: "At the Supermarket", iconName: "ShoppingBag", objective: "Talk about shopping at the supermarket, use food vocabulary, simple quantities, prices, and needs, and create your own shopping list.",
     warmupQuestions: ["Do you like going to the supermarket?", "What do you usually buy at the supermarket?", "Do you use a shopping list?", "What food do you always have at home?"],
     vocabulary: [
@@ -1248,7 +1248,7 @@ const LESSON_BLUEPRINTS = [
       { q: "What does the person not buy?", options: ["Rice", "Chocolate", "Milk"], answer: "Chocolate" }
     ],
     speakingPrompt: "Create your supermarket trip and talk about it: the store, the things you need, fruit you want to buy, something cheap, something expensive, and something you do not need. Example: Today, I go to the supermarket. I have a shopping list. I need milk, bread, eggs, rice, and apples. I buy four apples."
-  },,
+  },
   { id: "a1-l8", level: "A1", number: 8, title: "Talking About Family and Friends", iconName: "Heart", objective: "Talk about family and friends, describe people with simple adjectives, say what people like doing, and explain why relationships are important.",
     warmupQuestions: ["Do you have a big family or a small family?", "Who do you live with?", "Do you have a best friend?", "What do you like doing with your family or friends?"],
     vocabulary: [
@@ -1275,7 +1275,7 @@ const LESSON_BLUEPRINTS = [
       { q: "What is the person's best friend's name?", options: ["Ana", "Maria", "Julia"], answer: "Ana" }
     ],
     speakingPrompt: "Talk about people you love: choose one person in your family and one friend. Say who they are, what they are like, what they like, and what you like doing together. Example: My mother is kind. She likes cooking. My best friend is Ana. She is friendly and smart. We like going to cafés together."
-  },,
+  },
   { id: "a1-l9", level: "A1", number: 9, title: "My Hotel Room", iconName: "Home", objective: "Describe a hotel, its location, and a hotel room, use There is to talk about things in a room, and talk about your own hotel room.",
     warmupQuestions: ["Do you like staying at hotels?", "When do people stay at a hotel?", "What things can you find in a hotel room?", "Do you prefer a big room or a small room?"],
     vocabulary: [
@@ -1302,7 +1302,7 @@ const LESSON_BLUEPRINTS = [
       { q: "Why does the person like the hotel?", options: ["Because it is big and expensive", "Because it is clean and quiet", "Because it is noisy and busy"], answer: "Because it is clean and quiet" }
     ],
     speakingPrompt: "Imagine you are staying at a hotel. Describe your room: the hotel location, the floor, what the room is like, things in the room, and what you can see from the window. Example: The hotel is in the city center. My room is on the second floor. The room is small, but comfortable. There is a bed. There is a bathroom."
-  },,
+  },
   { id: "a1-l10", level: "A1", number: 10, title: "Going to the Doctor: Simple Problems", iconName: "Heart", objective: "Talk about simple health problems, say how you feel, describe basic symptoms, and understand simple advice from a doctor.",
     warmupQuestions: ["Do you often feel tired?", "What do you do when you have a headache?", "Do you drink water when you feel sick?", "Is going to the doctor easy or difficult for you?"],
     vocabulary: [
@@ -1329,7 +1329,7 @@ const LESSON_BLUEPRINTS = [
       { q: "How does the person feel after some hours?", options: ["A little better", "Very angry", "Very hungry"], answer: "A little better" }
     ],
     speakingPrompt: "Imagine you feel sick. Describe your problem and what you need: how you feel, two problems, what you drink, what you need, and who helps you. Example: I do not feel very well. I have a headache. My throat hurts. I drink water. I need rest. The doctor helps me."
-  },,
+  },
   { id: "a1-friends", level: "A1", number: 11, title: "Coffee with Friends", iconName: "Coffee", objective: "MISSION: You are new in town and meet two people at a coffee shop. Your task: introduce yourself, find two things you have in common, and invite them to meet again. First listen to how it sounds, then do it yourself — no script.",
     warmupQuestions: ["From memory, no looking: how do you order a coffee politely? Say it out loud.", "Try now, before the lesson: introduce yourself in English. Which word is missing? That missing word is your goal today.", "Where do you live and what do you do?", "What do you like: music, movies, or sports?"],
     vocabulary: [
@@ -1356,7 +1356,7 @@ const LESSON_BLUEPRINTS = [
       { q: "What is the plan for Saturday?", options: ["Meet again at the coffee shop", "Go to the beach", "Work together"], answer: "Meet again at the coffee shop" }
     ],
     speakingPrompt: "YOUR MISSION — no script, speak from memory: You meet two new people at a coffee shop. Introduce yourself (name, city, job), ask them two questions, find something in common, and invite them to meet again. Use words from Lesson 1 too (coffee, menu, price). If you forget a word, describe it or ask 'How do you say...?' — do not stop. Record it, listen once, then record again and fix ONE thing."
-  },,
+  },
   { id: "a1-office", level: "A1", number: 12, title: "A Day at the Office", iconName: "Briefcase", objective: "MISSION: Your boss gives you three tasks today, but you can only do two. Your task: explain what you can and can't do, ask for help, and agree on a plan with your team. Listen first, then solve it yourself — no script.",
     warmupQuestions: ["From memory: say three things from your daily routine, with the time.", "Try now: say two things you CAN do and one thing you CAN'T do at work. Where do you get stuck?", "Is your job busy or calm?", "What time is your first meeting or class today?"],
     vocabulary: [
@@ -1383,7 +1383,7 @@ const LESSON_BLUEPRINTS = [
       { q: "Who helps Paula?", options: ["Her boss", "Diego", "The client"], answer: "Diego" }
     ],
     speakingPrompt: "YOUR MISSION — no script: Your boss asks for three things today. You can do two, but not the third. Explain what you can and can't do, ask a colleague for help, and agree on a plan for tomorrow. Use routine words too (morning, meeting time, busy). If a word is missing, ask 'How do you say...?' and keep going. Record, listen, record again fixing ONE thing."
-  },,
+  },
   { id: "a1-dragons", level: "A1", number: 13, title: "A Kingdom of Dragons", iconName: "Globe", objective: "MISSION: You are a messenger in a cold kingdom. The queen needs warm clothes for a trip to the castle in the mountains. Your task: choose the clothes, describe the weather, and explain your choices to the queen. Listen first, then decide yourself — no script.",
     warmupQuestions: ["From memory: describe a T-shirt you like — color, size, price.", "Try now: say what you wear on a cold day. Which clothing word is missing?", "Is it cold or hot in your city today?", "Do you like stories with kings, queens and dragons?"],
     vocabulary: [
@@ -1410,7 +1410,7 @@ const LESSON_BLUEPRINTS = [
       { q: "How does the dragon help?", options: ["It cooks food", "It flies with the bags", "It opens the shop"], answer: "It flies with the bags" }
     ],
     speakingPrompt: "YOUR MISSION — no script: The queen travels to a cold castle tomorrow and you choose her clothes. Say the weather, choose three clothes with colors and sizes, say the price of one item, and explain how the dragon helps. Use shopping words from the last lesson (size, medium, expensive, comfortable). Record, listen, record again fixing ONE thing."
-  },,
+  },
   { id: "a1-strange-town", level: "A1", number: 14, title: "A Strange Little Town", iconName: "Home", objective: "MISSION: Your friend is lost in a strange little town at night and calls you. Your task: ask where she is, give simple directions, and guide her to your house. Listen first, then guide her yourself — no script.",
     warmupQuestions: ["From memory: give directions to a place in your city — straight, left, right.", "Try now: say where your house is. Which place word is missing?", "Do you live in a big city or a small town?", "Do you ride a bike or walk in your town?"],
     vocabulary: [
@@ -1437,7 +1437,7 @@ const LESSON_BLUEPRINTS = [
       { q: "How does Leo help Mia?", options: ["He drives to her", "He gives directions on the phone", "He calls the police"], answer: "He gives directions on the phone" }
     ],
     speakingPrompt: "YOUR MISSION — no script: A friend calls you, lost in your town at night. Ask where she is, give three directions (straight / left / right), say what your house is next to, and calm her down. Use place words from the directions lesson. If she doesn't understand, repeat slowly — in your recording, say it two ways. Record, listen, record again fixing ONE thing."
-  },,
+  },
   { id: "a1-chef", level: "A1", number: 15, title: "A Little Chef in Paris", iconName: "Utensils", objective: "MISSION: You cook dinner for a friend who does not eat meat and loves cheese. Your task: choose the ingredients, explain your recipe, and convince your friend it is delicious. Listen first, then cook with words — no script.",
     warmupQuestions: ["From memory: say three foods you like and one you don't like.", "Try now: explain how to make your favorite food. Which cooking word is missing?", "Can you cook? What can you cook well?", "Do you like cheese? And tomatoes?"],
     vocabulary: [
@@ -1464,7 +1464,7 @@ const LESSON_BLUEPRINTS = [
       { q: "What does Sofia want at the end?", options: ["The recipe", "More meat", "The bill"], answer: "The recipe" }
     ],
     speakingPrompt: "YOUR MISSION — no script: Cook dinner for a friend who doesn't eat meat. Say what she likes, choose three ingredients, explain your recipe in three steps (first / then / after that), and offer her more. Use food words from the food lesson (like, prefer, favorite). Record, listen, record again fixing ONE thing."
-  },,
+  },
   { id: "a1-hero", level: "A1", number: 16, title: "Superhero Movie Night", iconName: "Music", objective: "MISSION: It is Friday and you want a superhero movie night, but your friend wants to stay home and rest. Your task: invite her, negotiate the plan, and agree on something you both like. Listen first, then negotiate — no script.",
     warmupQuestions: ["From memory: say your weekend plan with 'I want to...'.", "Try now: invite a friend to the cinema tonight. Which word is missing?", "Do you like superhero movies? Who is your favorite hero?", "Movies at home or at the cinema — which do you prefer?"],
     vocabulary: [
@@ -1491,7 +1491,7 @@ const LESSON_BLUEPRINTS = [
       { q: "What does Carla want at the cinema?", options: ["A small juice", "The big popcorn", "A new jacket"], answer: "The big popcorn" }
     ],
     speakingPrompt: "YOUR MISSION — no script: Invite a friend to a superhero movie tonight. She says no — she is tired. Negotiate: suggest a new plan with 'How about...?' and close the deal. Say one power of the hero and use weekend words (Saturday, rest, I want to). Record both sides if you want. Record, listen, record again fixing ONE thing."
-  },,
+  },
   { id: "a1-numbers", level: "A1", number: 17, title: "The Numbers Game", iconName: "ShoppingBag", objective: "MISSION: You are the teacher of a numbers game for new students. Your task: explain the rules, give instructions, count with the class, and announce the winner. Listen first, then run the game — no script.",
     warmupQuestions: ["From memory: say your supermarket list with numbers — four apples, two bananas...", "Try now: count from one to twenty. Where do you stop or hesitate?", "What is your favorite color?", "Do you like games? Are you competitive?"],
     vocabulary: [
@@ -1518,7 +1518,7 @@ const LESSON_BLUEPRINTS = [
       { q: "What do students do when the teacher says a number?", options: ["Draw a circle", "Walk that many steps", "Sing a song"], answer: "Walk that many steps" }
     ],
     speakingPrompt: "YOUR MISSION — no script: You are the teacher. Explain your numbers game (rules with colors), give three instructions, count with your class, and announce the winner with praise. Use supermarket numbers too (prices, quantities) if you can. Record, listen, record again fixing ONE thing."
-  },,
+  },
   { id: "a1-feelings", level: "A1", number: 18, title: "How Do You Feel Today?", iconName: "Heart", objective: "MISSION: Your best friend is sad today and doesn't want to talk. Your task: ask how she feels, understand the problem, and help her feel better with a simple plan. Listen first, then comfort her — no script.",
     warmupQuestions: ["From memory: describe your mother or father — kind, funny, smart...", "Try now: say how you feel today and why. Which feeling word is missing?", "How do you feel today: happy, tired, calm?", "What do you do when a friend is sad?"],
     vocabulary: [
@@ -1545,7 +1545,7 @@ const LESSON_BLUEPRINTS = [
       { q: "How does Ana feel at the end?", options: ["Angry", "Calm and loved", "Afraid"], answer: "Calm and loved" }
     ],
     speakingPrompt: "YOUR MISSION — no script: Your friend is sad. Ask how she feels, ask what's wrong, say you understand, and suggest a simple plan to help (How about...?). Use family words from the last lesson. Speak slowly and with care, like a real friend. Record, listen, record again fixing ONE thing."
-  },,
+  },
   { id: "a1-galaxy", level: "A1", number: 19, title: "A Trip to a Galaxy Far Away", iconName: "Plane", objective: "MISSION: You land on a new planet and your spaceship has a problem. Your task: ask a friendly robot for help, describe what you need, and plan your trip home. Listen first, then ask for help — no script.",
     warmupQuestions: ["From memory: describe your hotel room — there is a bed, there is a bathroom...", "Try now: ask for help in a new city. Which word is missing?", "Do you like trips? Where do you want to travel?", "Is it sunny in your city today?"],
     vocabulary: [
@@ -1572,7 +1572,7 @@ const LESSON_BLUEPRINTS = [
       { q: "Where does Leo sleep tonight?", options: ["In the spaceship", "In a small hotel", "At the station"], answer: "In a small hotel" }
     ],
     speakingPrompt: "YOUR MISSION — no script: You land on a new planet with a problem. Ask a robot for help, say three things you need, ask where the station and a hotel are, and describe the weather. Use hotel words too (room, comfortable, there is). Record, listen, record again fixing ONE thing."
-  },,
+  },
   { id: "a1-magic", level: "A1", number: 20, title: "A Magic School Day", iconName: "Home", objective: "FINAL MISSION: It is your first day at a magic school and a new student is nervous. Your task: welcome her, show her the school, and use everything you learned in A1 to make her feel brave. Listen first, then be the guide — no script.",
     warmupQuestions: ["From memory, fast: order a coffee, say your routine, and invite a friend to a movie.", "Try now: introduce yourself and say three things you can do in English now.", "How do you feel about your English today?", "What is your dream with English?"],
     vocabulary: [
@@ -2326,7 +2326,10 @@ const LESSON_BLUEPRINTS = [
   }
 ];
 
-const LESSONS = LESSON_BLUEPRINTS.map((bp, idx) => ({
+// filter(Boolean): a stray double comma in the blueprints array creates
+// undefined holes, and Array.find visits holes — reading .id then throws
+// and breaks student login. Never let a hole into LESSONS.
+const LESSONS = LESSON_BLUEPRINTS.filter(Boolean).map((bp, idx) => ({
   ...bp,
   defaultLocked: idx > 1
 }));
