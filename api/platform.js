@@ -229,10 +229,19 @@ async function geminiKey() {
   return String(doc.geminiApiKey || "").trim();
 }
 
+// bodyParser off (config below): malformed JSON must reach OUR handler
+// and return 400, not die in the platform parser as a 500.
+async function readJsonBody(req) {
+  if (req.body !== undefined && req.body !== null && req.body !== "") return req.body;
+  let raw = "";
+  for await (const chunk of req) raw += chunk;
+  return raw || {};
+}
+
 module.exports = async (req, res) => {
   try {
     if (req.method !== "POST") return res.status(405).json({ error: "method" });
-    let body = req.body || {};
+    let body = await readJsonBody(req);
     if (typeof body === "string") {
       try { body = JSON.parse(body); }
       catch (e) { return res.status(400).json({ error: "invalid-json" }); }
@@ -518,3 +527,4 @@ module.exports = async (req, res) => {
     return res.status(500).json({ error: String((e && e.message) || e) });
   }
 };
+module.exports.config = { api: { bodyParser: false } };

@@ -7431,10 +7431,16 @@ async function verifyPushTeacher(idToken) {
       PUSH_BRUNO_EMAILS.includes(String(user.email || "").toLowerCase()));
   } catch (e) { return false; }
 }
+async function readPushJsonBody(req) {
+  if (req.body !== undefined && req.body !== null && req.body !== "") return req.body;
+  let raw = "";
+  for await (const chunk of req) raw += chunk;
+  return raw || {};
+}
 async function handler(req, res) {
   try {
     if (req.method !== "POST") return res.status(405).json({ error: "method" });
-    let body = req.body || {};
+    let body = await readPushJsonBody(req);
     if (typeof body === "string") {
       try { body = JSON.parse(body); }
       catch (e) { return res.status(400).json({ error: "invalid-json" }); }
@@ -7467,3 +7473,4 @@ async function handler(req, res) {
 safe-buffer/index.js:
   (*! safe-buffer. MIT License. Feross Aboukhadijeh <https://feross.org/opensource> *)
 */
+module.exports.config = { api: { bodyParser: false } };
