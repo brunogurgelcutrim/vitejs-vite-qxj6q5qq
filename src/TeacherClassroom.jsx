@@ -189,19 +189,8 @@ export default function TeacherClassroom({
     onStartReply: (subId) => teacherReply.onStartReply(subId, student.id),
     onQuickVerdict: (subId, note) => teacherReply.onQuickVerdict(subId, student.id, note)
   } : null;
-  // The student's "Answer/Practice" button in the mirror: jump straight to
-  // the backstage reply box for that answer (Bruno clicked it expecting to
-  // respond to the student — now it takes him there).
-  const answerBtn = (sub, label = "Answer") => (
-    <button type="button"
-      onClick={() => {
-        if (sub) document.getElementById(`teacher-reply-${sub.id}`)?.scrollIntoView({ behavior: "smooth", block: "center" });
-        else say("⏳ Ele ainda não respondeu isto — quando responder, aparece aqui sozinho e você responde no bastidor amarelo.");
-      }}
-      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-extrabold shrink-0">
-      🎙️ {label}{sub && !sub.teacherFeedback ? " • responder" : ""}
-    </button>
-  );
+  // Bruno (16/12): no Answer/Practice buttons in the mirror — he replies
+  // in the yellow backstage box ("Responder ao aluno aqui mesmo").
 
   const listenBtn = (text, id, label = "Listen (AI)") => (
     <button type="button" onClick={() => onPlayVoice && onPlayVoice(text, id)}
@@ -331,7 +320,6 @@ export default function TeacherClassroom({
                       <p className="text-sm font-bold text-slate-800">{q}</p>
                       <div className="flex items-center gap-2 shrink-0">
                         {listenBtn(q, `wu-${idx}`)}
-                        {answerBtn(subFor(subs, q, `Warm-Up Question #${idx + 1}`))}
                       </div>
                     </div>
                     <Backstage title={`pergunta ${idx + 1}`}>
@@ -353,7 +341,6 @@ export default function TeacherClassroom({
                       </div>
                       <div className="flex items-center gap-2">
                         {listenBtn(`${item.word}. ${item.example}`, `voc-${idx}`)}
-                        {answerBtn(subFor(subs, null, `Vocabulary Pronunciation: ${item.word}`), "Practice")}
                       </div>
                     </div>
                     <p className="text-xs text-slate-600">{item.meaning}</p>
@@ -381,7 +368,6 @@ export default function TeacherClassroom({
                     <span className="font-black text-base text-[#0E234B]">"{exp.phrase}"</span>
                     <div className="flex items-center gap-2">
                       {listenBtn(`${exp.phrase}. ${exp.example}`, `exp-${idx}`)}
-                      {answerBtn(subFor(subs, null, `Expression Practice: ${exp.phrase}`), "Practice")}
                     </div>
                   </div>
                   <p className="text-xs text-slate-600">{exp.meaning}</p>
