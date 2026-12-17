@@ -1107,7 +1107,7 @@ const lessonContextForGrader = (lesson) =>
     : null;
 
 const LESSON_BLUEPRINTS = [
-  // A1 (20 Lessons: 10 book lessons, then 10 pop-culture mission lessons CLT+TBLT)
+  // A1 (20 Lessons: 1-10 book lessons, then 11-20 everyday-life mission lessons CLT+TBLT)
   { id: "a1-l1", level: "A1", number: 1, title: "Ordering at a Coffee Shop", iconName: "Coffee", objective: "Talk about ordering food and drinks in a coffee shop, use polite expressions, ask about prices, and describe a coffee shop experience.",
     warmupQuestions: ["Do you like coffee shops?", "What do you usually drink in a café?", "Do you like eating sandwiches or cake?", "Is it easy or difficult to order food in English?"],
     vocabulary: [
