@@ -98,6 +98,7 @@ export default function ListeningPlayer({ script, loadAudio }) {
   const urlRef = useRef(null);
   const shadowEndRef = useRef(null);
   const loadPromiseRef = useRef(null);
+  const mountedRef = useRef(true);
   const [status, setStatus] = useState("idle"); // idle | loading | ready | error
   const [errorMsg, setErrorMsg] = useState("");
   const [playing, setPlaying] = useState(false);
@@ -117,8 +118,12 @@ export default function ListeningPlayer({ script, loadAudio }) {
     return Math.min(idx, sentences.length - 1);
   }, [time, boundaries, sentences.length]);
 
-  useEffect(() => () => {
-    if (audioRef.current) audioRef.current.pause();
+  useEffect(() => {
+    mountedRef.current = true;
+    return () => {
+      mountedRef.current = false;
+      if (audioRef.current) audioRef.current.pause();
+    };
   }, []);
 
   const ensureLoaded = () => {
@@ -135,6 +140,7 @@ export default function ListeningPlayer({ script, loadAudio }) {
     setErrorMsg("");
     try {
       const { url, error } = await loadAudio();
+      if (!mountedRef.current) return false;
       if (!url) throw new Error(error || "Could not load audio.");
       urlRef.current = url;
       const audio = new Audio(url);
@@ -178,7 +184,7 @@ export default function ListeningPlayer({ script, loadAudio }) {
   };
 
   const playFrom = async (t, stopAt = null) => {
-    if (!(await ensureLoaded())) return;
+    if (!(await ensureLoaded()) || !mountedRef.current) return;
     const audio = audioRef.current;
     audio.playbackRate = rate;
     audio.currentTime = Math.max(0, Math.min(t, (duration || audio.duration || t) - 0.05));

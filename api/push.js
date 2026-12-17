@@ -7456,6 +7456,19 @@ async function handler(req, res) {
       return res.status(401).json({ error: "unauthorized" });
     const { subscription, title, body: text } = body;
     if (!subscription || !subscription.endpoint) return res.status(400).json({ error: "subscription" });
+    // SSRF guard: only real Web Push service endpoints. The stored
+    // subscription comes from the student doc, so it is untrusted.
+    try {
+      const u = new URL(String(subscription.endpoint));
+      const host = u.hostname.toLowerCase();
+      const okHost = ["fcm.googleapis.com", "android.googleapis.com", "push.apple.com",
+        "push.services.mozilla.com", "notify.windows.com"]
+        .some((h) => host === h || host.endsWith("." + h));
+      if (u.protocol !== "https:" || !okHost)
+        return res.status(400).json({ error: "subscription-endpoint" });
+    } catch (e) { return res.status(400).json({ error: "subscription-endpoint" }); }
+    if (String(title || "").length > 200 || String(text || "").length > 500)
+      return res.status(400).json({ error: "message-too-long" });
     if (!process.env.VAPID_PUBLIC_KEY || !process.env.VAPID_PRIVATE_KEY) {
       return res.status(500).json({ error: "vapid env missing" });
     }

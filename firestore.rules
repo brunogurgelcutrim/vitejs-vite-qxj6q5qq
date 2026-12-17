@@ -24,7 +24,7 @@ service cloud.firestore {
     function textoValido(v, max) {
       return v is string && v.size() <= max;
     }
-    function matriculaValida() {
+    function matriculaValida(docId) {
       let d = request.resource.data;
       // tipo 'crianca': aluno + responsável (resp* = pai/mãe).
       // tipo 'adulto': o próprio aluno (resp* espelha nome/CPF/contato dele),
@@ -34,19 +34,23 @@ service cloud.firestore {
       return d.keys().hasOnly(['id','tipo','nome','nascimento','cpfAluno','local','turma','turno',
           'respNome','respCpf','respTel','respEmail','respEndereco','respCep','respLogradouro','respNumero','respComplemento','respBairro','respCidade','respUf','mensalidade','pacote','aulasMes','plataforma','valorMensal','vencDia','desconto',
           'forma','status','imagem','obs','listaEspera','origem','criadoEm','moradorSpazio'])
+        && d.id == docId
         && d.tipo in ['crianca', 'adulto']
         && d.status == 'novo'
         && d.origem == 'matricula-publica'
         && textoValido(d.nome, 120) && d.nome.size() >= 3
         && textoValido(d.nascimento, 20)
+        && (d.nascimento == '' || d.nascimento.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'))
+        && (d.tipo != 'crianca' || d.nascimento.matches('^20(1[89]|2[0-2])-[0-9]{2}-[0-9]{2}$'))
         && textoValido(d.cpfAluno, 20)
         && textoValido(d.local, 60)
         && (!('turma' in d) || textoValido(d.turma, 100))
-        && textoValido(d.turno, 20)
+        && d.turno in ['Manhã', 'Tarde', 'Noite']
         && textoValido(d.respNome, 120) && d.respNome.size() >= 3
         && textoValido(d.respTel, 30) && d.respTel.size() >= 10
         && textoValido(d.respCpf, 20) && d.respCpf.size() >= 11
         && textoValido(d.respEmail, 120)
+        && (d.respEmail == '' || d.respEmail.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$'))
         && textoValido(d.respEndereco, 300)
         // Endereço estruturado por CEP (opcionais p/ cadastros antigos)
         && (!('respCep' in d) || textoValido(d.respCep, 12))
@@ -56,12 +60,13 @@ service cloud.firestore {
         && (!('respBairro' in d) || textoValido(d.respBairro, 100))
         && (!('respCidade' in d) || textoValido(d.respCidade, 100))
         && (!('respUf' in d) || textoValido(d.respUf, 4))
-        && textoValido(d.forma, 30)
+        && d.forma in ['Pix', 'Cartão', 'Dinheiro', 'Boleto']
         && d.imagem in ['sim', 'nao']
         && textoValido(d.obs, 1000)
         && (!('listaEspera' in d) || d.listaEspera is bool)
         && (!('moradorSpazio' in d) || d.moradorSpazio is bool)
         && textoValido(d.criadoEm, 40)
+        && d.criadoEm.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}T.*')
         && textoValido(d.pacote, 80)
         && d.aulasMes is int && d.aulasMes >= 0 && d.aulasMes <= 8
         && d.plataforma is bool
@@ -125,7 +130,7 @@ service cloud.firestore {
     }
     // Matrícula pública: criar sem login (validado), ler/editar/apagar só Bruno
     match /tb_enrollment_submissions/{docId} {
-      allow create: if matriculaValida();
+      allow create: if matriculaValida(docId);
       allow read, update, delete: if isBruno();
     }
     // Aulas experimentais (panfleto): criar sem login (validado), ler só Bruno
@@ -172,6 +177,12 @@ service cloud.firestore {
     match /tb_public_contratos/{token} {
       allow get: if true;
       allow list: if isBruno();
+      // Depois de assinar, a página pública marca status='assinado'
+      // (só esse campo, e só se a assinatura realmente existe).
+      allow update: if request.resource.data.diff(resource.data)
+            .affectedKeys().hasOnly(['status'])
+          && request.resource.data.status == 'assinado'
+          && exists(/databases/$(database)/documents/tb_contract_signatures/$(token));
       allow write: if isBruno()
         && request.resource.data.keys().hasOnly(['token','alunoNome','respNome','tipo','local','turma','pacote','mensalidade','vencDia','status','criadoEm','nivel','turno','dias','horario','forma','aulasMes','plataforma','clausulasVersao'])
         && request.resource.data.token == token
@@ -222,8 +233,11 @@ service cloud.firestore {
         && d.origem == 'assinatura-publica'
         // Snapshot do que foi assinado
         && d.valorMensal is number && d.valorMensal >= 0 && d.valorMensal <= 10000
-        && textoValido(d.clausulasVersao, 60) && d.clausulasVersao.size() >= 3
-        && textoValido(d.contratoResumo, 1000) && d.contratoResumo.size() >= 10;
+        && d.clausulasVersao == 'contrato-2027-v1-12-clausulas'
+        && textoValido(d.contratoResumo, 1000) && d.contratoResumo.size() >= 10
+        && (d.imagem == 'sim'
+            ? d.contratoResumo.matches('.*Imagem: AUTORIZADA.*')
+            : d.contratoResumo.matches('.*Imagem: NÃO autorizada.*'));
     }
     match /tb_contract_signatures/{docId} {
       // docId == token: segunda assinatura do mesmo contrato vira update

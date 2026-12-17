@@ -20,6 +20,30 @@ const GEMINI_MODELS = new Set([
   "gemini-3-flash-preview",
 ]);
 const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
+// Firestore doc ids coming from clients must never contain path
+// separators or dot-segments: audioId ".." used to normalize the
+// /tb_students/{sid}/audios/.. URL onto the student doc itself and a
+// chunked PATCH without updateMask would replace the whole profile.
+const SAFE_ID = /^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$/;
+// Real Web Push endpoints only — a student could otherwise store an
+// arbitrary URL as pushSubscription and Bruno's reply would POST to it
+// (SSRF/spam from our server).
+const PUSH_HOST_SUFFIXES = [
+  "fcm.googleapis.com", "android.googleapis.com", "push.apple.com",
+  "push.services.mozilla.com", "notify.windows.com",
+];
+const validPushSubscription = (sub) => {
+  try {
+    if (!sub || typeof sub !== "object") return false;
+    const u = new URL(String(sub.endpoint || ""));
+    if (u.protocol !== "https:") return false;
+    const host = u.hostname.toLowerCase();
+    if (!PUSH_HOST_SUFFIXES.some((h) => host === h || host.endsWith(`.${h}`))) return false;
+    const keys = sub.keys || {};
+    return typeof keys.p256dh === "string" && keys.p256dh.length > 20 &&
+      typeof keys.auth === "string" && keys.auth.length > 5;
+  } catch (e) { return false; }
+};
 
 // ---------- Firestore value conversion (mirrors the client) ----------
 const toFsValue = (val) => {
@@ -479,6 +503,23 @@ const platformHandler = async (req, res) => {
       ["submissions", "activityLog", "mistakeBank", "reviewItems"].forEach((k) => {
         if (k in fields && !Array.isArray(fields[k])) delete fields[k];
       });
+      // Bounded collections: an unbounded save could bloat the student
+      // doc past Firestore's 1MiB limit and break every future save.
+      if (Array.isArray(fields.submissions)) fields.submissions = fields.submissions.slice(-400);
+      if (Array.isArray(fields.activityLog)) fields.activityLog = fields.activityLog.slice(-600);
+      if (Array.isArray(fields.mistakeBank)) fields.mistakeBank = fields.mistakeBank.slice(-300);
+      if (Array.isArray(fields.reviewItems)) fields.reviewItems = fields.reviewItems.slice(-600);
+      if ("pushSubscription" in fields && fields.pushSubscription !== null &&
+          !validPushSubscription(fields.pushSubscription))
+        delete fields.pushSubscription;
+      // Profile answers feed Gemini prompts: cap each answer.
+      if (fields.profileAnswers && typeof fields.profileAnswers === "object") {
+        const capped = {};
+        Object.entries(fields.profileAnswers).slice(0, 40).forEach(([k, v]) => {
+          capped[k] = String(v ?? "").slice(0, 600);
+        });
+        fields.profileAnswers = capped;
+      }
 
       const keys = Object.keys(fields).filter((k) => fields[k] !== undefined);
       if (keys.length === 0) return res.status(200).json({ ok: true });
@@ -495,9 +536,20 @@ const platformHandler = async (req, res) => {
       return res.status(200).json({ ok: true });
     }
 
-    if (action === "audio-get" || action === "audio-put") {
+    if (action === "audio-get" || action === "audio-put" || action === "audio-delete") {
       const ownerId = auth.sid || body.studentId;
       if (!ownerId || !body.audioId) return res.status(400).json({ error: "audio params" });
+      if (!SAFE_ID.test(String(ownerId)) || !SAFE_ID.test(String(body.audioId)))
+        return res.status(400).json({ error: "audio params" });
+      if (action === "audio-delete") {
+        if (!auth.teacher) return res.status(403).json({ error: "teacher-only" });
+        const base = `/tb_students/${encodeURIComponent(ownerId)}/audios/${encodeURIComponent(body.audioId)}`;
+        const head = await fsFetch(base);
+        const n = head.ok ? Number(fromFsDoc(await head.json()).chunks) || 1 : 1;
+        for (let i = 0; i < Math.min(n, 16); i++)
+          await fsFetch(i === 0 ? base : `${base}-${i}`, { method: "DELETE" });
+        return res.status(200).json({ ok: true });
+      }
       if (action === "audio-put" && auth.sid && /-teacher$/.test(String(body.audioId)))
         return res.status(403).json({ error: "teacher-audio-only" });
       const path = `/tb_students/${encodeURIComponent(ownerId)}/audios/${encodeURIComponent(body.audioId)}`;
@@ -528,6 +580,8 @@ const platformHandler = async (req, res) => {
         if (chunks.length === 0 || chunks.length > 16 ||
             chunks.some((c) => typeof c !== "string" || c.length > 650000))
           return res.status(413).json({ error: "audio-too-large" });
+        if (!/^data:audio\/[a-z0-9.+-]+;base64,/i.test(chunks[0]))
+          return res.status(400).json({ error: "audio-format" });
         for (let i = chunks.length - 1; i >= 1; i--) {
           const r = await fsFetch(`${path}-${i}`, {
             method: "PATCH",
@@ -546,6 +600,8 @@ const platformHandler = async (req, res) => {
       }
       if (typeof body.audioDataUrl !== "string" || body.audioDataUrl.length > 900000)
         return res.status(413).json({ error: "audio-too-large" });
+      if (!/^data:audio\/[a-z0-9.+-]+;base64,/i.test(body.audioDataUrl))
+        return res.status(400).json({ error: "audio-format" });
       const r = await fsFetch(path, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
@@ -575,6 +631,10 @@ const platformHandler = async (req, res) => {
       if (chunks.length === 0 || chunks.length > 12 ||
           chunks.some((c) => typeof c !== "string" || c.length > 650000))
         return res.status(400).json({ error: "chunks" });
+      // First-write poisoning guard: only real audio data URLs / WAV
+      // base64 may enter the shared cache (create-only does the rest).
+      if (!(/^(data:audio\/[a-z0-9.+-]+;base64,|UklGR)/i.test(chunks[0])))
+        return res.status(400).json({ error: "cache-format" });
       // Create-only: never overwrite an existing cache entry (a student
       // could otherwise poison the shared TTS audio for everyone).
       // Chunk 0 is the commit marker and is written LAST; every write
@@ -605,8 +665,6 @@ const platformHandler = async (req, res) => {
     if (action === "gemini") {
       const model = String(body.model || "");
       if (!GEMINI_MODELS.has(model)) return res.status(400).json({ error: "model" });
-      const key = await geminiKey();
-      if (!key) return res.status(503).json({ error: "missing-key" });
       // Cost guard: text models get a hard output cap server-side (the
       // client asks <=1500); TTS audio payloads are left untouched.
       const payload = body.payload && typeof body.payload === "object" ? { ...body.payload } : {};
@@ -617,7 +675,31 @@ const platformHandler = async (req, res) => {
         gc.maxOutputTokens = Number.isFinite(want) && want > 0 ? Math.min(want, 2000) : 2000;
         payload.generationConfig = gc;
       }
+      // Input caps: model/output were capped, but prompt/audio size was
+      // not — one authenticated student could burn quota with a giant
+      // prompt, inline audio or TTS text. Legit max: 120s WAV ~5.2M
+      // base64 chars; listening scripts are a few thousand chars.
+      const payloadJson = JSON.stringify(payload);
+      if (payloadJson.length > 8000000)
+        return res.status(413).json({ error: "payload-too-large" });
+      let textChars = 0; let partCount = 0;
+      const scanParts = (node) => {
+        if (!node || typeof node !== "object") return true;
+        if (Array.isArray(node)) return node.every(scanParts);
+        if (typeof node.text === "string") { textChars += node.text.length; partCount += 1; }
+        if (node.inlineData && typeof node.inlineData.data === "string") {
+          partCount += 1;
+          if (node.inlineData.data.length > 6000000) return false;
+        }
+        return Object.values(node).every(scanParts);
+      };
+      if (!scanParts(payload) || partCount > 80 || textChars > 60000)
+        return res.status(413).json({ error: "payload-too-large" });
+      if (/-tts$/.test(model) && textChars > 6000)
+        return res.status(413).json({ error: "payload-too-large" });
       body.payload = payload;
+      const key = await geminiKey();
+      if (!key) return res.status(503).json({ error: "missing-key" });
       const r = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`,
         {

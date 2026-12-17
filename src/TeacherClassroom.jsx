@@ -39,8 +39,13 @@ const lessonSubs = (student, lessonId) =>
 const subFor = (subs, promptQuestion, promptTitle) =>
   subs.find((s) => promptTitle && promptQuestion &&
     s.promptTitle === promptTitle && s.promptQuestion === promptQuestion) ||
-  subs.find((s) => promptTitle && s.promptTitle === promptTitle) ||
-  subs.find((s) => promptQuestion && s.promptQuestion === promptQuestion);
+  // Title-only fallback only when the stored answer has no question of
+  // its own — regenerated Final Test questions reuse titles #1..#20 and
+  // the old answer must not pose as the answer to the new question.
+  subs.find((s) => promptTitle && s.promptTitle === promptTitle &&
+    (!promptQuestion || !s.promptQuestion)) ||
+  subs.find((s) => promptQuestion && s.promptQuestion === promptQuestion &&
+    (!promptTitle || !s.promptTitle));
 
 function StudentAnswer({ sub, emptyText, reply }) {
   if (!sub) return <p className="text-xs font-bold text-slate-400">{emptyText || "⏳ Aluno ainda não respondeu isto — assim que ele responder, aparece aqui sozinho, sem recarregar."}</p>;
@@ -89,7 +94,7 @@ function StudentAnswer({ sub, emptyText, reply }) {
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
             <input type="text"
               value={reply.replyingSubId === sub.id ? reply.noteText : ""}
-              onChange={(e) => { reply.setReplyingSubId(sub.id); reply.setNoteText(e.target.value); }}
+              onChange={(e) => { if (reply.replyingSubId !== sub.id) reply.setNoteText(""); reply.setReplyingSubId(sub.id); reply.setNoteText(e.target.value); }}
               placeholder="Escreva uma dica (opcional) e grave o áudio..."
               className="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
             {recording ? (
@@ -101,7 +106,9 @@ function StudentAnswer({ sub, emptyText, reply }) {
                 🎙️ {fb ? "Regravar áudio" : "Gravar áudio de feedback"}</button>
             )}
             <button type="button"
-              onClick={() => { const t=(reply.replyingSubId===sub.id?reply.noteText:"").trim(); if(t) reply.onQuickVerdict(sub.id, t); }}
+              onClick={() => { const t=(reply.replyingSubId===sub.id?reply.noteText:"").trim();
+                if(t) reply.onQuickVerdict(sub.id, t);
+                else reply.setNoteText("✍️ Escreva a dica aqui primeiro…"); }}
               className="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold">Enviar só texto</button>
           </div>
         </div>
@@ -157,7 +164,7 @@ export default function TeacherClassroom({
     return () => clearInterval(t);
   }, []);
   const presenceAgeMs = presence?.at ? nowTick - new Date(presence.at).getTime() : Infinity;
-  const presenceLive = presenceAgeMs < 30000;
+  const presenceLive = presenceAgeMs >= -5000 && presenceAgeMs < 30000;
   const STUDIO_LABELS = { recorder: "Recorder", roleplay: "Role-Play", speed: "Speed Challenge", shadowing: "Shadowing Lab", fixit: "Daily Review" };
   const presenceWhere = presence?.part
     ? `parte ${TABS.find((t) => t.id === presence.part)?.label || presence.part}` +
@@ -165,7 +172,7 @@ export default function TeacherClassroom({
         ? ` · ${STUDIO_LABELS[presence.studioMode] || presence.studioMode}` : "")
     : "";
   useEffect(() => {
-    if (!followStudent || !presence?.lessonId) return;
+    if (!followStudent || !presence?.lessonId || !presenceLive) return;
     if (lessons.some((l) => l.id === presence.lessonId)) {
       setLessonId(presence.lessonId);
       const lvl = lessons.find((l) => l.id === presence.lessonId)?.level;
@@ -179,7 +186,7 @@ export default function TeacherClassroom({
       if (["recorder", "roleplay", "speed", "shadowing", "review"].includes(mode))
         setStudioMode(mode);
     }
-  }, [followStudent, presence?.lessonId, presence?.part, presence?.studioMode]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [followStudent, presenceLive, presence?.lessonId, presence?.part, presence?.studioMode]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!timerOn) return undefined;
@@ -192,7 +199,10 @@ export default function TeacherClassroom({
   const unlocked = new Set(student.unlockedLessons || ["a1-l1"]);
   const completed = new Set(student.completedLessons || []);
   const subs = lessonSubs(student, lesson.id);
-  const waiting = (student.submissions || []).filter((s) => !s.teacherFeedback || s.awaitingTeacherReply);
+  const waiting = [
+    ...(student.submissions || []).filter((s) => !s.teacherFeedback || s.awaitingTeacherReply),
+    ...(student.activityLog || []).filter((a) => a.awaitingTeacherReply)
+  ];
   const mistakes = (student.mistakeBank || []).filter((m) => !m.mastered);
   const acts = (student.activityLog || []).filter((a) => a.lessonId === lesson.id);
   const finalQs = ((student.personalQuestions || {})[lesson.id] || {}).questions || [];
@@ -209,7 +219,11 @@ export default function TeacherClassroom({
     const set = new Set(unlocked);
     if (set.has(l.id)) {
       set.delete(l.id);
-      const fallbackActive = lessons.find((x) => set.has(x.id));
+      // Nearest unlocked lesson, not always A1-L1.
+      const idx = lessons.findIndex((x) => x.id === l.id);
+      const fallbackActive = lessons
+        .filter((x) => set.has(x.id))
+        .sort((a, b) => Math.abs(lessons.indexOf(a) - idx) - Math.abs(lessons.indexOf(b) - idx))[0];
       update({ unlockedLessons: Array.from(set),
           ...(student.activeLessonId === l.id && fallbackActive
             ? { activeLessonId: fallbackActive.id } : {}) },
