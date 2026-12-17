@@ -232,10 +232,15 @@ async function geminiKey() {
 // bodyParser off (config below): malformed JSON must reach OUR handler
 // and return 400, not die in the platform parser as a 500.
 async function readJsonBody(req) {
+  // Legacy Node handler: read the raw stream BEFORE touching req.body —
+  // its getter parses JSON and throws on malformed input (500/502).
+  if (req && typeof req[Symbol.asyncIterator] === "function") {
+    let raw = "";
+    for await (const chunk of req) raw += chunk;
+    if (raw) return raw;
+  }
   if (req.body !== undefined && req.body !== null && req.body !== "") return req.body;
-  let raw = "";
-  for await (const chunk of req) raw += chunk;
-  return raw || {};
+  return {};
 }
 
 const platformHandler = async (req, res) => {
