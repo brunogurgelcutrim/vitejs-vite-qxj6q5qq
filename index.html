@@ -26,6 +26,21 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
+    <script>
+      // Capture the install prompt as early as possible: Chrome can fire
+      // beforeinstallprompt before React mounts, and a missed event means
+      // the Install button can never trigger the native prompt.
+      window.__tbInstallPrompt = null;
+      window.addEventListener("beforeinstallprompt", function (e) {
+        e.preventDefault();
+        window.__tbInstallPrompt = e;
+        window.dispatchEvent(new Event("tb-install-available"));
+      });
+      window.addEventListener("appinstalled", function () {
+        window.__tbInstallPrompt = null;
+        window.dispatchEvent(new Event("tb-app-installed"));
+      });
+    </script>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
       tailwind.config = { theme: { extend: { fontFamily: { sans: ["Nunito", "system-ui", "sans-serif"] } } } };

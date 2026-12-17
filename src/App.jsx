@@ -8641,20 +8641,78 @@ export default function App() {
       setSaveToast("Could not enable notifications on this device.");
     }
   };
-  const [installPrompt, setInstallPrompt] = useState(null);
+  const [installPrompt, setInstallPrompt] = useState(
+    () => (typeof window !== "undefined" ? window.__tbInstallPrompt || null : null)
+  );
   const [installDismissed, setInstallDismissed] = useState(() => {
     try { return localStorage.getItem("tb-install-dismissed") === "1"; } catch (e) { return false; }
   });
+  const [showInstallHelp, setShowInstallHelp] = useState(false);
+  const [appInstalled, setAppInstalled] = useState(false);
   const isStandaloneApp =
     typeof window !== "undefined" &&
     (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true);
   const isIOSDevice =
     typeof navigator !== "undefined" && /iphone|ipad|ipod/i.test(navigator.userAgent);
   useEffect(() => {
-    const handler = (e) => { e.preventDefault(); setInstallPrompt(e); };
-    window.addEventListener("beforeinstallprompt", handler);
-    return () => window.removeEventListener("beforeinstallprompt", handler);
+    const sync = () => setInstallPrompt(window.__tbInstallPrompt || null);
+    const onInstalled = () => { setAppInstalled(true); setInstallPrompt(null); setShowInstallHelp(false); };
+    sync();
+    window.addEventListener("tb-install-available", sync);
+    window.addEventListener("tb-app-installed", onInstalled);
+    return () => {
+      window.removeEventListener("tb-install-available", sync);
+      window.removeEventListener("tb-app-installed", onInstalled);
+    };
   }, []);
+  // Clicking Install must NEVER be a no-op: fire the native prompt when
+  // Chrome gave us one; otherwise open clear per-platform instructions.
+  const handleInstallClick = async () => {
+    const promptEvent = installPrompt || window.__tbInstallPrompt;
+    if (promptEvent) {
+      try {
+        await promptEvent.prompt();
+        const choice = await promptEvent.userChoice;
+        window.__tbInstallPrompt = null;
+        setInstallPrompt(null);
+        if (choice && choice.outcome === "accepted") return;
+        setShowInstallHelp(true);
+        return;
+      } catch (e) {
+        window.__tbInstallPrompt = null;
+        setInstallPrompt(null);
+      }
+    }
+    setShowInstallHelp(true);
+  };
+  const installHelpModal = showInstallHelp && !isStandaloneApp && !appInstalled && (
+    <div className="fixed inset-0 z-[90] bg-black/60 flex items-end sm:items-center justify-center p-4" onClick={() => setShowInstallHelp(false)}>
+      <div className="bg-white text-[#0E234B] rounded-3xl max-w-sm w-full p-6 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        <h3 className="text-lg font-black mb-1">📲 Install the Teacher Bruno app</h3>
+        <p className="text-sm text-slate-600 mb-4">Put it on your home screen — it opens like a real app, with notifications.</p>
+        {isIOSDevice ? (
+          <ol className="text-sm font-bold space-y-2.5 list-none">
+            <li>1. Tap the <span className="text-[#0E234B] font-black">Share</span> button <span aria-hidden="true">⬆️</span> at the bottom of Safari</li>
+            <li>2. Scroll down and tap <span className="font-black">"Add to Home Screen"</span></li>
+            <li>3. Tap <span className="font-black">"Add"</span> — done!</li>
+          </ol>
+        ) : (
+          <ol className="text-sm font-bold space-y-2.5 list-none">
+            <li>1. Tap the <span className="font-black">⋮ menu</span> in the top corner of Chrome</li>
+            <li>2. Tap <span className="font-black">"Install app"</span> (or "Add to Home screen")</li>
+            <li>3. Tap <span className="font-black">"Install"</span> — done!</li>
+          </ol>
+        )}
+        <button
+          type="button"
+          onClick={() => setShowInstallHelp(false)}
+          className="mt-5 w-full py-3 rounded-2xl bg-[#FFC72C] text-[#0E234B] font-black text-sm hover:bg-amber-300 transition-colors"
+        >
+          Got it!
+        </button>
+      </div>
+    </div>
+  );
   const [selectedStudentId, setSelectedStudentId] = useState("stu-1");
   const [customGeminiKey, setCustomGeminiKey] = useState("");
   const [cloudSyncStatus, setCloudSyncStatus] = useState("connecting");
@@ -10260,6 +10318,7 @@ export default function App() {
   if (!authSession) {
     return (
       <div className="min-h-screen w-full overflow-x-hidden bg-[#0E234B] text-white relative flex flex-col justify-between">
+        {installHelpModal}
         <TeacherBrunoBrandWaves />
 
         <header className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-8 pt-5 pb-3 flex items-center justify-between gap-3">
@@ -10277,10 +10336,10 @@ export default function App() {
               <Sparkles className="w-3.5 h-3.5 text-[#FFC72C]" />
               <span>A1 • A2 • B1 • B2 • C1</span>
             </div>
-            {installPrompt && (
+            {!isStandaloneApp && !appInstalled && (
               <button
                 type="button"
-                onClick={async () => { installPrompt.prompt(); await installPrompt.userChoice; setInstallPrompt(null); }}
+                onClick={handleInstallClick}
                 className="px-3.5 py-2 rounded-full bg-[#FFC72C] text-[#0E234B] text-xs font-black shadow-md hover:bg-amber-300 transition-colors"
               >
                 📲 Install App
@@ -10758,8 +10817,9 @@ export default function App() {
       </header>
 
 
+      {installHelpModal}
       {/* Install app banner */}
-      {!isStandaloneApp && !installDismissed && (
+      {!isStandaloneApp && !appInstalled && !installDismissed && (
         <div className="bg-[#0E234B] border-t border-white/15 text-white px-4 py-3">
           <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2">
             <p className="text-sm font-extrabold flex items-center gap-2">
@@ -10771,14 +10831,13 @@ export default function App() {
                 : "Install the app: tap the ⋮ menu in Chrome, then \"Install app\" / \"Add to Home screen\""}
             </p>
             <div className="flex items-center gap-2">
-              {installPrompt && (
-                <button
-                  onClick={async () => { installPrompt.prompt(); await installPrompt.userChoice; setInstallPrompt(null); }}
-                  className="text-xs font-black bg-[#FFC72C] text-[#0E234B] px-3.5 py-2 rounded-xl hover:bg-amber-300 transition-colors"
-                >
-                  Install App
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={handleInstallClick}
+                className="text-xs font-black bg-[#FFC72C] text-[#0E234B] px-3.5 py-2 rounded-xl hover:bg-amber-300 transition-colors"
+              >
+                Install App
+              </button>
               <button
                 onClick={() => { setInstallDismissed(true); try { localStorage.setItem("tb-install-dismissed", "1"); } catch (e) {} }}
                 className="text-xs font-bold text-blue-200 hover:text-white px-2 py-2"
