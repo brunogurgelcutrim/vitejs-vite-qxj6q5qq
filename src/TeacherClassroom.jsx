@@ -52,9 +52,9 @@ function StudentAnswer({ sub, emptyText, reply }) {
       <p className="text-[11px] font-extrabold text-[#0E234B]">
         🎙️ {sub.promptTitle || "Gravação do aluno"} · {sub.submittedAt || fmtDate(sub.submittedAtIso)}
         {ev.score != null && <span className="ml-2 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">AI {ev.score}/100</span>}
-        {fb
+        {fb && !sub.awaitingTeacherReply
           ? <span className="ml-2 text-emerald-700">✓ você já respondeu</span>
-          : <span className="ml-2 text-amber-700">⏳ esperando sua resposta</span>}
+          : <span className="ml-2 text-amber-700">⏳ {sub.awaitingTeacherReply ? "nova tentativa esperando sua resposta (feedback anterior preservado)" : "esperando sua resposta"}</span>}
       </p>
       {(sub.audioDataUrl || sub.audioUrl) && (
         <audio controls preload="none" src={sub.audioDataUrl || sub.audioUrl} className="h-9 w-full max-w-md" />
@@ -185,7 +185,7 @@ export default function TeacherClassroom({
   const unlocked = new Set(student.unlockedLessons || ["a1-l1"]);
   const completed = new Set(student.completedLessons || []);
   const subs = lessonSubs(student, lesson.id);
-  const waiting = (student.submissions || []).filter((s) => !s.teacherFeedback);
+  const waiting = (student.submissions || []).filter((s) => !s.teacherFeedback || s.awaitingTeacherReply);
   const mistakes = (student.mistakeBank || []).filter((m) => !m.mastered);
   const acts = (student.activityLog || []).filter((a) => a.lessonId === lesson.id);
   const finalQs = ((student.personalQuestions || {})[lesson.id] || {}).questions || [];
@@ -202,7 +202,10 @@ export default function TeacherClassroom({
     const set = new Set(unlocked);
     if (set.has(l.id)) {
       set.delete(l.id);
-      update({ unlockedLessons: Array.from(set) },
+      const fallbackActive = lessons.find((x) => set.has(x.id));
+      update({ unlockedLessons: Array.from(set),
+          ...(student.activeLessonId === l.id && fallbackActive
+            ? { activeLessonId: fallbackActive.id } : {}) },
         `🔒 Aula bloqueada para ${student.name}: ${l.level} Lesson ${l.number} — ${l.title}`);
     } else {
       set.add(l.id);

@@ -867,7 +867,29 @@ const fetchGeminiTtsUrl = async (text, voiceName = "Aoede", onProgress = null) =
 };
 
 
-const clampScore = (v) => { const n = Number(v); return Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : null; };
+// Score 0 is a real score and stays 0; a MISSING score (null/undefined/"")
+// is null — never invented, never silently turned into 0 (Number(null)===0).
+const clampScore = (v) => {
+  if (v === null || v === undefined || v === "" || typeof v === "boolean") return null;
+  const n = Number(v);
+  return Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : null;
+};
+// Random student PIN (never a fixed default like 1234): 4 digits, no
+// repeats/sequences, from crypto randomness when available.
+const generateRandomPin = () => {
+  const weak = new Set(["1234", "4321", "1111", "2222", "3333", "4444", "5555", "6666", "7777", "8888", "9999", "0000", "0123", "1212", "1122"]);
+  for (let tries = 0; tries < 50; tries++) {
+    let n;
+    try {
+      const buf = new Uint32Array(1);
+      window.crypto.getRandomValues(buf);
+      n = 1000 + (buf[0] % 9000);
+    } catch (e) { n = 1000 + Math.floor(Math.random() * 9000); }
+    const pin = String(n);
+    if (!weak.has(pin)) return pin;
+  }
+  return String(1000 + Math.floor(Math.random() * 9000));
+};
 const graderError = () => ({
   error: true, score: null, transcript: "", focusCorrections: [], correctedSentence: "",
   whatWentWell: "",
@@ -961,7 +983,8 @@ Return ONLY JSON:
       if (!res || !res.ok) continue;
       const data = await res.json();
       const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
-      const parsed = JSON.parse(rawText);
+      let parsed;
+      try { parsed = JSON.parse(rawText); } catch (e) { continue; }
       const score = clampScore(parsed.score);
       if (score === null) continue; // unusable grade: try next model, never invent one
       return {
@@ -1069,9 +1092,10 @@ Listen carefully to the student's latest spoken audio reply. Return ONLY valid J
     };
   } catch (e) {
     return {
+      error: true,
       studentTranscript: "Spoken reply captured.",
       partnerReply: "Got it! Let's keep going—what would you say next?",
-      coachTip: "How to be better: Try expanding your reply with 'because' or 'for example'."
+      coachTip: "The AI partner could not evaluate this turn — no score or XP was invented. Keep going!"
     };
   }
 };
@@ -7990,7 +8014,8 @@ const SpeakingRecorderCard = ({
   onRecorded = null
 }) => {
   const myPreviousAnswers = (existingSubmissions || []).filter(
-    (s) => s.promptQuestion === promptQuestion && s.promptTitle === promptTitle
+    (s) => (reviewItemId && s.reviewItemId === reviewItemId) ||
+      (s.promptQuestion === promptQuestion && s.promptTitle === promptTitle)
   );
   const [isRecording, setIsRecording] = useState(false);
   const [recordSeconds, setRecordSeconds] = useState(0);
@@ -8063,6 +8088,7 @@ const SpeakingRecorderCard = ({
       }, 1000);
     } catch (err) {
       setIsRecording(false);
+      setEvalError("Microphone blocked 🎙️ Allow microphone access for this site in your browser settings, then tap Record again.");
     }
   };
 
@@ -8128,7 +8154,9 @@ const SpeakingRecorderCard = ({
       submittedAt: new Date().toLocaleString(),
       submittedAtIso: new Date().toISOString(),
       aiEvaluation,
-      xpReward: xpReward + improvementXp,
+      // Anti-farm: the base XP is earned once per exercise; a re-record
+      // earns ONLY the improvement bonus (0 if the score did not improve).
+      xpReward: myPreviousAnswers.length > 0 ? improvementXp : xpReward + improvementXp,
       improvement,
       prevBestScore: prevBest || null,
       kind: submissionKind,
@@ -8215,7 +8243,7 @@ const SpeakingRecorderCard = ({
               )}
             </div>
           ))}
-          <p className="text-[11px] font-bold text-emerald-700">Want to improve? Record again below — your newest attempt replaces the old one.</p>
+          <p className="text-[11px] font-bold text-emerald-700">Want to improve? Record again below — your newest attempt replaces the old one, and Teacher Bruno's feedback above is kept.</p>
         </div>
       )}
 
@@ -8297,7 +8325,7 @@ const SpeakingRecorderCard = ({
                   </>
                 ) : (
                   <>
-                    <Send className="w-4 h-4" /> Submit & Get AI Feedback (+{xpReward} XP)
+                    <Send className="w-4 h-4" /> Submit & Get AI Feedback{myPreviousAnswers.length > 0 ? " (improvement bonus XP)" : ` (+${xpReward} XP)`}
                   </>
                 )}
               </button>
@@ -8433,13 +8461,40 @@ const urlBase64ToUint8Array = (base64String) => {
   const raw = atob(base64);
   return Uint8Array.from([...raw].map((c) => c.charCodeAt(0)));
 };
-const sendPushToStudent = (student, title, body) => {
+const sendPushToStudent = async (student, title, body) => {
   if (!student || !student.pushSubscription) return;
-  fetch("/api/push", {
+  // /api/push is teacher-only: send Bruno's Firebase token, refresh once on 401.
+  const attempt = () => fetch("/api/push", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ subscription: student.pushSubscription, title, body })
-  }).catch(() => {});
+    body: JSON.stringify({
+      subscription: student.pushSubscription, title, body,
+      teacherIdToken: platformAuth.teacherIdToken || undefined
+    })
+  });
+  try {
+    let res = await attempt();
+    if (res.status === 401 && platformAuth.teacherRefreshToken) {
+      await refreshTeacherToken();
+      res = await attempt();
+    }
+  } catch (e) { /* push is best-effort; the reply itself is already saved */ }
+};
+
+// A student's starting lesson must be UNLOCKED: if activeLessonId points
+// at a locked lesson (teacher locked it, homework of a locked lesson,
+// stale data), fall back to their first unlocked lesson instead of
+// opening locked content.
+const studentUnlockedSetOf = (studentObj) => {
+  if (studentObj && Array.isArray(studentObj.unlockedLessons))
+    return new Set(studentObj.unlockedLessons);
+  return new Set(LESSONS.filter((l) => !l.defaultLocked).map((l) => l.id));
+};
+const pickStudentStartLesson = (studentObj) => {
+  const unlocked = studentUnlockedSetOf(studentObj);
+  const active = LESSONS.find((l) => l.id === studentObj?.activeLessonId);
+  if (active && unlocked.has(active.id)) return active;
+  return LESSONS.find((l) => unlocked.has(l.id)) || active || LESSONS[0];
 };
 
 // The 20 personal questions are the FINAL TEST of each lesson and count
@@ -8815,7 +8870,7 @@ export default function App() {
   const [teacherSubTab, setTeacherSubTab] = useState("students"); // 'students' | 'progress' | 'lessons' | 'submissions' | 'homework'
   const [newStudentName, setNewStudentName] = useState("");
   const [newStudentLevel, setNewStudentLevel] = useState("A1");
-  const [newStudentPin, setNewStudentPin] = useState("1234");
+  const [newStudentPin, setNewStudentPin] = useState(() => generateRandomPin());
   const [editingStudentId, setEditingStudentId] = useState(null);
   const [editStudentDraft, setEditStudentDraft] = useState({
     name: "",
@@ -8871,7 +8926,7 @@ export default function App() {
   const [showShadowText, setShowShadowText] = useState(true);
   const [generatingShadowFor, setGeneratingShadowFor] = useState(null);
   const [reviewExpandedId, setReviewExpandedId] = useState(null);
-  const [chunkRevealedIds, setChunkRevealedIds] = useState([]);
+  const [reviewRevealedIds, setReviewRevealedIds] = useState([]);
 
   studentsRef.current = students;
   const activeStudent = useMemo(
@@ -8924,6 +8979,8 @@ export default function App() {
   useEffect(() => {
     if (authSession !== "student" || !activeStudent?.id) return undefined;
     const report = () => {
+      // Never report (or persist) a locked lesson as the student's place.
+      if (!studentUnlockedSetOf(activeStudent).has(currentLessonId)) return;
       setStudents((prev) => prev.map((s) => {
         if (s.id !== activeStudent.id) return s;
         const updated = { ...s, activeLessonId: currentLessonId,
@@ -8959,6 +9016,35 @@ export default function App() {
   const isLessonUnlocked = (lesson) => {
     if (authSession === "teacher") return true;
     return getStudentUnlockedSet(activeStudent).has(lesson.id);
+  };
+
+  // LOCK GUARD (student UI): if the lesson on screen becomes locked
+  // (teacher locked it live, level/homework/activeLesson pointed at a
+  // locked lesson), move the student to their first unlocked lesson.
+  // If nothing is unlocked, the locked screen below replaces content.
+  useEffect(() => {
+    if (authSession !== "student" || !activeStudent?.id) return;
+    const unlocked = getStudentUnlockedSet(activeStudent);
+    if (unlocked.has(currentLessonId)) return;
+    const fallback = LESSONS.find((l) => unlocked.has(l.id));
+    if (fallback) {
+      setSelectedLevelFilter(fallback.level);
+      setCurrentLessonId(fallback.id);
+      setSaveToast("🔒 That lesson is locked for now — Teacher Bruno will unlock it for you.");
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authSession, activeStudent?.id, activeStudent?.unlockedLessons, currentLessonId]);
+
+  const openLessonGuarded = (lesson, tab = "warmup") => {
+    if (!lesson) return false;
+    if (authSession === "student" && !getStudentUnlockedSet(activeStudent).has(lesson.id)) {
+      setSaveToast("🔒 This lesson is locked — Teacher Bruno will unlock it for you.");
+      return false;
+    }
+    setSelectedLevelFilter(lesson.level);
+    setCurrentLessonId(lesson.id);
+    setActiveTab(tab);
+    return true;
   };
 
   // Sync: teacher reads Firestore directly (Firebase email/password);
@@ -9167,7 +9253,7 @@ export default function App() {
           if (ok && data.student) {
             platformAuth.studentId = data.student.id;
             setSelectedStudentId(data.student.id);
-            const activeLes = LESSONS.find((l) => l.id === data.student.activeLessonId) || LESSONS[0];
+            const activeLes = pickStudentStartLesson(data.student);
             setSelectedLevelFilter(activeLes.level);
             setCurrentLessonId(activeLes.id);
             applyStudentSync(data.student, data.league);
@@ -9551,12 +9637,14 @@ export default function App() {
 
   const removeStudentFromCloud = async (studentId) => {
     try {
-      await firestoreFetch(`${FIRESTORE_STUDENTS_URL}/${encodeURIComponent(studentId)}`, {
+      const res = await firestoreFetch(`${FIRESTORE_STUDENTS_URL}/${encodeURIComponent(studentId)}`, {
         method: "DELETE"
       });
-      setCloudSyncStatus("synced");
+      setCloudSyncStatus(res.ok ? "synced" : "offline");
+      return res.ok;
     } catch (e) {
       setCloudSyncStatus("offline");
+      return false;
     }
   };
 
@@ -9814,13 +9902,17 @@ export default function App() {
   const handleSaveStudentSubmission = (submissionObj) => {
     const targetLessonId = submissionObj.lessonId || currentLesson.id;
     const evalScore = clampScore(submissionObj.aiEvaluation?.score) ?? 0;
-    awardStudentXp(Number(submissionObj.xpReward) || 30, "Speaking Submission & AI Evaluation", {
+    const xpToAward = submissionObj.xpReward === undefined || submissionObj.xpReward === null
+      ? 30 : Math.max(0, Number(submissionObj.xpReward) || 0);
+    const speakingMeta = {
       type: "speaking",
       lessonId: targetLessonId,
       title: submissionObj.promptTitle || "Speaking Recording",
       detail: submissionObj.aiEvaluation?.transcript || "Spoken response recorded",
       score: evalScore
-    });
+    };
+    if (xpToAward > 0) awardStudentXp(xpToAward, "Speaking Submission & AI Evaluation", speakingMeta);
+    else logStudentActivity(speakingMeta);
     if (applyDailyAnswer(activeStudent)._justCompleted) {
       setTimeout(() => setCelebration({
         title: "Daily Goal Complete!",
@@ -9894,8 +9986,20 @@ export default function App() {
         // Re-record of the SAME exercise (title+question) replaces it;
         // different exercises sharing a prompt (Part 4 Guided Answer vs
         // Part 5 Recorder, same speakingPrompt) must BOTH survive.
+        // Re-record of the same exercise: Bruno's feedback on the previous
+        // attempt is PRESERVED on the new submission (never erased), and
+        // the new attempt is flagged as awaiting a fresh reply.
+        const replacedWithFeedback = existingSubs.find(
+          (old) => old.teacherFeedback &&
+            old.lessonId === submissionObj.lessonId &&
+            old.promptQuestion === submissionObj.promptQuestion &&
+            old.promptTitle === submissionObj.promptTitle);
+        const submissionToSave = replacedWithFeedback
+          ? { ...submissionObj, teacherFeedback: replacedWithFeedback.teacherFeedback,
+              awaitingTeacherReply: true }
+          : submissionObj;
         const subsAfterSave = [
-          submissionObj,
+          submissionToSave,
           ...(s.submissions || []).filter(
             (old) =>
               !(
@@ -9929,7 +10033,7 @@ export default function App() {
             [targetLessonId]: bestLessonGrade
           },
           submissions: capKeepingFeedback([
-            submissionObj,
+            submissionToSave,
             ...existingSubs.filter(
               (old) =>
                 !(
@@ -10111,11 +10215,17 @@ export default function App() {
           { speaker: activeStudent.name, text: aiTurn.studentTranscript, isStudent: true },
           { speaker: scenario.partnerRole, text: aiTurn.partnerReply, coachTip: aiTurn.coachTip, isStudent: false }
         ]);
-        awardStudentXp(20, "Live AI Role-Play Turn", {
+        if (!aiTurn.error) awardStudentXp(20, "Live AI Role-Play Turn", {
           type: "roleplay",
           lessonId: currentLesson.id,
           title: `Role-Play: ${scenario.title}`,
           detail: `Student said: "${aiTurn.studentTranscript}"`
+        });
+        else logStudentActivity({
+          type: "roleplay",
+          lessonId: currentLesson.id,
+          title: `Role-Play: ${scenario.title}`,
+          detail: "AI partner unavailable this turn (no XP awarded)"
         });
         playNaturalVoice(aiTurn.partnerReply, `rp-${Date.now()}`);
       };
@@ -10131,6 +10241,7 @@ export default function App() {
       }, 60000);
     } catch (e) {
       setIsRoleplayRecording(false);
+      setSaveToast("🎙️ Microphone blocked — allow microphone access for this site in your browser settings, then try again.");
     }
   };
 
@@ -10165,6 +10276,7 @@ export default function App() {
               sub.id === subId
                 ? {
                     ...sub,
+                    awaitingTeacherReply: false,
                     teacherFeedback: {
                       audioDataUrl: dataUrl,
                       note: teacherNoteTextRef.current.trim() || "Listen to Teacher Bruno's pronunciation & grammar tip!",
@@ -10192,6 +10304,8 @@ export default function App() {
       setIsTeacherRecording(true);
     } catch (e) {
       setIsTeacherRecording(false);
+      setReplyingSubId(null);
+      setSaveToast("🎙️ Microfone bloqueado — permita o acesso ao microfone nas configurações do navegador e tente de novo.");
     }
   };
 
@@ -10208,7 +10322,7 @@ export default function App() {
     setStudents((prev) => prev.map((stu) => {
       if (stu.id !== targetStudentId) return stu;
       const updatedStu = { ...stu, submissions: (stu.submissions || []).map((sub) =>
-        sub.id === subId ? { ...sub, teacherFeedback: {
+        sub.id === subId ? { ...sub, awaitingTeacherReply: false, teacherFeedback: {
           ...(sub.teacherFeedback?.audioDataUrl ? { audioDataUrl: sub.teacherFeedback.audioDataUrl } : {}),
           ...(sub.teacherFeedback?.audioRef ? { audioRef: sub.teacherFeedback.audioRef } : {}),
           note, sentAt: new Date().toLocaleDateString(),
@@ -10276,6 +10390,8 @@ export default function App() {
       setIsTeacherActivityRecording(true);
     } catch (e) {
       setIsTeacherActivityRecording(false);
+      setReplyingActivityId(null);
+      setSaveToast("🎙️ Microfone bloqueado — permita o acesso ao microfone nas configurações do navegador e tente de novo.");
     }
   };
 
@@ -10314,6 +10430,11 @@ export default function App() {
   const openNotification = (n) => {
     setShowNotifications(false);
     const lesson = LESSONS.find((l) => l.id === n.lessonId);
+    if (lesson && authSession === "student" &&
+        !getStudentUnlockedSet(activeStudent).has(lesson.id)) {
+      setSaveToast("🔒 That lesson is locked right now — Teacher Bruno will unlock it for you.");
+      return;
+    }
     if (lesson) {
       setSelectedLevelFilter(lesson.level);
       setCurrentLessonId(lesson.id);
@@ -10414,6 +10535,10 @@ export default function App() {
       setLoginError("Please enter your full name.");
       return;
     }
+    if (!loginStudentPin.trim()) {
+      setLoginError("Please enter your student password.");
+      return;
+    }
     setLoginError("Checking your name…");
     try {
       const { ok, status, data } = await platformApi("login", {
@@ -10424,7 +10549,9 @@ export default function App() {
         setLoginError(
           status === 404
             ? "Student name not found. Check your spelling or ask Teacher Bruno."
-            : status === 401
+            : status === 409
+              ? "More than one student has that first name — type your FULL name and password."
+              : status === 401
               ? "Incorrect Student Password. Ask Teacher Bruno if you forgot your password."
               : status === 429
                 ? "Too many tries. Wait a few minutes and try again."
@@ -10437,7 +10564,7 @@ export default function App() {
       try { sessionStorage.setItem("tb-student-session", data.sessionToken); } catch (err) {}
       setLoginError("");
       setSelectedStudentId(data.student.id);
-      const activeLes = LESSONS.find((l) => l.id === data.student.activeLessonId) || LESSONS[0];
+      const activeLes = pickStudentStartLesson(data.student);
       setSelectedLevelFilter(activeLes.level);
       setCurrentLessonId(activeLes.id);
       applyStudentSync(data.student, data.league);
@@ -11274,7 +11401,7 @@ export default function App() {
                         id: `stu-${Date.now()}`,
                         name: newStudentName.trim(),
                         level: newStudentLevel,
-                        pin: newStudentPin.trim() || "1234",
+                        pin: newStudentPin.trim() || generateRandomPin(),
                         activeLessonId: firstLessonForLevel,
                         unlockedLessons: ["a1-l1", firstLessonForLevel],
                         completedLessons: [],
@@ -11289,6 +11416,7 @@ export default function App() {
                       setSelectedStudentId(created.id);
                       persistStudentToCloud(created);
                       setNewStudentName("");
+                      setNewStudentPin(generateRandomPin());
                     }}
                     className="space-y-3"
                   >
@@ -11325,7 +11453,7 @@ export default function App() {
                           required
                           value={newStudentPin}
                           onChange={(e) => setNewStudentPin(e.target.value)}
-                          placeholder="1234"
+                          placeholder="PIN aleatório"
                           className="w-full px-3 py-2.5 rounded-xl border border-slate-300 text-sm font-mono"
                         />
                       </div>
@@ -11474,7 +11602,7 @@ export default function App() {
                                           ...item,
                                           name: editStudentDraft.name.trim(),
                                           level: editStudentDraft.level,
-                                          pin: editStudentDraft.pin.trim() || "1234",
+                                          pin: editStudentDraft.pin.trim() || generateRandomPin(),
                                           xp: Number(editStudentDraft.xp) || 0,
                                           streak: Number(editStudentDraft.streak) || 1
                                         };
@@ -11499,7 +11627,7 @@ export default function App() {
                                     {stu.level}
                                   </span>
                                   <span className="text-xs font-mono text-slate-500">
-                                    PIN: {stu.pin}
+                                    PIN: {stu.pin || "— definir em Edit Info"}
                                   </span>
                                   {stuAvg !== null && (
                                     <span className="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[11px] font-black">
@@ -11542,7 +11670,7 @@ export default function App() {
                                     setEditStudentDraft({
                                       name: stu.name,
                                       level: stu.level || "A1",
-                                      pin: String(stu.pin || "1234"),
+                                      pin: String(stu.pin || generateRandomPin()),
                                       xp: Number(stu.xp) || 0,
                                       streak: Number(stu.streak) || 1
                                     });
@@ -11554,13 +11682,21 @@ export default function App() {
                                 {students.length > 1 && (
                                   <button
                                     type="button"
-                                    onClick={() => {
+                                    onClick={async () => {
+                                      const okConfirm = window.confirm(
+                                        `Excluir ${stu.name} definitivamente?\n\nIsso apaga o aluno, o progresso e todas as gravações dele. Não dá para desfazer.`);
+                                      if (!okConfirm) return;
+                                      const removed = await removeStudentFromCloud(stu.id);
+                                      if (!removed) {
+                                        setSaveToast("⚠️ Não consegui excluir na nuvem — o aluno foi mantido. Confira a conexão e tente de novo.");
+                                        return;
+                                      }
                                       setStudents((prev) => prev.filter((item) => item.id !== stu.id));
-                                      removeStudentFromCloud(stu.id);
                                       if (selectedStudentId === stu.id) {
                                         const nextStu = students.find((item) => item.id !== stu.id);
                                         if (nextStu) setSelectedStudentId(nextStu.id);
                                       }
+                                      setSaveToast(`Aluno ${stu.name} excluído.`);
                                     }}
                                     className="p-2 rounded-xl bg-rose-50 text-rose-600 hover:bg-rose-100"
                                     title="Remove Student"
@@ -11675,7 +11811,7 @@ export default function App() {
                           <div className="flex items-center justify-between text-xs font-black">
                             <span>Unit {lvl}</span>
                             <span className={progressUnitFilter === lvl ? "text-[#FFC72C]" : "text-slate-500"}>
-                              {doneInLvl}/10
+                              {doneInLvl}/{lvlLessons.length}
                             </span>
                           </div>
                           <div className="w-full h-2 rounded-full bg-black/15 overflow-hidden">
@@ -12130,9 +12266,13 @@ export default function App() {
                             if (stu.id !== activeStudent.id) return stu;
                             const nextSet = getStudentUnlockedSet(stu);
                             filteredLessons.forEach((l) => nextSet.delete(l.id));
+                            const fallbackActive = LESSONS.find((l) => nextSet.has(l.id));
                             const updated = {
                               ...stu,
-                              unlockedLessons: Array.from(nextSet)
+                              unlockedLessons: Array.from(nextSet),
+                              activeLessonId: nextSet.has(stu.activeLessonId)
+                                ? stu.activeLessonId
+                                : fallbackActive ? fallbackActive.id : stu.activeLessonId
                             };
                             persistStudentToCloud(updated);
                             return updated;
@@ -12175,10 +12315,15 @@ export default function App() {
                                 } else {
                                   currentList.add(lesson.id);
                                 }
+                                const fallbackActive = LESSONS.find((l) => currentList.has(l.id));
                                 const updated = {
                                   ...stu,
                                   unlockedLessons: Array.from(currentList),
-                                  activeLessonId: !wasUnlocked ? lesson.id : stu.activeLessonId
+                                  activeLessonId: !wasUnlocked
+                                    ? lesson.id
+                                    : stu.activeLessonId === lesson.id && fallbackActive
+                                      ? fallbackActive.id
+                                      : stu.activeLessonId
                                 };
                                 persistStudentToCloud(updated);
                                 return updated;
@@ -12258,14 +12403,20 @@ export default function App() {
                               prev.map((stu) => {
                                 if (stu.id !== activeStudent.id) return stu;
                                 const hwSet = new Set(stu.homeworkLessons || []);
+                                const unlockedSet = getStudentUnlockedSet(stu);
                                 if (hwSet.has(lesson.id)) {
                                   hwSet.delete(lesson.id);
                                 } else {
                                   hwSet.add(lesson.id);
+                                  // Homework implies access: assigning also
+                                  // unlocks, so the student never hits a
+                                  // locked homework lesson.
+                                  unlockedSet.add(lesson.id);
                                 }
                                 const updated = {
                                   ...stu,
-                                  homeworkLessons: Array.from(hwSet)
+                                  homeworkLessons: Array.from(hwSet),
+                                  unlockedLessons: Array.from(unlockedSet)
                                 };
                                 persistStudentToCloud(updated);
                                 return updated;
@@ -12307,7 +12458,7 @@ export default function App() {
 
               const awaitingPersonal = students.flatMap((stu) =>
                 (stu.submissions || [])
-                  .filter((sub) => String(sub.promptTitle || "").startsWith("My 20 Questions") && !sub.teacherFeedback)
+                  .filter((sub) => String(sub.promptTitle || "").startsWith("My 20 Questions") && (!sub.teacherFeedback || sub.awaitingTeacherReply))
                   .map((sub) => ({ ...sub, studentName: stu.name }))
               );
               return (
@@ -12558,20 +12709,25 @@ export default function App() {
                     {(activeStudent.homeworkLessons || []).map((hwId) => {
                       const hwLesson = LESSONS.find((l) => l.id === hwId);
                       if (!hwLesson) return null;
+                      const hwUnlocked = isLessonUnlocked(hwLesson);
                       return (
                         <button
                           key={hwId}
-                          onClick={() => {
-                            setSelectedLevelFilter(hwLesson.level);
-                            setCurrentLessonId(hwLesson.id);
-                            setActiveTab("speaking");
-                          }}
-                          className="w-full text-left px-3 py-2 rounded-xl bg-white hover:bg-[#FFC72C]/20 border border-amber-200 text-xs font-bold text-[#0E234B] flex items-center justify-between"
+                          aria-disabled={!hwUnlocked}
+                          onClick={() => openLessonGuarded(hwLesson, "speaking")}
+                          className={`w-full text-left px-3 py-2 rounded-xl border text-xs font-bold flex items-center justify-between ${
+                            hwUnlocked
+                              ? "bg-white hover:bg-[#FFC72C]/20 border-amber-200 text-[#0E234B]"
+                              : "bg-slate-100 border-slate-200 text-slate-400 cursor-not-allowed"
+                          }`}
                         >
                           <span className="truncate">
                             {hwLesson.level} L{hwLesson.number}: {hwLesson.title}
+                            {!hwUnlocked && " (locked)"}
                           </span>
-                          <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                          {hwUnlocked
+                            ? <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+                            : <Lock className="w-3.5 h-3.5 shrink-0" />}
                         </button>
                       );
                     })}
@@ -12592,8 +12748,15 @@ export default function App() {
                       key={lvl}
                       onClick={() => {
                         setSelectedLevelFilter(lvl);
-                        const firstInLvl = LESSONS.find((l) => l.level === lvl);
-                        if (firstInLvl) setCurrentLessonId(firstInLvl.id);
+                        const unlockedSet = getStudentUnlockedSet(activeStudent);
+                        const firstOpen = LESSONS.find(
+                          (l) => l.level === lvl && unlockedSet.has(l.id));
+                        if (firstOpen) {
+                          setCurrentLessonId(firstOpen.id);
+                          setActiveTab("warmup");
+                        } else {
+                          setSaveToast(`🔒 Level ${lvl} is locked for now — Teacher Bruno will unlock it for you.`);
+                        }
                       }}
                       className={`py-2 rounded-xl text-xs font-black transition-all ${
                         selectedLevelFilter === lvl
@@ -12677,6 +12840,17 @@ export default function App() {
 
             {/* Right Main Stage: Active Lesson Content */}
             <section className="lg:col-span-8 space-y-5">
+              {authSession === "student" && !isLessonUnlocked(currentLesson) ? (
+                <div className="bg-white rounded-3xl border-2 border-[#0E234B] p-8 text-center space-y-3">
+                  <Lock className="w-10 h-10 mx-auto text-[#0E234B]" />
+                  <h2 className="text-lg font-black text-[#0E234B]">This lesson is locked 🔒</h2>
+                  <p className="text-sm text-slate-600">
+                    Teacher Bruno unlocks your lessons one by one. Pick an unlocked
+                    lesson on the left — your next one is coming soon!
+                  </p>
+                </div>
+              ) : (
+              <>
               {/* Lesson Header Card */}
               <div className="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs">
                 <div className="flex flex-wrap items-center justify-between gap-3">
@@ -12972,6 +13146,9 @@ export default function App() {
                       const key = `${currentLesson.id}-q${qIdx}`;
                       const chosen = quizSelections[key];
                       const isCorrect = chosen === lq.answer;
+                      const quizXpEarned = (activeStudent.activityLog || []).some(
+                        (a) => a.type === "quiz" && a.lessonId === currentLesson.id &&
+                          a.title === `Listening Question #${qIdx + 1}`);
                       return (
                         <div key={qIdx} className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
                           <p className="font-bold text-sm text-slate-800">
@@ -12983,14 +13160,19 @@ export default function App() {
                                 key={opt}
                                 onClick={() => {
                                   setQuizSelections((prev) => ({ ...prev, [key]: opt }));
-                                  if (opt === lq.answer && chosen !== lq.answer) {
+                                  if (opt === lq.answer && chosen !== lq.answer && !quizXpEarned) {
                                     awardStudentXp(15, "Listening Comprehension Correct!", {
                                       type: "quiz",
                                       lessonId: currentLesson.id,
                                       title: `Listening Question #${qIdx + 1}`,
                                       detail: `Answered "${opt}" correctly for "${lq.q}"`
                                     });
-                                  } else if (opt !== lq.answer && chosen !== opt) {
+                                  } else if (opt !== lq.answer && chosen !== opt &&
+                                      !(activeStudent.activityLog || []).some(
+                                        (a) => a.type === "quiz-attempt" &&
+                                          a.lessonId === currentLesson.id &&
+                                          a.title === `Listening Question #${qIdx + 1}` &&
+                                          a.detail === `Chose "${opt}" (wrong) for "${lq.q}"`)) {
                                     // Wrong attempt: log it (no XP) so Teacher
                                     // Bruno sees it live and can correct him.
                                     logStudentActivity({
@@ -13020,7 +13202,7 @@ export default function App() {
                               }`}
                             >
                               {isCorrect
-                                ? " Spot on! +15 XP"
+                                ? quizXpEarned ? " Spot on! (XP already earned for this question)" : " Spot on! +15 XP"
                                 : "Not quite—listen once more and try again!"}
                             </p>
                           )}
@@ -13137,14 +13319,23 @@ export default function App() {
                           );
                           setIsCheckingDraft(false);
                           setPracticeAiFeedback(res);
-                          if (!res.error && clampScore(res.score) !== null && !practiceCompleted) {
+                          if (!res.error && clampScore(res.score) !== null) {
+                            const draftXpEarned = practiceCompleted ||
+                              (activeStudent.activityLog || []).some(
+                                (a) => a.type === "draft" && a.lessonId === currentLesson.id &&
+                                  Number(a.xp) > 0);
                             setPracticeCompleted(true);
-                            awardStudentXp(20, "AI Draft Review Completed!", {
+                            const draftMeta = {
                               type: "draft",
                               lessonId: currentLesson.id,
                               title: `Written Draft (${res.score}/100)`,
                               detail: `Student wrote: "${practiceInput.trim()}"`
-                            });
+                            };
+                            // Anti-farm: +20 XP only on the first draft of
+                            // this lesson; rewrites still get AI feedback
+                            // and are logged for Bruno, with no XP.
+                            if (!draftXpEarned) awardStudentXp(20, "AI Draft Review Completed!", draftMeta);
+                            else logStudentActivity(draftMeta);
                           }
                         }}
                         className="px-5 py-2.5 rounded-xl bg-[#0E234B] disabled:opacity-60 text-[#FFC72C] text-xs font-extrabold inline-flex items-center gap-1.5"
@@ -13155,7 +13346,7 @@ export default function App() {
                           </>
                         ) : (
                           <>
-                            <Sparkles className="w-3.5 h-3.5" /> Check Draft with AI (+20 XP)
+                            <Sparkles className="w-3.5 h-3.5" /> Check Draft with AI{(activeStudent.activityLog || []).some((a) => a.type === "draft" && a.lessonId === currentLesson.id && Number(a.xp) > 0) ? "" : " (+20 XP)"}
                           </>
                         )}
                       </button>
@@ -13187,9 +13378,11 @@ export default function App() {
                           </button>
                         </div>
                         <p className="text-xs text-slate-600">{practiceAiFeedback.feedback}</p>
+                        {!practiceAiFeedback.error && (
                         <p className="text-xs font-bold text-[#0E234B] bg-slate-50 p-2.5 rounded-xl border border-slate-200">
                           Native Upgrade: "{practiceAiFeedback.upgradedVersion}"
                         </p>
+                        )}
                       </div>
                     )}
 
@@ -13630,6 +13823,14 @@ export default function App() {
                         {due.map((item) => {
                           const ex = buildReviewPrompt(item, activeStudent.profileAnswers, activeStudent.name);
                           const expanded = reviewExpandedId === item.id;
+                          // Answer stays hidden until the student records an
+                          // attempt from memory (all review kinds, not only
+                          // chunks); Bruno's feedback stays visible always.
+                          const revealed = reviewRevealedIds.includes(`${item.id}-${item.reps || 0}`);
+                          const prevReviewSubs = (activeStudent.submissions || []).filter(
+                            (sub) => sub.reviewItemId === item.id);
+                          const prevTeacherFeedback = prevReviewSubs.find(
+                            (sub) => sub.teacherFeedback)?.teacherFeedback;
                           return (
                             <div key={item.id} className={`rounded-2xl border overflow-hidden ${expanded ? "border-[#0E234B] bg-white" : "border-amber-200 bg-amber-50/60"}`}>
                               <div className="p-4 space-y-2">
@@ -13647,12 +13848,29 @@ export default function App() {
                                 ) : (
                                   <>
                                     {item.original && <p className="text-xs text-slate-500">You said: <span className="line-through">{item.original}</span></p>}
-                                    <p className="text-sm font-black text-[#0E234B]">Natural English: "{item.corrected}"</p>
-                                    {item.tip && <p className="text-xs text-slate-600">{item.tip}</p>}
+                                    {revealed ? (
+                                      <>
+                                        <p className="text-sm font-black text-[#0E234B]">Natural English: "{item.corrected}"</p>
+                                        {item.tip && <p className="text-xs text-slate-600">{item.tip}</p>}
+                                      </>
+                                    ) : (
+                                      <p className="text-sm font-black text-[#0E234B]">🧠 From memory: say it the natural way — the answer appears after you record.</p>
+                                    )}
                                   </>
                                 )}
+                                {prevTeacherFeedback && (
+                                  <div className="bg-[#0E234B] text-white p-3 rounded-xl space-y-1.5">
+                                    <p className="text-[11px] font-extrabold text-[#FFC72C]">
+                                      🎧 Teacher Bruno replied ({prevTeacherFeedback.sentAt})
+                                    </p>
+                                    <p className="text-xs text-blue-100">{prevTeacherFeedback.note}</p>
+                                    {prevTeacherFeedback.audioDataUrl && (
+                                      <StudentAudioPlayer audioDataUrl={prevTeacherFeedback.audioDataUrl} className="h-8 w-full max-w-md" />
+                                    )}
+                                  </div>
+                                )}
                                 <div className="flex flex-wrap gap-2 pt-1">
-                                  {(ex.kind !== "chunk" || chunkRevealedIds.includes(`${item.id}-${item.reps || 0}`)) && (
+                                  {revealed && (
                                   <button type="button" onClick={() => playNaturalVoice(ex.speakText, `rev-${item.id}`)}
                                     className="px-3.5 py-2 rounded-xl bg-[#0E234B] text-[#FFC72C] text-xs font-extrabold inline-flex items-center gap-1.5">
                                     <Volume2 className="w-3.5 h-3.5" /> Listen
@@ -13667,9 +13885,11 @@ export default function App() {
                               </div>
                               {expanded && (
                                 <div className="px-4 pb-4 space-y-2">
-                                  {ex.kind === "chunk" && !chunkRevealedIds.includes(`${item.id}-${item.reps || 0}`) ? (
+                                  {!revealed ? (
                                     <p className="text-xs font-bold text-slate-700 bg-slate-50 border border-slate-200 rounded-xl p-3">
-                                      🧠 From memory, no script: say an expression meaning “{item.cue || item.lessonTitle}” in your own true sentence (1–2 sentences). Record first — the expression and Listen button appear after you record.
+                                      {ex.kind === "chunk"
+                                        ? <>🧠 From memory, no script: say an expression meaning “{item.cue || item.lessonTitle}” in your own true sentence (1–2 sentences). Record first — the expression and Listen button appear after you record.</>
+                                        : <>🧠 From memory, no script: fix your sentence above and say the natural version out loud (1–2 sentences). Record first — the answer and Listen button appear after you record.</>}
                                     </p>
                                   ) : (
                                     <p className="text-xs font-bold text-slate-700 bg-slate-50 border border-slate-200 rounded-xl p-3">{ex.prompt}</p>
@@ -13681,7 +13901,7 @@ export default function App() {
                                     level={activeStudent.level || currentLesson.level}
                                     onSaveSubmission={handleSaveStudentSubmission}
                                     onPlayVoice={playNaturalVoice}
-                                    existingSubmissions={[]}
+                                    existingSubmissions={revealed ? prevReviewSubs : []}
                                     hideGuidance
                                     hidePrompt
                                     evaluationMode={ex.kind === "shadow" ? "shadow" : "review"}
@@ -13690,8 +13910,7 @@ export default function App() {
                                     reviewItemId={item.id}
                                     onGraded={handleReviewGraded(item)}
                                     onRecorded={() => {
-                                      if (ex.kind === "chunk")
-                                        setChunkRevealedIds((prev) => { const k = `${item.id}-${item.reps || 0}`; return prev.includes(k) ? prev : [...prev, k]; });
+                                      setReviewRevealedIds((prev) => { const k = `${item.id}-${item.reps || 0}`; return prev.includes(k) ? prev : [...prev, k]; });
                                     }}
                                   />
                                 </div>
@@ -13705,7 +13924,7 @@ export default function App() {
                             {upcoming.map((item) => (
                               <div key={item.id} className="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-2">
                                 <p className="text-xs font-bold text-slate-700 min-w-0">
-                                  {item.kind === "chunk" ? `🧠 Expression: “${item.cue || item.lessonTitle}”` : `"${item.corrected}"`} <span className="text-slate-400">• {item.pattern}</span>
+                                  {item.kind === "chunk" ? `🧠 Expression: “${item.cue || item.lessonTitle}”` : `🧠 Correction: ${item.original ? `“${item.original}”` : item.pattern}`} <span className="text-slate-400">• {item.pattern}</span>
                                 </p>
                                 <span className="text-[11px] font-extrabold text-[#0E234B] shrink-0">Due {item.dueDay}</span>
                               </div>
@@ -13966,6 +14185,8 @@ export default function App() {
                   </div>
                 );
               })()}
+              </>
+              )}
             </section>
           </div>
         )}

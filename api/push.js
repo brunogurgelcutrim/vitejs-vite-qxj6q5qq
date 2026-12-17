@@ -7412,10 +7412,37 @@ __export(push_src_exports, {
 });
 module.exports = __toCommonJS(push_src_exports);
 var webpush = __toESM(require_src2(), 1);
+// Teacher-only: only Bruno (Firebase email/password, verified, same
+// accounts as /api/platform) may send push notifications. Without this,
+// anyone who learned a student's push subscription could spam them.
+var PUSH_FIREBASE_API_KEY = "AIzaSyC7Caiog6aFmK68aqFFuwvvEdw22QAj7Yw";
+var PUSH_BRUNO_EMAILS = ["brunogurgelcutrim@gmail.com", "srcutrim@gmail.com"];
+async function verifyPushTeacher(idToken) {
+  if (!idToken) return false;
+  try {
+    const r = await fetch(
+      "https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=" + PUSH_FIREBASE_API_KEY,
+      { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ idToken }) });
+    if (!r.ok) return false;
+    const data = await r.json();
+    const user = (data.users || [])[0];
+    return Boolean(user && user.emailVerified &&
+      PUSH_BRUNO_EMAILS.includes(String(user.email || "").toLowerCase()));
+  } catch (e) { return false; }
+}
 async function handler(req, res) {
   try {
     if (req.method !== "POST") return res.status(405).json({ error: "method" });
-    const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
+    let body = req.body || {};
+    if (typeof body === "string") {
+      try { body = JSON.parse(body); }
+      catch (e) { return res.status(400).json({ error: "invalid-json" }); }
+    }
+    if (!body || typeof body !== "object" || Array.isArray(body))
+      return res.status(400).json({ error: "invalid-json" });
+    if (!(await verifyPushTeacher(body.teacherIdToken)))
+      return res.status(401).json({ error: "unauthorized" });
     const { subscription, title, body: text } = body;
     if (!subscription || !subscription.endpoint) return res.status(400).json({ error: "subscription" });
     if (!process.env.VAPID_PUBLIC_KEY || !process.env.VAPID_PRIVATE_KEY) {

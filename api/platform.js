@@ -232,7 +232,13 @@ async function geminiKey() {
 module.exports = async (req, res) => {
   try {
     if (req.method !== "POST") return res.status(405).json({ error: "method" });
-    const body = typeof req.body === "string" ? JSON.parse(req.body) : req.body || {};
+    let body = req.body || {};
+    if (typeof body === "string") {
+      try { body = JSON.parse(body); }
+      catch (e) { return res.status(400).json({ error: "invalid-json" }); }
+    }
+    if (!body || typeof body !== "object" || Array.isArray(body))
+      return res.status(400).json({ error: "invalid-json" });
     const action = body.action;
 
     if (action === "login") {
@@ -243,15 +249,35 @@ module.exports = async (req, res) => {
       // Fresh server-side lookup on every login — never a cached list,
       // so a registered student is never told he does not exist.
       const students = await listStudents();
-      const stu = students.find((s) => nameMatches(s.name, body.name));
-      if (!stu) {
-        recordLoginFailure(throttleKey);
-        return res.status(404).json({ error: "name-not-found" });
-      }
-      if (stu.pin && String(body.pin || "").trim() !== String(stu.pin).trim()) {
+      const typedPin = String(body.pin ?? "").trim();
+      // Empty PIN is always denied — including a student whose stored PIN
+      // is empty/missing (that used to accept ANY pin, even blank).
+      if (!typedPin) {
         recordLoginFailure(throttleKey);
         return res.status(401).json({ error: "wrong-pin" });
       }
+      const candidates = students.filter((s) => nameMatches(s.name, body.name));
+      if (candidates.length === 0) {
+        recordLoginFailure(throttleKey);
+        return res.status(404).json({ error: "name-not-found" });
+      }
+      // First-name collision: an exact full-name match wins the pool;
+      // otherwise the PIN disambiguates among same-first-name students.
+      // A unique first name (e.g. Handson) keeps logging in as before.
+      const typedNorm = normalizeName(body.name);
+      const exact = candidates.filter((s) => normalizeName(s.name) === typedNorm);
+      const pool = exact.length > 0 ? exact : candidates;
+      const matches = pool.filter((s) =>
+        String(s.pin ?? "").trim() !== "" && String(s.pin).trim() === typedPin);
+      if (matches.length > 1) {
+        recordLoginFailure(throttleKey);
+        return res.status(409).json({ error: "ambiguous-name" });
+      }
+      if (matches.length === 0) {
+        recordLoginFailure(throttleKey);
+        return res.status(401).json({ error: "wrong-pin" });
+      }
+      const stu = matches[0];
       loginAttempts.delete(throttleKey);
       return res.status(200).json({
         sessionToken: signSession(stu.id),
@@ -356,7 +382,16 @@ module.exports = async (req, res) => {
           (Array.isArray(current) ? current : []).filter((x) => x && x.id).map((x) => [x.id, x]));
         return incoming.filter((x) => x && typeof x === "object").map((item) => {
           const out = { ...item };
-          const before = curById[item.id];
+          // Re-record replaces the same exercise under a NEW id: carry
+          // Bruno's feedback from the replaced attempt (server copy only,
+          // never client-supplied) so re-recording never erases it.
+          const replaced = !curById[item.id] && Array.isArray(current)
+            ? current.find((x) => x && x.teacherFeedback &&
+                x.lessonId === item.lessonId &&
+                x.promptTitle === item.promptTitle &&
+                x.promptQuestion === item.promptQuestion)
+            : null;
+          const before = curById[item.id] || replaced;
           if (before && before.teacherFeedback) {
             out.teacherFeedback = {
               ...before.teacherFeedback,
@@ -434,18 +469,28 @@ module.exports = async (req, res) => {
       const chunks = Array.isArray(body.chunks) ? body.chunks : [];
       if (chunks.length === 0 || chunks.length > 8)
         return res.status(400).json({ error: "chunks" });
-      for (let i = 0; i < chunks.length; i++) {
+      // Create-only: never overwrite an existing cache entry (a student
+      // could otherwise poison the shared TTS audio for everyone).
+      // Chunk 0 is the commit marker and is written LAST; every write
+      // carries currentDocument.exists=false.
+      const order = [...chunks.keys()].slice(1).concat(0);
+      for (const i of order) {
         const docId = i === 0 ? id : `${id}-${i}`;
         const fields = { data: String(chunks[i] || "") };
         if (i === 0) {
           fields.chunks = chunks.length;
           fields.createdAt = new Date().toISOString();
         }
-        const r = await fsFetch(`/tb_settings/${encodeURIComponent(docId)}`, {
+        const r = await fsFetch(
+          `/tb_settings/${encodeURIComponent(docId)}?currentDocument.exists=false`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(toFsFields(fields)),
         });
+        if (r.status === 412 || r.status === 409) {
+          if (i === 0) return res.status(200).json({ ok: true, existed: true });
+          continue; // chunk already there from the original entry: keep it
+        }
         if (!r.ok) return res.status(502).json({ error: `cache save ${r.status}` });
       }
       return res.status(200).json({ ok: true });
