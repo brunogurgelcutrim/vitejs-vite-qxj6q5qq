@@ -2509,7 +2509,7 @@ const SpeakingRecorderCard = ({
   onGraded = null
 }) => {
   const myPreviousAnswers = (existingSubmissions || []).filter(
-    (s) => s.promptQuestion === promptQuestion || s.promptTitle === promptTitle
+    (s) => s.promptQuestion === promptQuestion && s.promptTitle === promptTitle
   );
   const [isRecording, setIsRecording] = useState(false);
   const [recordSeconds, setRecordSeconds] = useState(0);
@@ -3345,6 +3345,25 @@ export default function App() {
     setPracticeAiFeedback(null);
   }, [currentLessonId]);
 
+  // LIVE PRESENCE: the student continuously reports which lesson + part
+  // (1-6) is on their screen, so Área do Professor mirrors exactly where
+  // they are, in seconds, with no reload on either side.
+  useEffect(() => {
+    if (authSession !== "student" || !activeStudent?.id) return undefined;
+    const t = setTimeout(() => {
+      setStudents((prev) => prev.map((s) => {
+        if (s.id !== activeStudent.id) return s;
+        if (s.livePresence?.lessonId === currentLessonId && s.livePresence?.part === activeTab) return s;
+        const updated = { ...s, activeLessonId: currentLessonId,
+          livePresence: { lessonId: currentLessonId, part: activeTab, at: new Date().toISOString() } };
+        persistStudentToCloud(updated);
+        return updated;
+      }));
+    }, 1200);
+    return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authSession, activeStudent?.id, currentLessonId, activeTab]);
+
   const filteredLessons = useMemo(
     () => LESSONS.filter((l) => l.level === selectedLevelFilter),
     [selectedLevelFilter]
@@ -3365,16 +3384,85 @@ export default function App() {
 
   // Sync: teacher reads Firestore directly (Firebase email/password);
   // student syncs only their own document through /api/platform.
+  // Fill audio data URLs from the local cache synchronously so a poll
+  // NEVER unmounts an <audio> player that is on screen (the cloud copy
+  // only carries audioRef; replacing state with it killed playback and
+  // made the teacher's screen flicker every 4 seconds).
+  const fillAudiosFromCache = (stu) => {
+    const fill = (item) => {
+      if (!item) return item;
+      let next = item;
+      if (item.audioRef && !item.audioDataUrl && audioDocCacheRef.current[item.audioRef])
+        next = { ...next, audioDataUrl: audioDocCacheRef.current[item.audioRef] };
+      if (item.teacherFeedback?.audioRef && !item.teacherFeedback.audioDataUrl &&
+          audioDocCacheRef.current[item.teacherFeedback.audioRef])
+        next = { ...next, teacherFeedback: { ...next.teacherFeedback, audioDataUrl: audioDocCacheRef.current[item.teacherFeedback.audioRef] } };
+      return next;
+    };
+    return {
+      ...stu,
+      submissions: (stu.submissions || []).map(fill),
+      activityLog: (stu.activityLog || []).map(fill)
+    };
+  };
+  // After hydration, merge ONLY the audio URLs into current state —
+  // never replace the whole student (that would clobber live edits).
+  const mergeHydratedAudios = (hydratedList) => {
+    setStudents((prev) => prev.map((local) => {
+      const hyd = hydratedList.find((h) => h.id === local.id);
+      if (!hyd) return local;
+      const byId = (arr) => Object.fromEntries((arr || []).map((x) => [x.id, x]));
+      const hSubs = byId(hyd.submissions); const hActs = byId(hyd.activityLog);
+      const patch = (item, h) => {
+        if (!h) return item;
+        let next = item;
+        if (!item.audioDataUrl && h.audioDataUrl) next = { ...next, audioDataUrl: h.audioDataUrl };
+        if (h.teacherFeedback?.audioDataUrl && !item.teacherFeedback?.audioDataUrl)
+          next = { ...next, teacherFeedback: { ...(next.teacherFeedback || h.teacherFeedback), audioDataUrl: h.teacherFeedback.audioDataUrl } };
+        return next;
+      };
+      return {
+        ...local,
+        submissions: (local.submissions || []).map((s) => patch(s, hSubs[s.id])),
+        activityLog: (local.activityLog || []).map((a) => patch(a, hActs[a.id]))
+      };
+    }));
+  };
+
   const applyStudentSync = (student, league) => {
     if (!student) return;
     if (league) setLeagueStudents(league);
     if (persistInFlightRef.current === 0 && pendingSaveRef.current.size === 0) {
       syncedBaselineRef.current[student.id] = extractAudios(student).clean;
-      setStudents([student]);
-      hydrateStudentAudios(student).then((hydrated) => {
-        if (persistInFlightRef.current === 0 && pendingSaveRef.current.size === 0)
-          setStudents([hydrated]);
-      });
+      setStudents([fillAudiosFromCache(student)]);
+      hydrateStudentAudios(student).then((hydrated) => mergeHydratedAudios([hydrated]));
+    } else {
+      // LIVE CLASS (student side): a save is in flight, but the teacher's
+      // reply / unlock must still land in seconds. Merge only what the
+      // teacher controls; the student's own unsaved work is untouched.
+      setStudents((prev) => prev.map((local) => {
+        if (local.id !== student.id) return local;
+        const cloud = fillAudiosFromCache(student);
+        const mergeFeedback = (localArr, cloudArr) => {
+          const cloudById = Object.fromEntries((cloudArr || []).map((x) => [x.id, x]));
+          const localIds = new Set((localArr || []).map((x) => x.id));
+          const updated = (localArr || []).map((x) => {
+            const c = cloudById[x.id];
+            return c?.teacherFeedback && JSON.stringify(c.teacherFeedback) !== JSON.stringify(x.teacherFeedback)
+              ? { ...x, teacherFeedback: c.teacherFeedback } : x;
+          });
+          const fresh = (cloudArr || []).filter((x) => !localIds.has(x.id));
+          return [...fresh, ...updated];
+        };
+        return {
+          ...local,
+          submissions: mergeFeedback(local.submissions, cloud.submissions),
+          activityLog: mergeFeedback(local.activityLog, cloud.activityLog),
+          unlockedLessons: cloud.unlockedLessons || local.unlockedLessons,
+          homeworkLessons: cloud.homeworkLessons || local.homeworkLessons
+        };
+      }));
+      hydrateStudentAudios(student).then((hydrated) => mergeHydratedAudios([hydrated]));
     }
     setCloudSyncStatus("synced");
   };
@@ -3399,27 +3487,66 @@ export default function App() {
               });
               if (persistInFlightRef.current === 0 && pendingSaveRef.current.size === 0) {
                 loaded.forEach((s) => { syncedBaselineRef.current[s.id] = extractAudios(s).clean; });
-                if (isMounted) setStudents(loaded);
+                // Fill audios from cache BEFORE replacing state so players
+                // on screen never unmount/flicker during the poll.
+                if (isMounted) setStudents(loaded.map((s) => fillAudiosFromCache(s)));
                 const hydrated = await Promise.all(loaded.map((s) => hydrateStudentAudios(s)));
-                if (isMounted && persistInFlightRef.current === 0 && pendingSaveRef.current.size === 0) setStudents(hydrated);
+                if (isMounted) mergeHydratedAudios(hydrated);
               } else if (isMounted) {
                 // LIVE CLASS: a save may be in flight, but the student's new
-                // answer must still appear in seconds without reload. Merge
-                // only NEW submissions/activities from the cloud into local
-                // state — local edits/feedback in progress are never touched.
+                // answer must still appear in seconds without reload, one by
+                // one, in EVERY part. Merge everything the STUDENT produces
+                // (new/updated submissions + activities, quiz, draft, role
+                // play, Final Test questions, progress) while never touching
+                // what the TEACHER is editing (locks, notes, feedback draft).
                 setStudents((prev) => prev.map((local) => {
-                  const cloud = loaded.find((c) => c.id === local.id);
-                  if (!cloud) return local;
+                  const rawCloud = loaded.find((c) => c.id === local.id);
+                  if (!rawCloud) return local;
+                  const cloud = fillAudiosFromCache(rawCloud);
                   const mergeNew = (localArr, cloudArr) => {
                     const ids = new Set((localArr || []).map((x) => x.id));
+                    const cloudById = Object.fromEntries((cloudArr || []).map((x) => [x.id, x]));
+                    // Student re-answered the same prompt: the cloud copy
+                    // replaced the old submission — drop the stale local
+                    // one so the mirror shows the newest answer only.
                     const fresh = (cloudArr || []).filter((x) => !ids.has(x.id));
-                    return fresh.length ? [...fresh, ...(localArr || [])] : localArr;
+                    const replacedKeys = new Set(fresh.map((x) => `${x.lessonId}|${x.promptQuestion || x.promptTitle || x.title || ""}`));
+                    const kept = (localArr || []).filter((x) =>
+                      cloudById[x.id] ||
+                      !replacedKeys.has(`${x.lessonId}|${x.promptQuestion || x.promptTitle || x.title || ""}`) ||
+                      x.teacherFeedback);
+                    const keptIds = new Set(kept.map((x) => x.id));
+                    const updated = kept.map((x) => {
+                      const c = cloudById[x.id];
+                      // Adopt student's newer version, keep teacher feedback
+                      // being written/sent from this screen.
+                      return c && !x.teacherFeedback && c.teacherFeedback ? { ...x, teacherFeedback: c.teacherFeedback } : x;
+                    });
+                    return [...fresh.filter((x) => !keptIds.has(x.id)), ...updated];
                   };
-                  const submissions = mergeNew(local.submissions, cloud.submissions);
-                  const activityLog = mergeNew(local.activityLog, cloud.activityLog);
-                  return (submissions !== local.submissions || activityLog !== local.activityLog)
-                    ? { ...local, submissions, activityLog } : local;
+                  const union = (a, b) => Array.from(new Set([...(a || []), ...(b || [])]));
+                  return {
+                    ...local,
+                    submissions: mergeNew(local.submissions, cloud.submissions),
+                    activityLog: mergeNew(local.activityLog, cloud.activityLog),
+                    xp: Math.max(Number(local.xp || 0), Number(cloud.xp || 0)),
+                    completedLessons: union(local.completedLessons, cloud.completedLessons),
+                    personalQuestions: cloud.personalQuestions || local.personalQuestions,
+                    shadowSentences: cloud.shadowSentences || local.shadowSentences,
+                    reviewItems: cloud.reviewItems || local.reviewItems,
+                    mistakeBank: cloud.mistakeBank || local.mistakeBank,
+                    lessonGrades: { ...(local.lessonGrades || {}), ...(cloud.lessonGrades || {}) },
+                    activeLessonId: cloud.activeLessonId || local.activeLessonId,
+                    livePresence: cloud.livePresence || local.livePresence,
+                    streak: cloud.streak ?? local.streak,
+                    profileAnswers: cloud.profileAnswers || local.profileAnswers
+                  };
                 }));
+                // Hydrate audios of the fresh answers so Bruno can press
+                // play immediately, even while his own save is in flight.
+                Promise.all(loaded.map((s) => hydrateStudentAudios(s)))
+                  .then((hydrated) => { if (isMounted) mergeHydratedAudios(hydrated); })
+                  .catch(() => {});
               }
             }
             if (isMounted) setCloudSyncStatus("synced");
@@ -3435,7 +3562,10 @@ export default function App() {
     };
     if (authSession) {
       syncFromCloud();
-      const interval = setInterval(syncFromCloud, platformAuth.teacherIdToken || platformAuth.teacherRefreshToken ? 4000 : 8000);
+      // 4s both sides: in a live class the student's answer appears on
+      // the teacher's screen (and the teacher's reply/unlock on the
+      // student's) within seconds, with no reload on either side.
+      const interval = setInterval(syncFromCloud, 4000);
       return () => { isMounted = false; clearInterval(interval); };
     }
     return () => { isMounted = false; };
@@ -3825,6 +3955,26 @@ export default function App() {
     );
   };
 
+  // Log an activity with no XP (e.g. a wrong quiz attempt) so the teacher
+  // sees it live in Área do Professor and can correct it on the spot.
+  const logStudentActivity = (activityMeta) => {
+    if (!activeStudent) return;
+    setStudents((prev) => prev.map((s) => {
+      if (s.id !== activeStudent.id) return s;
+      const updated = {
+        ...s,
+        activityLog: [
+          { id: `act-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+            timestamp: new Date().toLocaleString(), timestampIso: new Date().toISOString(),
+            xp: 0, ...activityMeta },
+          ...(s.activityLog || [])
+        ].slice(0, 80)
+      };
+      persistStudentToCloud(updated);
+      return updated;
+    }));
+  };
+
   const stopAudioLoadProgress = (show100 = false) => {
     if (audioLoadIntervalRef.current) {
       clearInterval(audioLoadIntervalRef.current);
@@ -4010,8 +4160,18 @@ export default function App() {
         const existingSubs = s.submissions || [];
         const existingMistakes = s.mistakeBank || [];
         const isFluencyDrill = submissionObj.kind === "review" || submissionObj.kind === "shadow";
+        // QUESTION LOCK consequence: a correct answer is NOT a mistake.
+        // correctedSentence now echoes the student's own natural answer,
+        // so only seed mistake/review when the grader found a REAL error
+        // (focus corrections present, or corrected differs from transcript
+        // with a score below the "correct" band).
+        const ev = submissionObj.aiEvaluation || {};
+        const normTxt = (t) => String(t || "").trim().toLowerCase().replace(/[.!?]+$/, "");
+        const hasRealError =
+          (ev.focusCorrections || []).length > 0 ||
+          (Number(ev.score) < 90 && normTxt(ev.correctedSentence) !== normTxt(ev.transcript));
         const newMistake =
-          !isFluencyDrill &&
+          !isFluencyDrill && hasRealError &&
           submissionObj.aiEvaluation?.correctedSentence &&
           submissionObj.aiEvaluation.correctedSentence.trim() !== ""
             ? [
@@ -4058,14 +4218,17 @@ export default function App() {
         const bestLessonGrade = Math.max(Number(prevGrades[targetLessonId]) || 0, evalScore);
         const completedSet = new Set(s.completedLessons || []);
         const targetLesson = LESSONS.find((l) => l.id === targetLessonId);
+        // Re-record of the SAME exercise (title+question) replaces it;
+        // different exercises sharing a prompt (Part 4 Guided Answer vs
+        // Part 5 Recorder, same speakingPrompt) must BOTH survive.
         const subsAfterSave = [
           submissionObj,
           ...(s.submissions || []).filter(
             (old) =>
               !(
                 old.lessonId === submissionObj.lessonId &&
-                (old.promptQuestion === submissionObj.promptQuestion ||
-                  old.promptTitle === submissionObj.promptTitle)
+                old.promptQuestion === submissionObj.promptQuestion &&
+                old.promptTitle === submissionObj.promptTitle
               )
           )
         ];
@@ -4098,8 +4261,8 @@ export default function App() {
               (old) =>
                 !(
                   old.lessonId === submissionObj.lessonId &&
-                  (old.promptQuestion === submissionObj.promptQuestion ||
-                    old.promptTitle === submissionObj.promptTitle)
+                  old.promptQuestion === submissionObj.promptQuestion &&
+                  old.promptTitle === submissionObj.promptTitle
                 )
             )
           ].slice(0, 1500),
@@ -7151,6 +7314,15 @@ export default function App() {
                                       lessonId: currentLesson.id,
                                       title: `Listening Question #${qIdx + 1}`,
                                       detail: `Answered "${opt}" correctly for "${lq.q}"`
+                                    });
+                                  } else if (opt !== lq.answer && chosen !== opt) {
+                                    // Wrong attempt: log it (no XP) so Teacher
+                                    // Bruno sees it live and can correct him.
+                                    logStudentActivity({
+                                      type: "quiz-attempt",
+                                      lessonId: currentLesson.id,
+                                      title: `Listening Question #${qIdx + 1}`,
+                                      detail: `Chose "${opt}" (wrong) for "${lq.q}"`
                                     });
                                   }
                                 }}

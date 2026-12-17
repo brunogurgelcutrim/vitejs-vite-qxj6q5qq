@@ -33,9 +33,14 @@ const fmtDate = (v) => {
 // What the student actually did: submissions + activity log for this lesson.
 const lessonSubs = (student, lessonId) =>
   (student.submissions || []).filter((s) => s.lessonId === lessonId);
+// Exact exercise match first (title+question): Part 4 Guided Answer and
+// Part 5 Recorder share the same speakingPrompt, so a loose OR match
+// showed the wrong part's recording in the mirror.
 const subFor = (subs, promptQuestion, promptTitle) =>
-  subs.find((s) => (promptQuestion && s.promptQuestion === promptQuestion) ||
-    (promptTitle && s.promptTitle === promptTitle));
+  subs.find((s) => promptTitle && promptQuestion &&
+    s.promptTitle === promptTitle && s.promptQuestion === promptQuestion) ||
+  subs.find((s) => promptTitle && s.promptTitle === promptTitle) ||
+  subs.find((s) => promptQuestion && s.promptQuestion === promptQuestion);
 
 function StudentAnswer({ sub, emptyText, reply }) {
   if (!sub) return <p className="text-xs font-bold text-slate-400">{emptyText || "⏳ Aluno ainda não respondeu isto — assim que ele responder, aparece aqui sozinho, sem recarregar."}</p>;
@@ -118,6 +123,7 @@ export default function TeacherClassroom({
   const [levelFilter, setLevelFilter] = useState("A1");
   const [part, setPart] = useState("warmup");
   const [studioMode, setStudioMode] = useState("recorder");
+  const [followStudent, setFollowStudent] = useState(true);
   const [note, setNote] = useState("");
   const [secondsLeft, setSecondsLeft] = useState(60 * 60);
   const [timerOn, setTimerOn] = useState(false);
@@ -135,6 +141,19 @@ export default function TeacherClassroom({
     }
     setPart("warmup");
   }, [student?.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // LIVE FOLLOW: mirror follows the student's screen (lesson + part 1-6)
+  // as they move, in seconds, no reload. Bruno can pause to browse freely.
+  const presence = student?.livePresence;
+  useEffect(() => {
+    if (!followStudent || !presence?.lessonId) return;
+    if (lessons.some((l) => l.id === presence.lessonId)) {
+      setLessonId(presence.lessonId);
+      const lvl = lessons.find((l) => l.id === presence.lessonId)?.level;
+      if (lvl) setLevelFilter(lvl);
+    }
+    if (TABS.some((t) => t.id === presence.part)) setPart(presence.part);
+  }, [followStudent, presence?.lessonId, presence?.part]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!timerOn) return undefined;
@@ -284,10 +303,19 @@ export default function TeacherClassroom({
 
       {/* ================= STUDENT SCREEN MIRROR ================= */}
       <div className="rounded-[2rem] border-4 border-[#0E234B] bg-slate-100 p-3 sm:p-5 space-y-5">
-        <p className="text-center text-xs font-black uppercase tracking-widest text-[#0E234B]">
-          📱 Tela do aluno — {student.name} está vendo isto
-          {!unlocked.has(lesson.id) && <span className="block normal-case tracking-normal text-rose-600 mt-1">🔒 Esta aula está bloqueada para ele — desbloqueie na lista acima para ele abrir.</span>}
-        </p>
+        <div className="flex flex-wrap items-center justify-center gap-2">
+          <span className="text-xs font-black uppercase tracking-widest text-[#0E234B]">
+            📱 Tela do aluno — {student.name} está vendo isto
+            {presence?.part && <span className="normal-case tracking-normal text-emerald-700"> · ao vivo na parte {TABS.find((t) => t.id === presence.part)?.label || presence.part}</span>}
+          </span>
+          <button type="button" onClick={() => setFollowStudent((v) => !v)}
+            className={`px-3 py-1.5 rounded-xl text-[11px] font-extrabold ${followStudent ? "bg-emerald-600 text-white" : "bg-slate-200 text-slate-700"}`}>
+            {followStudent ? "🟢 Seguindo o aluno" : "⏸️ Seguir o aluno"}
+          </button>
+        </div>
+        {!unlocked.has(lesson.id) && (
+          <p className="text-center text-xs font-bold text-rose-600">🔒 Esta aula está bloqueada para ele — desbloqueie na lista acima para ele abrir.</p>
+        )}
 
         {/* Lesson header — identical to the student's */}
         <div className="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-xs">
@@ -397,6 +425,7 @@ export default function TeacherClassroom({
             <div className="space-y-4">
               {(lesson.listeningQuestions || []).map((lq, qIdx) => {
                 const quizAct = acts.find((a) => a.type === "quiz" && a.title === `Listening Question #${qIdx + 1}`);
+                const wrongAct = acts.find((a) => a.type === "quiz-attempt" && a.title === `Listening Question #${qIdx + 1}`);
                 return (
                   <div key={qIdx} className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
                     <p className="font-bold text-sm text-slate-800">{qIdx + 1}. {lq.q}</p>
@@ -415,7 +444,9 @@ export default function TeacherClassroom({
                     <Backstage title={`pergunta ${qIdx + 1}`}>
                       {quizAct
                         ? <p className="text-xs text-slate-700">✅ Ele acertou: {quizAct.detail || lq.answer}</p>
-                        : <p className="text-xs font-bold text-slate-400">⏳ Ele ainda não acertou esta no app — acompanhe ele respondendo e corrija ao vivo.</p>}
+                        : wrongAct
+                        ? <p className="text-xs font-bold text-rose-700">❌ Ele tentou e errou agora: {wrongAct.detail} — corrija ao vivo.</p>
+                        : <p className="text-xs font-bold text-slate-400">⏳ Ele ainda não respondeu esta no app — assim que responder, aparece aqui sozinho.</p>}
                     </Backstage>
                   </div>
                 );
@@ -510,8 +541,14 @@ export default function TeacherClassroom({
                     <p className="text-xs text-slate-700 pt-1">🤖 <i>"Hi! Let's practice "{lesson.title}". {lesson.warmupQuestions[0]}"</i></p>
                   )}
                 </div>
-                <Backstage title="role-play">
-                  <p className="text-xs text-slate-600">A conversa com a IA acontece na tela dele, travada neste tema. Acompanhe ele falando e corrija ao vivo; as gravações avaliadas dele aparecem nas outras partes.</p>
+                <Backstage title="role-play ao vivo">
+                  <p className="text-xs text-slate-600">Cada fala dele no role play aparece aqui sozinha em segundos, sem recarregar. Corrija ao vivo.</p>
+                  {acts.filter((a) => a.type === "roleplay").slice(0, 6).map((a) => (
+                    <p key={a.id} className="text-xs text-slate-700">🎭 <b>Ele disse:</b> {String(a.detail || "").replace(/^Student said: /, "")}</p>
+                  ))}
+                  {acts.filter((a) => a.type === "roleplay").length === 0 && (
+                    <p className="text-xs font-bold text-slate-400">⏳ Ele ainda não falou no role play desta aula.</p>
+                  )}
                 </Backstage>
               </div>
             )}
@@ -534,7 +571,7 @@ export default function TeacherClassroom({
                     ? "As frases de shadowing são geradas na tela dele a partir desta lição — ouça ele repetindo e corrija o ritmo ao vivo."
                     : "A fila de revisão do dia aparece na tela dele com os chunks e correções anteriores — acompanhe ele recuperando de memória."}
                 </p>
-                {subs.filter((s) => s.kind === (studioMode === "shadowing" ? "shadow" : "review")).slice(0, 3).map((s) => (
+                {(student.submissions || []).filter((s) => s.kind === (studioMode === "shadowing" ? "shadow" : "review")).slice(0, 3).map((s) => (
                   <StudentAnswer key={s.id} reply={reply} sub={s} />
                 ))}
               </Backstage>
