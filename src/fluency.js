@@ -123,7 +123,9 @@ export const normalizeReviewItems = (student, now = new Date()) => {
       lessonId: sub.lessonId || null, createdDay: today
     }));
   });
-  return items.slice(0, 100);
+  // Cap aligned with the save path (300): the old 100 here silently
+  // DELETED review items 101+ whenever a graded review was saved.
+  return items.slice(0, 300);
 };
 
 export const dueReviewItems = (student, now = new Date()) => {

@@ -659,7 +659,13 @@ const convertAudioBlobToUniversalWav = async (audioBlob) => {
     if (!AudioCtx) return audioBlob;
     const arrBuf = await audioBlob.arrayBuffer();
     const ctx = new AudioCtx();
-    const decoded = await ctx.decodeAudioData(arrBuf);
+    let decoded;
+    try {
+      decoded = await ctx.decodeAudioData(arrBuf);
+    } catch (e) {
+      try { await ctx.close(); } catch (err) {}
+      throw e;
+    }
     const targetRate = 16000;
     const offlineLen = Math.max(1, Math.ceil(decoded.duration * targetRate));
     const offlineCtx = new OfflineAudioContext(1, offlineLen, targetRate);
@@ -1027,7 +1033,7 @@ Return ONLY valid JSON with keys:
 
     const res = await geminiGenerateWithRetry("gemini-3.5-flash-lite", {
           contents: [{ parts: [{ text: prompt }] }],
-          generationConfig: { maxOutputTokens: 300, responseMimeType: "application/json" }
+          generationConfig: { maxOutputTokens: 1200, responseMimeType: "application/json" }
         });
     if (!res || !res.ok) throw new Error("Draft API error");
     const data = await res.json();
@@ -8042,7 +8048,23 @@ const SpeakingRecorderCard = ({
     return `${m}:${s}`;
   };
 
+  const startingRef = useRef(false);
+  const generationRef = useRef(0);
   useEffect(() => {
+    // Switching question/lesson mid-recording must STOP the recorder:
+    // otherwise the audio recorded for the previous prompt was attached
+    // to the new one (and the mic kept running).
+    generationRef.current += 1;
+    if (timerRef.current) clearInterval(timerRef.current);
+    try {
+      const mr = mediaRecorderRef.current;
+      if (mr && mr.state !== "inactive") { mr.onstop = null; mr.stop(); }
+    } catch (e) {}
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((t) => t.stop());
+      streamRef.current = null;
+    }
+    setIsRecording(false);
     setSubmittedResult(null);
     setEvalError(null);
     setRecordedUrl(null);
@@ -8063,9 +8085,18 @@ const SpeakingRecorderCard = ({
   }, []);
 
   const handleStartRecording = async () => {
-    if (isEvaluating || isRecording) return;
+    // Synchronous guard: state only flips after getUserMedia resolves,
+    // so a double-tap opened two streams/recorders and leaked one mic.
+    if (isEvaluating || isRecording || startingRef.current) return;
+    startingRef.current = true;
+    const gen = generationRef.current;
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      if (gen !== generationRef.current) {
+        stream.getTracks().forEach((t) => t.stop());
+        startingRef.current = false;
+        return;
+      }
       streamRef.current = stream;
       const mr = new MediaRecorder(stream);
       chunksRef.current = [];
@@ -8073,6 +8104,10 @@ const SpeakingRecorderCard = ({
         if (e.data && e.data.size > 0) chunksRef.current.push(e.data);
       };
       mr.onstop = () => {
+        if (gen !== generationRef.current) {
+          stream.getTracks().forEach((t) => t.stop());
+          return;
+        }
         const blob = new Blob(chunksRef.current, { type: mr.mimeType || "audio/webm" });
         setRecordedBlob(blob);
         setRecordedUrl((prev) => {
@@ -8085,6 +8120,7 @@ const SpeakingRecorderCard = ({
       };
       mediaRecorderRef.current = mr;
       mr.start();
+      startingRef.current = false;
       setIsRecording(true);
       setEvalError(null);
       setRecordedUrl(null);
@@ -8101,6 +8137,7 @@ const SpeakingRecorderCard = ({
         });
       }, 1000);
     } catch (err) {
+      startingRef.current = false;
       setIsRecording(false);
       setEvalError("Microphone blocked 🎙️ Allow microphone access for this site in your browser settings, then tap Record again.");
     }
@@ -8115,7 +8152,8 @@ const SpeakingRecorderCard = ({
   };
 
   const handleSendToTeacher = async () => {
-    if (!recordedBlob) return;
+    if (!recordedBlob || isEvaluating) return;
+    const gen = generationRef.current;
     setIsEvaluating(true);
     let audioDataUrl = null;
     let universalWavUrl = recordedUrl;
@@ -8184,9 +8222,13 @@ const SpeakingRecorderCard = ({
       onSaveSubmission(submissionEntry);
     }
     if (onGraded) onGraded(submissionEntry);
-    setSubmittedResult(submissionEntry);
-    setRecordedUrl(null);
-    setRecordedBlob(null);
+    // Prompt may have changed while grading: the answer is saved under
+    // its own prompt, but must not paint its result on the new card.
+    if (gen === generationRef.current) {
+      setSubmittedResult(submissionEntry);
+      setRecordedUrl(null);
+      setRecordedBlob(null);
+    }
   };
 
   return (
@@ -8294,7 +8336,7 @@ const SpeakingRecorderCard = ({
               />
             </div>
             <p className="text-[11px] font-bold text-slate-500">
-              {recordSeconds >= 50
+              {recordSeconds >= maxRecordSeconds - 10
                 ? "Almost there — wrap up your idea! 🎯"
                 : maxRecordSeconds > 60 ? "Aim for 1–2 minutes — this prompt asks for a longer answer." : "Aim for 30–60 seconds. Short and clear wins!"}
             </p>
@@ -8855,7 +8897,6 @@ export default function App() {
     </div>
   );
   const [selectedStudentId, setSelectedStudentId] = useState(null);
-  const [customGeminiKey, setCustomGeminiKey] = useState("");
   const [cloudSyncStatus, setCloudSyncStatus] = useState("connecting");
 
   const [selectedLevelFilter, setSelectedLevelFilter] = useState("A1");
@@ -8881,6 +8922,8 @@ export default function App() {
   const [isRoleplayRecording, setIsRoleplayRecording] = useState(false);
   const [isRoleplayThinking, setIsRoleplayThinking] = useState(false);
   const roleplayRecorderRef = useRef(null);
+  const roleplayStartingRef = useRef(false);
+  const roleplayStreamRef = useRef(null);
   const roleplayChunksRef = useRef([]);
 
   // 15-Second Speed Challenge States
@@ -8911,6 +8954,7 @@ export default function App() {
   const teacherNoteTextRef = useRef("");
   const setTeacherNoteText = (v) => { teacherNoteTextRef.current = v; setTeacherNoteTextState(v); };
   const teacherRecorderRef = useRef(null);
+  const teacherStartingRef = useRef(false);
   const teacherChunksRef = useRef([]);
 
   const [replyingActivityId, setReplyingActivityId] = useState(null);
@@ -8985,6 +9029,17 @@ export default function App() {
   // Speaking Studio follows the current lesson: a new lesson means a fresh
   // role-play conversation and speed prompts from that lesson.
   useEffect(() => {
+    // Lesson switch mid-turn: stop the recorder so the old lesson's
+    // turn is not appended to the new lesson's conversation.
+    try {
+      const mr = roleplayRecorderRef.current;
+      if (mr && mr.state !== "inactive") { mr.onstop = null; mr.stop(); }
+    } catch (e) {}
+    if (roleplayStreamRef.current) {
+      roleplayStreamRef.current.getTracks().forEach((t) => t.stop());
+      roleplayStreamRef.current = null;
+    }
+    setIsRoleplayRecording(false);
     setRoleplayHistory([]);
     setSpeedPromptIdx(0);
     setSelectedWarmupIdx(0);
@@ -9169,8 +9224,8 @@ export default function App() {
             settingsFetchedRef.current = true;
             const settingsRes = await firestoreFetch(FIRESTORE_ADMIN_URL);
             if (settingsRes.ok && isMounted) {
-              const parsedSettings = fromFirestoreDocument(await settingsRes.json());
-              if (parsedSettings.geminiApiKey) setCustomGeminiKey(parsedSettings.geminiApiKey);
+              // Key stays server-side: never copy it into browser state.
+              await settingsRes.json().catch(() => null);
             }
           }
           // Paginate: pageSize=100 alone hid student #101+ from the teacher.
@@ -10060,7 +10115,16 @@ export default function App() {
         let nextReviewItems = existingReview;
         if (newMistake.length > 0) {
           const corr = newMistake[0].corrected;
-          if (!existingReview.some((i) => i.corrected.trim().toLowerCase() === corr.trim().toLowerCase())) {
+          const sameItem = existingReview.find((i) => i.corrected.trim().toLowerCase() === corr.trim().toLowerCase());
+          if (sameItem && sameItem.mastered) {
+            // Same error again after mastery: reactivate the SRS item
+            // instead of ignoring it forever.
+            const today = dayKeyOf();
+            nextReviewItems = existingReview.map((i) => i === sameItem
+              ? { ...i, mastered: false, stage: 0, intervalDays: SRS_INTERVALS[0],
+                  dueDay: addDays(today, SRS_INTERVALS[0]), lastResult: null }
+              : i);
+          } else if (!sameItem) {
             const today = dayKeyOf();
             nextReviewItems = [
               {
@@ -10080,7 +10144,7 @@ export default function App() {
                 lastScore: null
               },
               ...existingReview
-            ].slice(0, 100);
+            ].slice(0, 300);
           }
         }
 
@@ -10296,11 +10360,13 @@ export default function App() {
 
   // Live AI Role-Play Voice Turn
   const handleStartRoleplayTurn = async () => {
-    if (isRoleplayRecording || isRoleplayThinking) return;
+    if (isRoleplayRecording || isRoleplayThinking || roleplayStartingRef.current) return;
+    roleplayStartingRef.current = true;
     const lessonAtStart = currentLesson;
     const studentAtStart = activeStudent;
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      roleplayStreamRef.current = stream;
       const mr = new MediaRecorder(stream);
       roleplayChunksRef.current = [];
       mr.ondataavailable = (e) => {
@@ -10352,6 +10418,7 @@ export default function App() {
       };
       roleplayRecorderRef.current = mr;
       mr.start();
+      roleplayStartingRef.current = false;
       setIsRoleplayRecording(true);
       // 60s cap on student role-play turns too (focused answers, lower cost).
       setTimeout(() => {
@@ -10361,6 +10428,7 @@ export default function App() {
         }
       }, 60000);
     } catch (e) {
+      roleplayStartingRef.current = false;
       setIsRoleplayRecording(false);
       setSaveToast("🎙️ Microphone blocked — allow microphone access for this site in your browser settings, then try again.");
     }
@@ -10375,7 +10443,11 @@ export default function App() {
 
   // Teacher Bruno Voice Feedback Recorder
   const handleStartTeacherReply = async (subId, targetStudentId = activeStudent.id) => {
-    if (isTeacherRecording || isTeacherActivityRecording) return;
+    if (isTeacherRecording || isTeacherActivityRecording || teacherStartingRef.current) return;
+    teacherStartingRef.current = true;
+    // Capture the note NOW: the shared note field must not let a note
+    // typed on another card ride along with this audio.
+    const noteAtStart = teacherNoteTextRef.current.trim();
     setReplyingSubId(subId);
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -10390,7 +10462,15 @@ export default function App() {
         const base64Audio = await blobToBase64(wavBlob);
         const dataUrl = `data:audio/wav;base64,${base64Audio}`;
         stream.getTracks().forEach((t) => t.stop());
-
+        // Student may have re-recorded while Bruno recorded: the old
+        // subId is gone. Never claim success / push for a lost reply.
+        const targetNow = studentsRef.current.find((x) => x.id === targetStudentId);
+        if (!targetNow || !(targetNow.submissions || []).some((x) => x.id === subId)) {
+          setSaveToast("⚠️ O aluno regravou essa resposta — seu áudio não foi anexado. Abra a nova gravação e responda nela.");
+          setTimeout(() => setSaveToast(null), 6000);
+          setReplyingSubId(null);
+          return;
+        }
         setStudents((prev) =>
           prev.map((stu) => {
             if (stu.id !== targetStudentId) return stu;
@@ -10401,7 +10481,7 @@ export default function App() {
                     awaitingTeacherReply: false,
                     teacherFeedback: {
                       audioDataUrl: dataUrl,
-                      note: teacherNoteTextRef.current.trim() || sub.teacherFeedback?.note || "Listen to Teacher Bruno's pronunciation & grammar tip!",
+                      note: noteAtStart || sub.teacherFeedback?.note || "Listen to Teacher Bruno's pronunciation & grammar tip!",
                       sentAt: new Date().toLocaleDateString(),
                       sentAtISO: new Date().toISOString(),
                       seenByStudent: false
@@ -10423,6 +10503,7 @@ export default function App() {
       };
       teacherRecorderRef.current = mr;
       mr.start();
+      teacherStartingRef.current = false;
       setIsTeacherRecording(true);
       // 120s cap: longer WAV replies exceed the 16-chunk save limit
       // and the feedback silently failed to persist.
@@ -10433,6 +10514,7 @@ export default function App() {
         }
       }, 120000);
     } catch (e) {
+      teacherStartingRef.current = false;
       setIsTeacherRecording(false);
       setReplyingSubId(null);
       setSaveToast("🎙️ Microfone bloqueado — permita o acesso ao microfone nas configurações do navegador e tente de novo.");
@@ -10449,6 +10531,12 @@ export default function App() {
   // Quick verdict / text-only feedback from Área do Professor (same
   // teacherFeedback the student already sees, with push).
   const sendTeacherTextFeedback = (subId, targetStudentId, note) => {
+    const targetNow = studentsRef.current.find((x) => x.id === targetStudentId);
+    if (!targetNow || !(targetNow.submissions || []).some((x) => x.id === subId)) {
+      setSaveToast("⚠️ O aluno regravou essa resposta — responda na nova gravação.");
+      setTimeout(() => setSaveToast(null), 6000);
+      return;
+    }
     setStudents((prev) => prev.map((stu) => {
       if (stu.id !== targetStudentId) return stu;
       const updatedStu = { ...stu, submissions: (stu.submissions || []).map((sub) =>
@@ -10469,7 +10557,9 @@ export default function App() {
 
   // Teacher Bruno Voice Feedback Recorder for Any Question / Activity (Quiz, Draft, Roleplay)
   const handleStartTeacherActivityReply = async (activityId, targetStudentId = activeStudent.id) => {
-    if (isTeacherRecording || isTeacherActivityRecording) return;
+    if (isTeacherRecording || isTeacherActivityRecording || teacherStartingRef.current) return;
+    teacherStartingRef.current = true;
+    const noteAtStart = teacherActivityNoteTextRef.current.trim();
     setReplyingActivityId(activityId);
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
@@ -10495,7 +10585,7 @@ export default function App() {
                     teacherFeedback: {
                       audioDataUrl: dataUrl,
                       note:
-                        teacherActivityNoteTextRef.current.trim() ||
+                        noteAtStart ||
                         act.teacherFeedback?.note ||
                         "Ouça o áudio do Teacher Bruno com dicas de melhoria para esta questão!",
                       sentAt: new Date().toLocaleDateString(),
@@ -10519,6 +10609,7 @@ export default function App() {
       };
       teacherActivityRecorderRef.current = mr;
       mr.start();
+      teacherStartingRef.current = false;
       setIsTeacherActivityRecording(true);
       setTimeout(() => {
         if (teacherActivityRecorderRef.current === mr && mr.state !== "inactive") {
@@ -10527,6 +10618,7 @@ export default function App() {
         }
       }, 120000);
     } catch (e) {
+      teacherStartingRef.current = false;
       setIsTeacherActivityRecording(false);
       setReplyingActivityId(null);
       setSaveToast("🎙️ Microfone bloqueado — permita o acesso ao microfone nas configurações do navegador e tente de novo.");
@@ -10757,7 +10849,7 @@ export default function App() {
     setStudents([]);
     setSelectedStudentId(null);
     settingsFetchedRef.current = false;
-    setCustomGeminiKey("");
+    setNewGeminiKeyDraft("");
     setLoginStudentName("");
     setLoginStudentPin("");
     setLoginTeacherPassword("");
@@ -11256,7 +11348,7 @@ export default function App() {
             {authSession === "teacher" && (
               <button
                 onClick={() => {
-                  setNewGeminiKeyDraft(customGeminiKey || "");
+                  setNewGeminiKeyDraft("");
                   setShowChangePassModal(true);
                 }}
                 className="inline-flex items-center gap-1 px-2.5 sm:px-3 py-1.5 rounded-xl bg-[#0E234B]/90 hover:bg-[#0A1B3A] text-[11px] sm:text-xs font-bold text-[#FFC72C] border border-white/20 transition-colors"
@@ -11788,6 +11880,14 @@ export default function App() {
                                       setTimeout(() => setSaveToast(null), 5000);
                                       return;
                                     }
+                                    const normEditName = (n) => String(n || "").normalize("NFD")
+                                      .replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+                                    if (students.some((x) => x.id !== stu.id &&
+                                        normEditName(x.name) === normEditName(editStudentDraft.name))) {
+                                      setSaveToast("⚠️ Já existe um aluno com esse nome — o login por nome ficaria ambíguo.");
+                                      setTimeout(() => setSaveToast(null), 5000);
+                                      return;
+                                    }
                                     setStudents((prev) =>
                                       prev.map((item) => {
                                         if (item.id !== stu.id) return item;
@@ -11796,8 +11896,8 @@ export default function App() {
                                           name: editStudentDraft.name.trim(),
                                           level: editStudentDraft.level,
                                           pin: String(editStudentDraft.pin).trim(),
-                                          xp: Number(editStudentDraft.xp) || 0,
-                                          streak: Number(editStudentDraft.streak) || 1
+                                          xp: Math.max(0, Number(editStudentDraft.xp) || 0),
+                                          streak: Math.max(0, Number(editStudentDraft.streak) || 0)
                                         };
                                         persistStudentToCloud(updated);
                                         return updated;
@@ -13726,7 +13826,9 @@ export default function App() {
 
                           <button
                             type="button"
+                            disabled={isRoleplayRecording || isRoleplayThinking}
                             onClick={() => {
+                              if (isRoleplayRecording || isRoleplayThinking) return;
                               const sc = buildLessonRoleplayScenario(currentLesson);
                               setRoleplayHistory([
                                 { speaker: sc.partnerRole, text: sc.openingLine, isStudent: false }
@@ -14430,6 +14532,7 @@ export default function App() {
                   <p className="text-[11px] font-bold text-slate-400">{q.pt}</p>
                   <input
                     type="text"
+                    maxLength={600}
                     value={profileDraft[q.id] || ""}
                     onChange={(e) => setProfileDraft((d) => ({ ...d, [q.id]: e.target.value }))}
                     placeholder={q.placeholder}
@@ -14752,7 +14855,7 @@ export default function App() {
             </div>
             <div className="flex justify-end gap-2 pt-2">
               <button
-                onClick={() => setShowChangePassModal(false)}
+                onClick={() => { setNewGeminiKeyDraft(""); setShowChangePassModal(false); }}
                 className="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold"
               >
                 Cancel
@@ -14765,8 +14868,8 @@ export default function App() {
                     setTimeout(() => setSaveToast(null), 5000);
                     return;
                   }
-                  setCustomGeminiKey(cleanKey);
                   saveAdminSettingsToCloud(cleanKey);
+                  setNewGeminiKeyDraft("");
                   setShowChangePassModal(false);
                 }}
                 className="px-5 py-2 rounded-xl bg-[#0E234B] text-[#FFC72C] text-xs font-extrabold"

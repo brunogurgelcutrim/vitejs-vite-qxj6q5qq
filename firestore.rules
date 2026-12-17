@@ -136,6 +136,7 @@ service cloud.firestore {
     // Aulas experimentais (panfleto): criar sem login (validado), ler só Bruno
     match /tb_trial_signups/{docId} {
       allow create: if request.resource.data.keys().hasOnly(['id','nome','idade','respNome','respTel','slot','status','origem','criadoEm','moradorSpazio'])
+        && request.resource.data.id == docId
         && textoValido(request.resource.data.nome,120) && request.resource.data.nome.size()>=3
         && request.resource.data.idade is int && request.resource.data.idade>=5 && request.resource.data.idade<=8
         && textoValido(request.resource.data.respNome,120) && request.resource.data.respNome.size()>=3
@@ -149,7 +150,8 @@ service cloud.firestore {
              && request.resource.data.moradorSpazio == true))
         && request.resource.data.status=='novo'
         && request.resource.data.origem=='panfleto-experimental'
-        && textoValido(request.resource.data.criadoEm,40);
+        && textoValido(request.resource.data.criadoEm,40)
+        && request.resource.data.criadoEm.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}T.*');
       allow read, update, delete: if isBruno();
     }
     // Configurações da gestão (chave Pix): somente Bruno
@@ -160,6 +162,7 @@ service cloud.firestore {
     // nenhum dado pessoal), escrita somente Bruno com validação de formato.
     match /tb_public_vagas/{turmaId} {
       allow read: if true;
+      allow delete: if isBruno();
       allow write: if isBruno()
         && request.resource.data.keys().hasOnly(['turmaId','local','turma','ocupadas','capacidade','atualizadoEm'])
         && request.resource.data.turmaId == turmaId
@@ -177,6 +180,7 @@ service cloud.firestore {
     match /tb_public_contratos/{token} {
       allow get: if true;
       allow list: if isBruno();
+      allow delete: if isBruno(); // revogar link de assinatura
       // Depois de assinar, a página pública marca status='assinado'
       // (só esse campo, e só se a assinatura realmente existe).
       allow update: if request.resource.data.diff(resource.data)

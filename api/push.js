@@ -7436,7 +7436,10 @@ async function readPushJsonBody(req) {
   // its getter parses JSON and throws on malformed input (500/502).
   if (req && typeof req[Symbol.asyncIterator] === "function") {
     let raw = "";
-    for await (const chunk of req) raw += chunk;
+    for await (const chunk of req) {
+      raw += chunk;
+      if (raw.length > 65536) return "{\"error\":\"too-large\"}";
+    }
     if (raw) return raw;
   }
   if (req.body !== undefined && req.body !== null && req.body !== "") return req.body;
@@ -7483,7 +7486,7 @@ async function handler(req, res) {
     );
     return res.status(200).json({ ok: true });
   } catch (e) {
-    return res.status(502).json({ error: String(e && e.message || e), status: e.statusCode || null });
+    return res.status(502).json({ error: "push-failed", status: e.statusCode || null });
   }
 }
 /*! Bundled license information:

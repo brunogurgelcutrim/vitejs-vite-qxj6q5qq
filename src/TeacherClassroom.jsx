@@ -81,12 +81,14 @@ function StudentAnswer({ sub, emptyText, reply }) {
           <p className="text-[11px] font-black text-[#0E234B]">👨‍🏫 Responder ao aluno aqui mesmo:</p>
           <div className="flex flex-wrap gap-2">
             <button type="button" onClick={() => {
-                const tip = (reply.replyingSubId === sub.id ? reply.noteText : "").trim();
+                const tipRaw = (reply.replyingSubId === sub.id ? reply.noteText : "").trim();
+                const tip = tipRaw.startsWith("✍️ Escreva a dica") ? "" : tipRaw;
                 reply.onQuickVerdict(sub.id, tip ? `👏 Mandou bem! Great job! ${tip}` : "👏 Mandou bem! Great job!");
               }}
               className="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold hover:bg-emerald-700">👏 Mandou bem</button>
             <button type="button" onClick={() => {
-                const tip = (reply.replyingSubId === sub.id ? reply.noteText : "").trim();
+                const tipRaw = (reply.replyingSubId === sub.id ? reply.noteText : "").trim();
+                const tip = tipRaw.startsWith("✍️ Escreva a dica") ? "" : tipRaw;
                 reply.onQuickVerdict(sub.id, tip ? `💪 Quase lá! ${tip}` : "💪 Quase lá! Ouve a correção e tenta de novo.");
               }}
               className="px-3 py-1.5 rounded-xl bg-amber-500 text-white text-xs font-extrabold hover:bg-amber-600">💪 Quase lá</button>
@@ -94,7 +96,7 @@ function StudentAnswer({ sub, emptyText, reply }) {
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
             <input type="text"
               value={reply.replyingSubId === sub.id ? reply.noteText : ""}
-              onChange={(e) => { if (reply.replyingSubId !== sub.id) reply.setNoteText(""); reply.setReplyingSubId(sub.id); reply.setNoteText(e.target.value); }}
+              onChange={(e) => { if (reply.isRecording) return; if (reply.replyingSubId !== sub.id) reply.setNoteText(""); reply.setReplyingSubId(sub.id); reply.setNoteText(e.target.value); }}
               placeholder="Escreva uma dica (opcional) e grave o áudio..."
               className="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white" />
             {recording ? (
@@ -107,8 +109,8 @@ function StudentAnswer({ sub, emptyText, reply }) {
             )}
             <button type="button"
               onClick={() => { const t=(reply.replyingSubId===sub.id?reply.noteText:"").trim();
-                if(t) reply.onQuickVerdict(sub.id, t);
-                else reply.setNoteText("✍️ Escreva a dica aqui primeiro…"); }}
+                if(t && !t.startsWith("✍️ Escreva a dica")) reply.onQuickVerdict(sub.id, t);
+                else { reply.setReplyingSubId(sub.id); reply.setNoteText("✍️ Escreva a dica aqui primeiro…"); } }}
               className="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold">Enviar só texto</button>
           </div>
         </div>

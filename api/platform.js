@@ -505,10 +505,87 @@ const platformHandler = async (req, res) => {
       });
       // Bounded collections: an unbounded save could bloat the student
       // doc past Firestore's 1MiB limit and break every future save.
-      if (Array.isArray(fields.submissions)) fields.submissions = fields.submissions.slice(-400);
-      if (Array.isArray(fields.activityLog)) fields.activityLog = fields.activityLog.slice(-600);
-      if (Array.isArray(fields.mistakeBank)) fields.mistakeBank = fields.mistakeBank.slice(-300);
-      if (Array.isArray(fields.reviewItems)) fields.reviewItems = fields.reviewItems.slice(-600);
+      // All four collections are NEWEST-FIRST in the client ([new, ...old]),
+      // so the cap keeps slice(0, N) — slice(-N) kept the OLDEST items and
+      // silently dropped the student's newest answers (round-7 audit).
+      if (Array.isArray(fields.submissions)) fields.submissions = fields.submissions.slice(0, 400);
+      if (Array.isArray(fields.activityLog)) fields.activityLog = fields.activityLog.slice(0, 600);
+      if (Array.isArray(fields.mistakeBank)) fields.mistakeBank = fields.mistakeBank.slice(0, 300);
+      if (Array.isArray(fields.reviewItems)) fields.reviewItems = fields.reviewItems.slice(0, 600);
+      // Cap string sizes inside items too: count caps alone still let one
+      // item carry a multi-MB string and break every future save. Teacher
+      // feedback audio (server-restored above) is exempt.
+      const capDeep = (v, depth = 0, key = "") => {
+        if (typeof v === "string")
+          return key === "audioDataUrl" ? v : v.slice(0, 6000);
+        if (Array.isArray(v))
+          return depth >= 4 ? [] : v.slice(0, 60).map((x) => capDeep(x, depth + 1));
+        if (v && typeof v === "object") {
+          if (depth >= 4) return {};
+          const out = {};
+          Object.entries(v).slice(0, 60).forEach(([k, val]) => {
+            out[String(k).slice(0, 80)] = capDeep(val, depth + 1, k);
+          });
+          return out;
+        }
+        return v;
+      };
+      ["submissions", "activityLog", "mistakeBank", "reviewItems"].forEach((k) => {
+        if (Array.isArray(fields[k]))
+          fields[k] = fields[k].map((item) => {
+            const capped = capDeep(item);
+            // Inline student audio belongs in chunk docs, not the student
+            // doc; a huge inline copy would bloat it past 1MiB.
+            if (capped && typeof capped.audioDataUrl === "string" &&
+                capped.audioDataUrl.length > 200000) delete capped.audioDataUrl;
+            return capped;
+          });
+      });
+      // Other writable fields get shape/size caps for the same reason.
+      if ("lessonGrades" in fields) {
+        if (!fields.lessonGrades || typeof fields.lessonGrades !== "object" || Array.isArray(fields.lessonGrades))
+          delete fields.lessonGrades;
+        else {
+          const grades = {};
+          Object.entries(fields.lessonGrades).slice(0, 150).forEach(([k, v]) => {
+            const g = num(v);
+            if (g !== null && String(k).length <= 40)
+              grades[k] = Math.max(0, Math.min(100, g));
+          });
+          fields.lessonGrades = grades;
+        }
+      }
+      if ("completedLessons" in fields && Array.isArray(fields.completedLessons))
+        fields.completedLessons = fields.completedLessons
+          .filter((x) => typeof x === "string" && x.length <= 40).slice(0, 200);
+      ["personalQuestions", "shadowSentences"].forEach((k) => {
+        if (!(k in fields)) return;
+        if (!fields[k] || typeof fields[k] !== "object" || Array.isArray(fields[k])) {
+          delete fields[k]; return;
+        }
+        const out = {};
+        Object.entries(fields[k]).slice(0, 120).forEach(([lessonId, val]) => {
+          if (String(lessonId).length > 40) return;
+          const capped = capDeep(val);
+          if (JSON.stringify(capped).length <= 20000) out[lessonId] = capped;
+        });
+        fields[k] = out;
+      });
+      if ("livePresence" in fields) {
+        const lp = fields.livePresence;
+        fields.livePresence = lp && typeof lp === "object" && !Array.isArray(lp)
+          ? { lessonId: String(lp.lessonId || "").slice(0, 40),
+              part: String(lp.part || "").slice(0, 40),
+              studioMode: lp.studioMode == null ? null : String(lp.studioMode).slice(0, 40),
+              at: String(lp.at || "").slice(0, 40) }
+          : null;
+      }
+      ["activeLessonId", "dailyGoalDay", "profileUpdatedAt", "lastPracticeDay",
+       "lastActivityAt", "weekKey"].forEach((k) => {
+        if (k in fields && fields[k] != null)
+          fields[k] = String(fields[k]).slice(0, 60);
+      });
+      if ("chunkSeedV1" in fields) fields.chunkSeedV1 = fields.chunkSeedV1 === true;
       if ("pushSubscription" in fields && fields.pushSubscription !== null &&
           !validPushSubscription(fields.pushSubscription))
         delete fields.pushSubscription;
