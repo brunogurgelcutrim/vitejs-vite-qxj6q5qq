@@ -146,13 +146,21 @@ function nameMatches(storedName, typedName) {
   );
 }
 async function listStudents() {
-  const res = await fsFetch(`/tb_students?pageSize=100`);
-  if (!res.ok) throw new Error(`students read ${res.status}`);
-  const data = await res.json();
-  return (data.documents || []).map((doc) => {
-    const parsed = fromFsDoc(doc);
-    return { ...parsed, id: parsed.id || doc.name.split("/").pop(), _updateTime: doc.updateTime || null };
-  });
+  // Paginate: pageSize=100 alone would make student #101 unable to log in.
+  const out = [];
+  let pageToken = "";
+  for (let page = 0; page < 20; page++) {
+    const res = await fsFetch(`/tb_students?pageSize=100${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ""}`);
+    if (!res.ok) throw new Error(`students read ${res.status}`);
+    const data = await res.json();
+    (data.documents || []).forEach((doc) => {
+      const parsed = fromFsDoc(doc);
+      out.push({ ...parsed, id: parsed.id || doc.name.split("/").pop(), _updateTime: doc.updateTime || null });
+    });
+    pageToken = data.nextPageToken || "";
+    if (!pageToken) break;
+  }
+  return out;
 }
 const publicStudent = (s) => {
   if (!s) return s;
@@ -162,7 +170,8 @@ const publicStudent = (s) => {
 const leagueOf = (students) =>
   students.map((s) => ({
     id: s.id,
-    name: s.name,
+    // First name only: the league never needs classmates' full names.
+    name: String(s.name || "Student").trim().split(/\s+/)[0],
     xp: Number(s.xp) || 0,
     weekKey: s.weekKey || null,
     weeklyXp: Number(s.weeklyXp) || 0,
@@ -455,6 +464,10 @@ const platformHandler = async (req, res) => {
         const doc = fromFsDoc(await r.json());
         return res.status(200).json({ audioDataUrl: doc.audioDataUrl || null });
       }
+      // Firestore docs cap at 1MiB: reject oversized audio with a clear
+      // 413 instead of an opaque 502 from the database.
+      if (typeof body.audioDataUrl !== "string" || body.audioDataUrl.length > 900000)
+        return res.status(413).json({ error: "audio-too-large" });
       const r = await fsFetch(path, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
@@ -515,6 +528,17 @@ const platformHandler = async (req, res) => {
       if (!GEMINI_MODELS.has(model)) return res.status(400).json({ error: "model" });
       const key = await geminiKey();
       if (!key) return res.status(503).json({ error: "missing-key" });
+      // Cost guard: text models get a hard output cap server-side (the
+      // client asks <=1500); TTS audio payloads are left untouched.
+      const payload = body.payload && typeof body.payload === "object" ? { ...body.payload } : {};
+      if (!/-tts$/.test(model)) {
+        const gc = payload.generationConfig && typeof payload.generationConfig === "object"
+          ? { ...payload.generationConfig } : {};
+        const want = Number(gc.maxOutputTokens);
+        gc.maxOutputTokens = Number.isFinite(want) && want > 0 ? Math.min(want, 2000) : 2000;
+        payload.generationConfig = gc;
+      }
+      body.payload = payload;
       const r = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`,
         {

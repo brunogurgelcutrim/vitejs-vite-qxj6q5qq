@@ -13208,7 +13208,7 @@ export default function App() {
                   </div>
 
                   <ListeningPlayer
-                    key={currentLesson.id}
+                    key={`${currentLesson.id}-${selectedVoice}`}
                     script={currentLesson.listeningScript}
                     loadAudio={() => fetchGeminiTtsUrl(currentLesson.listeningScript, selectedVoice)}
                   />

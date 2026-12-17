@@ -142,10 +142,23 @@ export default function ListeningPlayer({ script, loadAudio }) {
       audio.onpause = () => setPlaying(false);
       audio.onended = () => { setPlaying(false); shadowEndRef.current = null; };
       audioRef.current = audio;
-      const analysis = await analyzeAudio(url, sentences);
-      setPeaks(analysis.peaks);
-      setBoundaries(analysis.boundaries);
-      setDuration(analysis.duration);
+      try {
+        const analysis = await analyzeAudio(url, sentences);
+        setPeaks(analysis.peaks);
+        setBoundaries(analysis.boundaries);
+        setDuration(analysis.duration);
+      } catch (e) {
+        // Waveform analysis is decoration: if decoding fails the audio
+        // itself must still play (duration from metadata), never stick
+        // on "error" with a cached URL that blocks every retry.
+        await new Promise((resolve) => {
+          if (isFinite(audio.duration) && audio.duration > 0) return resolve();
+          audio.onloadedmetadata = () => resolve();
+          setTimeout(resolve, 1500);
+        });
+        if (isFinite(audio.duration)) setDuration(audio.duration);
+      }
+      setErrorMsg("");
       setStatus("ready");
       return true;
     } catch (e) {

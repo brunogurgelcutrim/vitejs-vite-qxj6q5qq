@@ -224,7 +224,16 @@ export default function TeacherClassroom({
     const set = new Set(completed); set.add(lesson.id);
     update({ completedLessons: Array.from(set) }, `✅ "${lesson.title}" marcada como concluída`);
   };
-  const bonusXp = (n) => update({ xp: (student.xp || 0) + n }, `⭐ +${n} XP para ${student.name}`);
+  const bonusXp = (n) => {
+    // Bonus counts in the weekly league too (same Mon-Sun Fortaleza week),
+    // without faking a practice day/streak for the student.
+    const wk = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Fortaleza", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+    const noon = new Date(`${wk}T12:00:00Z`); noon.setUTCDate(noon.getUTCDate() - ((noon.getUTCDay() + 6) % 7));
+    const weekKey = noon.toISOString().slice(0, 10);
+    update({ xp: (student.xp || 0) + n, weekKey,
+      weeklyXp: (student.weekKey === weekKey ? Number(student.weeklyXp) || 0 : 0) + n },
+      `⭐ +${n} XP para ${student.name}`);
+  };
   const saveNote = () => {
     if (!note.trim()) return;
     const entry = { id: `note-${Date.now()}`, lessonId: lesson.id, lessonTitle: lesson.title, text: note.trim(), createdAt: new Date().toISOString() };
@@ -585,7 +594,7 @@ export default function TeacherClassroom({
             )}
             {studioMode === "speed" && (
               <div className="space-y-3">
-                {[...(lesson.warmupQuestions || []), lesson.speakingPrompt].filter(Boolean).map((q, i) => (
+                {(lesson.warmupQuestions || []).filter(Boolean).map((q, i) => (
                   <div key={i} className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
                     <p className="text-sm font-bold text-slate-800">⚡ "Quick! {q}"</p>
                     {subFor(subs, `Quick! ${q}`, null) && (
