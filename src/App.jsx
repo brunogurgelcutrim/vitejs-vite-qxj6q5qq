@@ -8762,9 +8762,10 @@ export default function App() {
   const [installPrompt, setInstallPrompt] = useState(
     () => (typeof window !== "undefined" ? window.__tbInstallPrompt || null : null)
   );
-  const [installDismissed, setInstallDismissed] = useState(() => {
-    try { return localStorage.getItem("tb-install-dismissed") === "1"; } catch (e) { return false; }
-  });
+  // Bruno: Install App must ALWAYS show (unless already installed).
+  // "Not now" hides the banner for this session only — never permanently.
+  const [installDismissed, setInstallDismissed] = useState(false);
+  useEffect(() => { try { localStorage.removeItem("tb-install-dismissed"); } catch (e) {} }, []);
   const [showInstallHelp, setShowInstallHelp] = useState(false);
   const [appInstalled, setAppInstalled] = useState(false);
   const isStandaloneApp =
@@ -10637,7 +10638,7 @@ export default function App() {
               <button
                 type="button"
                 onClick={handleInstallClick}
-                className="px-3.5 py-2 rounded-full bg-[#FFC72C] text-[#0E234B] text-xs font-black shadow-md hover:bg-amber-300 transition-colors"
+                className="shrink-0 whitespace-nowrap px-3.5 py-2 rounded-full bg-[#FFC72C] text-[#0E234B] text-xs font-black shadow-md hover:bg-amber-300 transition-colors"
               >
                 📲 Install App
               </button>
@@ -10685,6 +10686,16 @@ export default function App() {
               coffee shop to the family WhatsApp group. Listen, speak, re-record with focused
               feedback, negotiate in live role plays, and review a little every day!
             </p>
+
+            {!isStandaloneApp && !appInstalled && (
+              <button
+                type="button"
+                onClick={handleInstallClick}
+                className="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-[#FFC72C] text-[#0E234B] text-sm sm:text-base font-black shadow-lg hover:bg-amber-300 transition-colors"
+              >
+                📲 Install App — put it on your home screen
+              </button>
+            )}
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1 max-w-2xl">
               <div className="bg-[#0A1B3A]/90 border border-white/15 rounded-2xl p-4">
@@ -11102,6 +11113,15 @@ export default function App() {
               </button>
             )}
 
+            {!isStandaloneApp && !appInstalled && (
+              <button
+                type="button"
+                onClick={handleInstallClick}
+                className="flex items-center gap-1.5 h-10 px-3.5 rounded-xl bg-[#FFC72C] hover:bg-amber-300 text-[#0E234B] text-sm font-black shadow-sm transition-all shrink-0 whitespace-nowrap"
+              >
+                📲 <span className="hidden sm:inline">Install App</span><span className="sm:hidden">Install</span>
+              </button>
+            )}
             <button
               onClick={handleLogout}
               className="flex items-center gap-1.5 h-10 px-3.5 rounded-xl bg-[#0E234B]/95 hover:bg-[#0A1B3A] text-[#FFC72C] border border-white/25 text-sm font-extrabold shadow-sm transition-all"
@@ -11136,7 +11156,7 @@ export default function App() {
                 Install App
               </button>
               <button
-                onClick={() => { setInstallDismissed(true); try { localStorage.setItem("tb-install-dismissed", "1"); } catch (e) {} }}
+                onClick={() => setInstallDismissed(true)}
                 className="text-xs font-bold text-blue-200 hover:text-white px-2 py-2"
               >
                 Not now
