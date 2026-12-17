@@ -40,8 +40,11 @@ const validPushSubscription = (sub) => {
     const host = u.hostname.toLowerCase();
     if (!PUSH_HOST_SUFFIXES.some((h) => host === h || host.endsWith(`.${h}`))) return false;
     const keys = sub.keys || {};
-    return typeof keys.p256dh === "string" && keys.p256dh.length > 20 &&
-      typeof keys.auth === "string" && keys.auth.length > 5;
+    // Max lengths too: an unbounded endpoint/key (or extra fields, dropped
+    // by the save normalizer) could bloat the student doc past 1MiB.
+    return String(sub.endpoint).length <= 1000 &&
+      typeof keys.p256dh === "string" && keys.p256dh.length > 20 && keys.p256dh.length <= 200 &&
+      typeof keys.auth === "string" && keys.auth.length > 5 && keys.auth.length <= 100;
   } catch (e) { return false; }
 };
 
@@ -393,17 +396,21 @@ const platformHandler = async (req, res) => {
         const want = num(fields.xp);
         fields.xp = want === null ? curXp : Math.max(curXp, Math.min(want, curXp + 200));
       }
+      const wkNow = (() => {
+        const key = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Fortaleza",
+          year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+        const noon = new Date(`${key}T12:00:00Z`);
+        noon.setUTCDate(noon.getUTCDate() - ((noon.getUTCDay() + 6) % 7));
+        return noon.toISOString().slice(0, 10);
+      })();
+      // weekKey alone (no weeklyXp in the save) must not plant a fake week
+      // that the next save then treats as a real week change.
+      if ("weekKey" in fields && fields.weekKey !== wkNow && fields.weekKey !== cur.weekKey)
+        fields.weekKey = cur.weekKey;
       if ("weeklyXp" in fields) {
         // Only the CURRENT Fortaleza week may reset weeklyXp. Accepting any
         // different weekKey let a student alternate two fake weeks and
         // farm +200 league XP per save.
-        const wkNow = (() => {
-          const key = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Fortaleza",
-            year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
-          const noon = new Date(`${key}T12:00:00Z`);
-          noon.setUTCDate(noon.getUTCDate() - ((noon.getUTCDay() + 6) % 7));
-          return noon.toISOString().slice(0, 10);
-        })();
         const isNewRealWeek = fields.weekKey === wkNow && cur.weekKey !== wkNow;
         const curW = num(cur.weeklyXp) || 0;
         const want = num(fields.weeklyXp);
@@ -569,6 +576,9 @@ const platformHandler = async (req, res) => {
           fields.lessonGrades = grades;
         }
       }
+      // Non-array completedLessons (huge string/object) bypassed every cap.
+      if ("completedLessons" in fields && !Array.isArray(fields.completedLessons))
+        delete fields.completedLessons;
       if ("completedLessons" in fields && Array.isArray(fields.completedLessons))
         fields.completedLessons = fields.completedLessons
           .filter((x) => typeof x === "string" && x.length <= 40).slice(0, 200);
@@ -600,10 +610,27 @@ const platformHandler = async (req, res) => {
           fields[k] = String(fields[k]).slice(0, 60);
       });
       if ("chunkSeedV1" in fields) fields.chunkSeedV1 = fields.chunkSeedV1 === true;
-      if ("pushSubscription" in fields && fields.pushSubscription !== null &&
-          !validPushSubscription(fields.pushSubscription))
-        delete fields.pushSubscription;
-      // Profile answers feed Gemini prompts: cap each answer.
+      if ("pushSubscription" in fields && fields.pushSubscription !== null) {
+        if (!validPushSubscription(fields.pushSubscription))
+          delete fields.pushSubscription;
+        else {
+          // Store ONLY the real subscription shape: extra client fields
+          // were saved verbatim and could bloat the doc without limit.
+          const sub = fields.pushSubscription;
+          fields.pushSubscription = {
+            endpoint: String(sub.endpoint),
+            expirationTime: Number.isFinite(Number(sub.expirationTime)) && sub.expirationTime != null
+              ? Number(sub.expirationTime) : null,
+            keys: { p256dh: sub.keys.p256dh, auth: sub.keys.auth },
+          };
+        }
+      }
+      // Profile answers feed Gemini prompts: cap each answer. A non-object
+      // (huge string) bypassed the cap entirely.
+      if ("profileAnswers" in fields &&
+          (!fields.profileAnswers || typeof fields.profileAnswers !== "object" ||
+           Array.isArray(fields.profileAnswers)))
+        delete fields.profileAnswers;
       if (fields.profileAnswers && typeof fields.profileAnswers === "object") {
         const capped = {};
         Object.entries(fields.profileAnswers).slice(0, 40).forEach(([k, v]) => {

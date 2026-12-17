@@ -24,6 +24,21 @@ const TABS = [
   { id: "personal", label: "6. Final Test: My 20 Questions 🎓" }
 ];
 
+// Same deterministic shuffle the student screen uses (App.jsx
+// shuffledOptions, same seed): the mirror must show options in the
+// EXACT order the student sees, not the blueprint order.
+const shuffledOptions = (options, seedKey) => {
+  const arr = [...(options || [])];
+  let h = 2166136261;
+  for (const ch of String(seedKey)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+  for (let i = arr.length - 1; i > 0; i--) {
+    h = Math.imul(h ^ (h >>> 13), 16777619);
+    const j = Math.abs(h) % (i + 1);
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+};
+
 const fmtDate = (v) => {
   if (!v) return "—";
   const d = new Date(v);
@@ -489,7 +504,7 @@ export default function TeacherClassroom({
                   <div key={qIdx} className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
                     <p className="font-bold text-sm text-slate-800">{qIdx + 1}. {lq.q}</p>
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                      {(lq.options || []).map((opt) => (
+                      {shuffledOptions(lq.options, `${lesson.id}-q${qIdx}`).map((opt) => (
                         <div key={opt}
                           className={`px-3.5 py-2.5 rounded-xl text-xs font-bold border text-left ${
                             opt === lq.answer
@@ -698,7 +713,7 @@ export default function TeacherClassroom({
       {/* Notes */}
       <div className={card}>
         <h3 className="font-black text-base text-[#0E234B]">📝 Anotação da aula</h3>
-        <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3}
+        <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} maxLength={2000}
           placeholder={`Ex.: ${student.name.split(" ")[0]} confundiu borrow/lend de novo — revisar na próxima aula`}
           className="w-full rounded-2xl border border-slate-200 p-3 text-sm focus:outline-none focus:ring-2 focus:ring-[#FFC72C]" />
         <button className={`${btn} bg-[#0E234B] text-[#FFC72C]`} onClick={saveNote}>Salvar no perfil do aluno</button>

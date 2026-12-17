@@ -8950,6 +8950,7 @@ export default function App() {
   const roleplayStreamRef = useRef(null);
   const roleplayChunksRef = useRef([]);
   const roleplayGenerationRef = useRef(0);
+  const draftGenerationRef = useRef(0);
 
   // 15-Second Speed Challenge States
   const [speedPromptIdx, setSpeedPromptIdx] = useState(0);
@@ -9077,6 +9078,7 @@ export default function App() {
     setPersonalExpandedIdx(0);
     setShadowExpandedIdx(0);
     setQuizSelections({});
+    draftGenerationRef.current += 1;
     setPracticeInput("");
     setPracticeCompleted(false);
     setPracticeAiFeedback(null);
@@ -10930,6 +10932,34 @@ export default function App() {
     pendingSaveRef.current = new Map();
     Object.keys(saveVersionRef.current).forEach((id) => { saveVersionRef.current[id] += 1; });
     roleplayGenerationRef.current += 1;
+    draftGenerationRef.current += 1;
+    // Mic/TTS must not survive logout on a shared device: teacher/roleplay
+    // recorders live in App refs (no unmount cleanup) and TTS audio keeps
+    // playing over the login screen otherwise.
+    [roleplayRecorderRef, teacherRecorderRef, teacherActivityRecorderRef].forEach((ref) => {
+      try {
+        const mr = ref.current;
+        if (mr && mr.state !== "inactive") { mr.onstop = null; mr.stop(); }
+        if (mr && mr.stream) mr.stream.getTracks().forEach((t) => t.stop());
+      } catch (e) {}
+      ref.current = null;
+    });
+    try {
+      if (roleplayStreamRef.current)
+        roleplayStreamRef.current.getTracks().forEach((t) => t.stop());
+    } catch (e) {}
+    roleplayStreamRef.current = null;
+    setIsRoleplayRecording(false);
+    setIsTeacherRecording(false);
+    setIsTeacherActivityRecording(false);
+    playGenerationRef.current += 1;
+    if (activeAudioElRef.current) {
+      try { activeAudioElRef.current.pause(); } catch (e) {}
+      activeAudioElRef.current = null;
+    }
+    if (typeof window !== "undefined" && window.speechSynthesis)
+      window.speechSynthesis.cancel();
+    setPlayingTextId(null);
     setRoleplayHistory([]);
     setIsRoleplayThinking(false);
     setProfileDraft({});
@@ -13702,6 +13732,7 @@ export default function App() {
                         disabled={isCheckingDraft || !practiceInput.trim()}
                         onClick={async () => {
                           if (!practiceInput.trim()) return;
+                          const draftGen = draftGenerationRef.current;
                           setIsCheckingDraft(true);
                           const res = await evaluateWrittenDraftWithGemini(
                             practiceInput,
@@ -13710,13 +13741,18 @@ export default function App() {
                             lessonContextForGrader(currentLesson)
                           );
                           setIsCheckingDraft(false);
-                          setPracticeAiFeedback(res);
+                          // Lesson switched mid-check: XP/log still belong
+                          // to the original lesson, but the feedback must
+                          // not paint on the new lesson's screen.
+                          if (draftGen === draftGenerationRef.current)
+                            setPracticeAiFeedback(res);
                           if (!res.error && clampScore(res.score) !== null) {
                             const draftXpEarned = practiceCompleted ||
                               (activeStudent.activityLog || []).some(
                                 (a) => a.type === "draft" && a.lessonId === currentLesson.id &&
                                   Number(a.xp) > 0);
-                            setPracticeCompleted(true);
+                            if (draftGen === draftGenerationRef.current)
+                              setPracticeCompleted(true);
                             const draftMeta = {
                               type: "draft",
                               lessonId: currentLesson.id,
