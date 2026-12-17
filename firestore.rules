@@ -91,7 +91,7 @@ service cloud.firestore {
                          : 0)))
         && d.mensalidade is number && d.mensalidade >= 0 && d.mensalidade <= 10000
         && d.vencDia is number && d.vencDia >= 1 && d.vencDia <= 31
-        && d.desconto is number && d.desconto >= 0 && d.desconto <= 10000;
+        && d.desconto == 0; // desconto é decisão do Bruno na gestão, nunca do formulário público
     }
     // Plataforma do aluno (segurança 15/12/2026): aluno NÃO acessa o
     // Firestore direto — entra pelo porteiro /api/platform (nome+PIN no

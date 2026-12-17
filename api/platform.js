@@ -311,6 +311,13 @@ const platformHandler = async (req, res) => {
 
     const auth = await authorize(req, body);
     if (!auth) return res.status(401).json({ error: "unauthorized" });
+    // A deleted student's 30-day session must not keep burning Gemini
+    // quota or writing audio/cache: cost/storage actions re-check that
+    // the student still exists (save/me already 404 on their own).
+    if (auth.sid && ["gemini", "tts-cache-put", "audio-put", "audio-get"].includes(action)) {
+      const chk = await fsFetch(`/tb_students/${encodeURIComponent(auth.sid)}`);
+      if (!chk.ok) return res.status(401).json({ error: "unauthorized" });
+    }
 
     if (action === "me") {
       if (!auth.sid) return res.status(403).json({ error: "student-only" });
@@ -356,22 +363,40 @@ const platformHandler = async (req, res) => {
         fields.xp = want === null ? curXp : Math.max(curXp, Math.min(want, curXp + 200));
       }
       if ("weeklyXp" in fields) {
-        const sameWeek = fields.weekKey === undefined || fields.weekKey === cur.weekKey;
+        // Only the CURRENT Fortaleza week may reset weeklyXp. Accepting any
+        // different weekKey let a student alternate two fake weeks and
+        // farm +200 league XP per save.
+        const wkNow = (() => {
+          const key = new Intl.DateTimeFormat("en-CA", { timeZone: "America/Fortaleza",
+            year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+          const noon = new Date(`${key}T12:00:00Z`);
+          noon.setUTCDate(noon.getUTCDate() - ((noon.getUTCDay() + 6) % 7));
+          return noon.toISOString().slice(0, 10);
+        })();
+        const isNewRealWeek = fields.weekKey === wkNow && cur.weekKey !== wkNow;
         const curW = num(cur.weeklyXp) || 0;
         const want = num(fields.weeklyXp);
         fields.weeklyXp = want === null ? curW
-          : sameWeek ? Math.max(curW, Math.min(want, curW + 200))
-          : Math.max(0, Math.min(want, 200));
+          : isNewRealWeek ? Math.max(0, Math.min(want, 200))
+          : Math.max(curW, Math.min(want, curW + 200));
+        if (fields.weekKey !== undefined && fields.weekKey !== wkNow && fields.weekKey !== cur.weekKey)
+          fields.weekKey = cur.weekKey;
       }
+      // Streak may only grow when the practice day actually advances —
+      // otherwise repeated saves farmed +1 streak each.
+      const practiceAdvanced = fields.lastPracticeDay !== undefined &&
+        fields.lastPracticeDay !== cur.lastPracticeDay;
       if ("streak" in fields) {
         const curS = num(cur.streak) || 0;
         const want = num(fields.streak);
-        fields.streak = want === null ? curS : Math.max(0, Math.min(want, curS + 1));
+        fields.streak = want === null ? curS
+          : Math.max(0, Math.min(want, practiceAdvanced ? curS + 1 : curS));
       }
       if ("bestStreak" in fields) {
         const curB = num(cur.bestStreak) || 0;
         const want = num(fields.bestStreak);
-        fields.bestStreak = want === null ? curB : Math.max(curB, Math.min(want, curB + 1));
+        fields.bestStreak = want === null ? curB
+          : Math.max(curB, Math.min(want, practiceAdvanced ? curB + 1 : curB));
       }
       if ("streakFreezes" in fields) {
         const want = num(fields.streakFreezes);
@@ -494,7 +519,8 @@ const platformHandler = async (req, res) => {
         return res.status(200).json({ data });
       }
       const chunks = Array.isArray(body.chunks) ? body.chunks : [];
-      if (chunks.length === 0 || chunks.length > 8)
+      if (chunks.length === 0 || chunks.length > 8 ||
+          chunks.some((c) => typeof c !== "string" || c.length > 650000))
         return res.status(400).json({ error: "chunks" });
       // Create-only: never overwrite an existing cache entry (a student
       // could otherwise poison the shared TTS audio for everyone).

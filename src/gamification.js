@@ -172,7 +172,7 @@ export const getStreakState = (student, now = new Date()) => {
   const freezes = Math.max(0, Number(student?.streakFreezes) || 0);
   const last = student?.lastPracticeDay || null;
   if (!last) {
-    return { streak: Math.max(streak, 1), freezes, practicedToday: false, atRisk: false, legacy: true };
+    return { streak, freezes, practicedToday: false, atRisk: false, legacy: true };
   }
   const gap = dayDiff(last, today);
   if (gap === 0) return { streak, freezes, practicedToday: true, atRisk: false };

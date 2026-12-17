@@ -7865,6 +7865,22 @@ const LESSONS = LESSON_BLUEPRINTS.filter(Boolean).map((bp, idx) => ({
   defaultLocked: idx > 1
 }));
 
+// Listening options are authored with the correct answer in the middle
+// 61% of the time (184/300) — a student could game +15 XP/question by
+// always tapping the middle. Deterministic per lesson+question shuffle:
+// stable across renders/reloads, answer string comparison unchanged.
+const shuffledOptions = (options, seedKey) => {
+  const arr = [...(options || [])];
+  let h = 2166136261;
+  for (const ch of String(seedKey)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+  for (let i = arr.length - 1; i > 0; i--) {
+    h = Math.imul(h ^ (h >>> 13), 16777619);
+    const j = Math.abs(h) % (i + 1);
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+};
+
 const INITIAL_STUDENTS = [
   {
     id: "stu-1",
@@ -13227,7 +13243,7 @@ export default function App() {
                             {qIdx + 1}. {lq.q}
                           </p>
                           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                            {lq.options.map((opt) => (
+                            {shuffledOptions(lq.options, `${currentLesson.id}-q${qIdx}`).map((opt) => (
                               <button
                                 key={opt}
                                 onClick={() => {
