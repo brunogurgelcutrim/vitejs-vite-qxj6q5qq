@@ -877,8 +877,14 @@ const clampScore = (v) => {
 // Random student PIN (never a fixed default like 1234): 4 digits, no
 // repeats/sequences, from crypto randomness when available.
 const generateRandomPin = () => {
-  const weak = new Set(["1234", "4321", "1111", "2222", "3333", "4444", "5555", "6666", "7777", "8888", "9999", "0000", "0123", "1212", "1122"]);
-  for (let tries = 0; tries < 50; tries++) {
+  const isWeak = (pin) => {
+    const d = pin.split("").map(Number);
+    if (new Set(d).size <= 2) return true; // 1111, 1212, 1122...
+    const asc = d.every((v, i) => i === 0 || v === d[i - 1] + 1);
+    const desc = d.every((v, i) => i === 0 || v === d[i - 1] - 1);
+    return asc || desc; // 1234, 2345, 4321, 9876...
+  };
+  for (;;) {
     let n;
     try {
       const buf = new Uint32Array(1);
@@ -886,9 +892,8 @@ const generateRandomPin = () => {
       n = 1000 + (buf[0] % 9000);
     } catch (e) { n = 1000 + Math.floor(Math.random() * 9000); }
     const pin = String(n);
-    if (!weak.has(pin)) return pin;
+    if (!isWeak(pin)) return pin;
   }
-  return String(1000 + Math.floor(Math.random() * 9000));
 };
 const graderError = () => ({
   error: true, score: null, transcript: "", focusCorrections: [], correctedSentence: "",
@@ -994,7 +999,9 @@ Return ONLY JSON:
           parsed.whatWentWell || "Great effort speaking clearly and expressing your idea!",
         feedback:
           parsed.feedback ||
-          "To sound even more natural, try linking your clauses with 'because' or 'and' and stressing the key words in your sentence.",
+          (score >= 90
+            ? "That was correct and natural — great job answering exactly what was asked!"
+            : "Good effort! Listen to the native version below, compare it with yours, and re-record fixing one thing."),
         focusCorrections: (Array.isArray(parsed.focusCorrections) ? parsed.focusCorrections : []).slice(0, 2),
         correctedSentence:
           parsed.correctedSentence || parsed.transcript || ""
@@ -8072,6 +8079,7 @@ const SpeakingRecorderCard = ({
       mediaRecorderRef.current = mr;
       mr.start();
       setIsRecording(true);
+      setEvalError(null);
       setRecordedUrl(null);
       setRecordedBlob(null);
       setSubmittedResult(null);
@@ -8138,8 +8146,12 @@ const SpeakingRecorderCard = ({
     setEvalError(null);
     // Re-record cycle: XP rewards IMPROVEMENT over the student's previous
     // best on this same prompt, not just the first score.
+    // Historical best, not just the surviving attempt: re-records replace
+    // the old submission, so carry the best-ever score through
+    // prevBestScore — otherwise alternating a bad/good recording would
+    // farm the improvement bonus forever.
     const prevBest = myPreviousAnswers.reduce(
-      (m, x) => Math.max(m, Number(x.aiEvaluation?.score) || 0), 0);
+      (m, x) => Math.max(m, Number(x.aiEvaluation?.score) || 0, Number(x.prevBestScore) || 0), 0);
     const newScore = Number(aiEvaluation?.score) || 0;
     const improvement = prevBest > 0 ? newScore - prevBest : 0;
     const improvementXp = improvement > 0 ? Math.min(20, Math.max(5, Math.round(improvement / 2))) : 0;
@@ -10242,11 +10254,24 @@ export default function App() {
           { speaker: activeStudent.name, text: aiTurn.studentTranscript, isStudent: true },
           { speaker: scenario.partnerRole, text: aiTurn.partnerReply, coachTip: aiTurn.coachTip, isStudent: false }
         ]);
-        if (!aiTurn.error) awardStudentXp(20, "Live AI Role-Play Turn", {
+        // Anti-farm: role-play XP is capped at 5 turns per lesson per day
+        // (100 XP); extra turns still get the AI partner + coach tip and
+        // are logged for Bruno, just without XP.
+        const roleplayXpToday = (activeStudent.activityLog || []).filter(
+          (a) => a.type === "roleplay" && a.lessonId === currentLesson.id &&
+            Number(a.xp) > 0 && dayKeyOf(a.timestampIso || a.timestamp) === dayKeyOf()
+        ).length;
+        if (!aiTurn.error && roleplayXpToday < 5) awardStudentXp(20, "Live AI Role-Play Turn", {
           type: "roleplay",
           lessonId: currentLesson.id,
           title: `Role-Play: ${scenario.title}`,
           detail: `Student said: "${aiTurn.studentTranscript}"`
+        });
+        else if (!aiTurn.error) logStudentActivity({
+          type: "roleplay",
+          lessonId: currentLesson.id,
+          title: `Role-Play: ${scenario.title}`,
+          detail: `Student said: "${aiTurn.studentTranscript}" (daily role-play XP cap reached)`
         });
         else logStudentActivity({
           type: "roleplay",
@@ -11450,7 +11475,7 @@ export default function App() {
                         level: newStudentLevel,
                         pin: newStudentPin.trim() || generateRandomPin(),
                         activeLessonId: firstLessonForLevel,
-                        unlockedLessons: ["a1-l1", firstLessonForLevel],
+                        unlockedLessons: Array.from(new Set(["a1-l1", firstLessonForLevel])),
                         completedLessons: [],
                         lessonGrades: {},
                         homeworkLessons: [firstLessonForLevel],
