@@ -106,3 +106,24 @@ input, select, textarea {
 header {
   padding-top: env(safe-area-inset-top);
 }
+
+/* Certificate print: ONLY the certificate sheet, never the whole app
+   behind the modal (window.print printed every screen + the modal). */
+@media print {
+  body * { visibility: hidden !important; }
+  #tb-certificate-sheet, #tb-certificate-sheet * { visibility: visible !important; }
+  .tb-cert-overlay, .tb-cert-card {
+    position: static !important;
+    overflow: visible !important;
+    max-height: none !important;
+    background: #fff !important;
+    box-shadow: none !important;
+    border: none !important;
+    padding: 0 !important;
+  }
+  #tb-certificate-sheet {
+    position: absolute !important;
+    top: 0; left: 0;
+    width: 100% !important;
+  }
+}

@@ -97,6 +97,7 @@ export default function ListeningPlayer({ script, loadAudio }) {
   const audioRef = useRef(null);
   const urlRef = useRef(null);
   const shadowEndRef = useRef(null);
+  const loadPromiseRef = useRef(null);
   const [status, setStatus] = useState("idle"); // idle | loading | ready | error
   const [errorMsg, setErrorMsg] = useState("");
   const [playing, setPlaying] = useState(false);
@@ -120,8 +121,16 @@ export default function ListeningPlayer({ script, loadAudio }) {
     if (audioRef.current) audioRef.current.pause();
   }, []);
 
-  const ensureLoaded = async () => {
-    if (urlRef.current && audioRef.current) return true;
+  const ensureLoaded = () => {
+    if (urlRef.current && audioRef.current) return Promise.resolve(true);
+    // Concurrent taps (Play + sentence + waveform) share ONE load:
+    // parallel loads created orphan Audio objects that kept playing
+    // with no way to pause them, and duplicated TTS generation.
+    if (loadPromiseRef.current) return loadPromiseRef.current;
+    loadPromiseRef.current = loadAudioOnce().finally(() => { loadPromiseRef.current = null; });
+    return loadPromiseRef.current;
+  };
+  const loadAudioOnce = async () => {
     setStatus("loading");
     setErrorMsg("");
     try {
@@ -245,6 +254,12 @@ export default function ListeningPlayer({ script, loadAudio }) {
       <div
         className="relative h-20 sm:h-24 rounded-2xl bg-white/5 px-2 cursor-pointer select-none touch-manipulation"
         onClick={onWaveClick}
+        tabIndex={0}
+        onKeyDown={(e) => {
+          if (e.key === "ArrowRight") { e.preventDefault(); seekBy(5); }
+          else if (e.key === "ArrowLeft") { e.preventDefault(); seekBy(-5); }
+          else if (e.key === "Home") { e.preventDefault(); playFrom(0); }
+        }}
         role="slider"
         aria-label="Seek in listening audio"
         aria-valuemin={0}

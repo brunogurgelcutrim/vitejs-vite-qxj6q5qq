@@ -505,7 +505,7 @@ const readSharedTtsCache = async (cacheKey) => {
 };
 const writeSharedTtsCache = async (cacheKey, wavBlob) => {
   try {
-    if (!wavBlob || wavBlob.size > 4000000) return;
+    if (!wavBlob || wavBlob.size > 5300000) return; // 12 chunks x 600k b64; B2/C1 listening is ~4-5MB
     const id = await ttsCacheDocId(cacheKey);
     const b64 = await blobToBase64(wavBlob);
     const chunks = [];
@@ -8800,7 +8800,10 @@ export default function App() {
     typeof window !== "undefined" &&
     (window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true);
   const isIOSDevice =
-    typeof navigator !== "undefined" && /iphone|ipad|ipod/i.test(navigator.userAgent);
+    typeof navigator !== "undefined" &&
+    (/iphone|ipad|ipod/i.test(navigator.userAgent) ||
+      // iPadOS Safari reports as MacIntel — it needs the iOS steps too.
+      (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
   useEffect(() => {
     const sync = () => setInstallPrompt(window.__tbInstallPrompt || null);
     const onInstalled = () => { setAppInstalled(true); setInstallPrompt(null); setShowInstallHelp(false); };
@@ -9174,11 +9177,22 @@ export default function App() {
             const parsedSettings = fromFirestoreDocument(await settingsRes.json());
             if (parsedSettings.geminiApiKey) setCustomGeminiKey(parsedSettings.geminiApiKey);
           }
-          const res = await firestoreFetch(`${FIRESTORE_STUDENTS_URL}?pageSize=100`);
-          if (res.ok) {
-            const data = await res.json();
-            if (isMounted && Array.isArray(data.documents) && data.documents.length > 0) {
-              const loaded = data.documents.map((doc) => {
+          // Paginate: pageSize=100 alone hid student #101+ from the teacher.
+          let allDocs = [];
+          let pageToken = "";
+          let listOk = true;
+          for (let page = 0; page < 20; page++) {
+            const res = await firestoreFetch(
+              `${FIRESTORE_STUDENTS_URL}?pageSize=100${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ""}`);
+            if (!res.ok) { listOk = false; break; }
+            const pageData = await res.json();
+            allDocs = allDocs.concat(pageData.documents || []);
+            pageToken = pageData.nextPageToken || "";
+            if (!pageToken) break;
+          }
+          if (listOk) {
+            if (isMounted && allDocs.length > 0) {
+              const loaded = allDocs.map((doc) => {
                 const parsed = fromFirestoreDocument(doc);
                 const docId = doc.name.split("/").pop();
                 return { ...parsed, id: parsed.id || docId };
@@ -9342,6 +9356,10 @@ export default function App() {
     const strip = (item, kind) => {
       if (!item) return item;
       const next = { ...item };
+      // blob: URLs are dead outside the recording tab — never persist
+      // them (teacher mirror showed a broken player for legacy entries).
+      if (typeof next.audioUrl === "string" && next.audioUrl.startsWith("blob:"))
+        delete next.audioUrl;
       if (next.audioDataUrl && next.audioDataUrl.startsWith("data:")) {
         const audioId = `${kind}-${next.id}`;
         audios.push({ audioId, audioDataUrl: next.audioDataUrl });
@@ -9463,9 +9481,23 @@ export default function App() {
         }
       } else if (k === "lessonGrades") {
         const grades = { ...(remote[k] || {}) };
-        Object.entries(local[k] || {}).forEach(([lesson, g]) => {
-          grades[lesson] = Math.max(Number(grades[lesson] || 0), Number(g || 0));
-        });
+        if (noBaseline) {
+          Object.entries(local[k] || {}).forEach(([lesson, g]) => {
+            grades[lesson] = Math.max(Number(grades[lesson] || 0), Number(g || 0));
+          });
+        } else {
+          // 3-way: a grade WE changed vs baseline wins (including the
+          // teacher lowering/clearing it — max() made that impossible);
+          // untouched grades keep the remote value.
+          const baseGrades = b[k] || {};
+          Object.entries(local[k] || {}).forEach(([lesson, g]) => {
+            if (!stableEq(g, baseGrades[lesson])) grades[lesson] = g;
+          });
+          Object.keys(baseGrades).forEach((lesson) => {
+            if (!(lesson in (local[k] || {})) && stableEq(remote[k]?.[lesson], baseGrades[lesson]))
+              delete grades[lesson];
+          });
+        }
         out[k] = grades;
       } else if (k === "xp") {
         if (noBaseline) {
@@ -9490,20 +9522,29 @@ export default function App() {
     const asStudent = Boolean(platformAuth.sessionToken && platformAuth.studentId === studentObj.id);
     for (const a of audios) {
       if (audioDocCacheRef.current[a.audioId] === a.audioDataUrl) continue;
+      // 30-60s answers (what the UI asks for) exceed one Firestore doc:
+      // split the data URL into <=600k chunks; the API reassembles.
+      const audioChunks = [];
+      for (let i = 0; i < a.audioDataUrl.length; i += 600000)
+        audioChunks.push(a.audioDataUrl.slice(i, i + 600000));
       if (asStudent || platformAuth.teacherIdToken) {
         const { ok, status } = await platformApi("audio-put", {
-          studentId: studentObj.id, audioId: a.audioId, audioDataUrl: a.audioDataUrl
+          studentId: studentObj.id, audioId: a.audioId,
+          ...(audioChunks.length > 1 ? { chunks: audioChunks } : { audioDataUrl: a.audioDataUrl })
         });
         if (!ok) throw new Error(`audio save failed: ${status}`);
       } else {
-        const r = await firestoreFetch(
-          `${FIRESTORE_STUDENTS_URL}/${encodeURIComponent(studentObj.id)}/audios/${encodeURIComponent(a.audioId)}`,
-          {
-            method: "PATCH",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(toFirestoreFields({ audioDataUrl: a.audioDataUrl }))
-          }
-        );
+        const base = `${FIRESTORE_STUDENTS_URL}/${encodeURIComponent(studentObj.id)}/audios/${encodeURIComponent(a.audioId)}`;
+        const putDoc = (url, fields) => firestoreFetch(url, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(toFirestoreFields(fields))
+        });
+        for (let i = audioChunks.length - 1; i >= 1; i--) {
+          const r = await putDoc(`${base}-${i}`, { audioDataUrl: audioChunks[i] });
+          if (!r.ok) throw new Error(`audio save failed: ${r.status}`);
+        }
+        const r = await putDoc(base, { audioDataUrl: audioChunks[0], chunks: audioChunks.length });
         if (!r.ok) throw new Error(`audio save failed: ${r.status}`);
       }
       audioDocCacheRef.current[a.audioId] = a.audioDataUrl;
@@ -10239,7 +10280,7 @@ export default function App() {
         ? "🏆 Correction mastered! It leaves your review queue."
         : success
         ? `✅ Pattern nailed! Next review in ${updatedItem.intervalDays} day${updatedItem.intervalDays === 1 ? "" : "s"}.`
-        : "💪 Not yet — this one comes back tomorrow. Listen and shadow it once more!"
+        : "💪 Not yet — this one comes back tomorrow for another try from memory."
     );
     setTimeout(() => setSaveToast(null), 4500);
   };
@@ -13911,9 +13952,9 @@ export default function App() {
                         {due.map((item) => {
                           const ex = buildReviewPrompt(item, activeStudent.profileAnswers, activeStudent.name);
                           const expanded = reviewExpandedId === item.id;
-                          // Answer stays hidden until the student records an
-                          // attempt from memory (all review kinds, not only
-                          // chunks); Bruno's feedback stays visible always.
+                          // Answer stays hidden until a GRADED attempt is
+                          // submitted from memory (all review kinds, not
+                          // only chunks); Bruno's feedback stays visible.
                           const revealed = reviewRevealedIds.includes(`${item.id}-${item.reps || 0}`);
                           const prevReviewSubs = (activeStudent.submissions || []).filter(
                             (sub) => sub.reviewItemId === item.id);
@@ -13942,7 +13983,7 @@ export default function App() {
                                         {item.tip && <p className="text-xs text-slate-600">{item.tip}</p>}
                                       </>
                                     ) : (
-                                      <p className="text-sm font-black text-[#0E234B]">🧠 From memory: say it the natural way — the answer appears after you record.</p>
+                                      <p className="text-sm font-black text-[#0E234B]">🧠 From memory: say it the natural way — the answer appears after you submit.</p>
                                     )}
                                   </>
                                 )}
@@ -13976,8 +14017,8 @@ export default function App() {
                                   {!revealed ? (
                                     <p className="text-xs font-bold text-slate-700 bg-slate-50 border border-slate-200 rounded-xl p-3">
                                       {ex.kind === "chunk"
-                                        ? <>🧠 From memory, no script: say an expression meaning “{item.cue || item.lessonTitle}” in your own true sentence (1–2 sentences). Record first — the expression and Listen button appear after you record.</>
-                                        : <>🧠 From memory, no script: fix your sentence above and say the natural version out loud (1–2 sentences). Record first — the answer and Listen button appear after you record.</>}
+                                        ? <>🧠 From memory, no script: say an expression meaning “{item.cue || item.lessonTitle}” in your own true sentence (1–2 sentences). Record and submit first — the expression and Listen button appear after your graded attempt.</>
+                                        : <>🧠 From memory, no script: fix your sentence above and say the natural version out loud (1–2 sentences). Record and submit first — the answer and Listen button appear after your graded attempt.</>}
                                     </p>
                                   ) : (
                                     <p className="text-xs font-bold text-slate-700 bg-slate-50 border border-slate-200 rounded-xl p-3">{ex.prompt}</p>
@@ -13996,9 +14037,13 @@ export default function App() {
                                     xpReward={15}
                                     submissionKind="review"
                                     reviewItemId={item.id}
-                                    onGraded={handleReviewGraded(item)}
-                                    onRecorded={() => {
+                                    onGraded={(entry) => {
+                                      // Reveal ONLY after a graded submit:
+                                      // revealing on stop-recording let the
+                                      // student record 1s of silence, read
+                                      // the answer, then re-record it.
                                       setReviewRevealedIds((prev) => { const k = `${item.id}-${item.reps || 0}`; return prev.includes(k) ? prev : [...prev, k]; });
+                                      handleReviewGraded(item)(entry);
                                     }}
                                   />
                                 </div>
@@ -14389,9 +14434,9 @@ export default function App() {
             onClick={(e) => {
               if (e.target === e.currentTarget) setShowCertificateModal(false);
             }}
-            className="fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto"
+            className="tb-cert-overlay fixed inset-0 z-50 bg-slate-900/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto"
           >
-            <div className="bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto p-4 sm:p-7 shadow-2xl border-4 border-[#0E234B] relative space-y-4">
+            <div className="tb-cert-card bg-white rounded-3xl max-w-4xl w-full max-h-[92vh] overflow-y-auto p-4 sm:p-7 shadow-2xl border-4 border-[#0E234B] relative space-y-4">
               {/* Unit Level Selector Bar + Top Exit Button */}
               <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200 print:hidden">
                 <div className="flex items-center gap-1.5 flex-wrap">
@@ -14433,7 +14478,7 @@ export default function App() {
               </div>
 
               {/* Printable Official Certificate Sheet */}
-              <div className="border-4 border-double border-[#0E234B] rounded-2xl p-5 sm:p-7 bg-gradient-to-b from-slate-50 via-white to-amber-50/30 space-y-5 text-center">
+              <div id="tb-certificate-sheet" className="border-4 border-double border-[#0E234B] rounded-2xl p-5 sm:p-7 bg-gradient-to-b from-slate-50 via-white to-amber-50/30 space-y-5 text-center">
                 <div className="flex flex-col items-center space-y-2">
                   <div className="h-24 flex items-center justify-center">
                     <TeacherBrunoLogo className="h-full" variant="blue" />

@@ -209,6 +209,10 @@ service cloud.firestore {
         && textoValido(d.token, 64) && d.token.size() >= 16
         // Token precisa existir (contrato publicado pela gestão)
         && exists(/databases/$(database)/documents/tb_public_contratos/$(d.token))
+        // Snapshot must match the published contract — the signer cannot
+        // forge a different value/student into the signed record.
+        && d.valorMensal == get(/databases/$(database)/documents/tb_public_contratos/$(d.token)).data.mensalidade
+        && d.alunoNome == get(/databases/$(database)/documents/tb_public_contratos/$(d.token)).data.alunoNome
         && textoValido(d.alunoNome, 120)
         && textoValido(d.nomeCompleto, 120) && d.nomeCompleto.size() >= 5
         && textoValido(d.cpf, 20) && d.cpf.size() >= 11

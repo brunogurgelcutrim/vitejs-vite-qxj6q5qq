@@ -168,7 +168,11 @@ const publicStudent = (s) => {
   return rest;
 };
 const leagueOf = (students) =>
-  students.map((s) => ({
+  students
+    // Demo/test accounts are for showcasing, never league competitors:
+    // real students were seeing "Aluno" (Aluno Demo) in the weekly league.
+    .filter((s) => !s.isDemo && !/^(aluno demo|demo|test)$/i.test(String(s.name || "").trim()))
+    .map((s) => ({
     id: s.id,
     // First name only: the league never needs classmates' full names.
     name: String(s.name || "Student").trim().split(/\s+/)[0],
@@ -382,10 +386,16 @@ const platformHandler = async (req, res) => {
         if (fields.weekKey !== undefined && fields.weekKey !== wkNow && fields.weekKey !== cur.weekKey)
           fields.weekKey = cur.weekKey;
       }
-      // Streak may only grow when the practice day actually advances —
-      // otherwise repeated saves farmed +1 streak each.
-      const practiceAdvanced = fields.lastPracticeDay !== undefined &&
-        fields.lastPracticeDay !== cur.lastPracticeDay;
+      // Streak may only grow on the REAL current Fortaleza day, once.
+      // "Different from stored" was farmable by alternating two fake
+      // past dates (+1 streak per save); any non-today value is reverted.
+      const todayFortaleza = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "America/Fortaleza", year: "numeric", month: "2-digit", day: "2-digit",
+      }).format(new Date());
+      const practiceAdvanced = fields.lastPracticeDay === todayFortaleza &&
+        cur.lastPracticeDay !== todayFortaleza;
+      if (fields.lastPracticeDay !== undefined && fields.lastPracticeDay !== todayFortaleza)
+        fields.lastPracticeDay = cur.lastPracticeDay;
       if ("streak" in fields) {
         const curS = num(cur.streak) || 0;
         const want = num(fields.streak);
@@ -399,8 +409,16 @@ const platformHandler = async (req, res) => {
           : Math.max(curB, Math.min(want, practiceAdvanced ? curB + 1 : curB));
       }
       if ("streakFreezes" in fields) {
+        // Freezes are EARNED (+1 crossing a 7-day milestone, same save)
+        // or consumed (decrease). A student save must not simply grant
+        // itself 2 freezes on demand.
+        const curF = num(cur.streakFreezes) || 0;
+        const curS = num(cur.streak) || 0;
+        const newS = num(fields.streak) ?? curS;
+        const earned = practiceAdvanced && Math.floor(newS / 7) > Math.floor(curS / 7) ? 1 : 0;
         const want = num(fields.streakFreezes);
-        fields.streakFreezes = want === null ? (num(cur.streakFreezes) || 0) : Math.max(0, Math.min(want, 2));
+        fields.streakFreezes = want === null ? curF
+          : Math.max(0, Math.min(want, 2, curF + earned));
       }
       if ("dailyGoalCount" in fields) {
         const want = num(fields.dailyGoalCount);
@@ -487,16 +505,51 @@ const platformHandler = async (req, res) => {
         const r = await fsFetch(path);
         if (!r.ok) return res.status(404).json({ error: "audio-not-found" });
         const doc = fromFsDoc(await r.json());
-        return res.status(200).json({ audioDataUrl: doc.audioDataUrl || null });
+        let audioDataUrl = doc.audioDataUrl || null;
+        // Chunked audio (recordings over ~21s of 16kHz WAV exceed one
+        // 1MiB Firestore doc): main doc is chunk 0 + count, the rest
+        // live in {audioId}-1..n-1. Reassemble transparently.
+        const nChunks = Number(doc.chunks) || 1;
+        if (audioDataUrl && nChunks > 1) {
+          for (let i = 1; i < nChunks; i++) {
+            const rr = await fsFetch(`${path}-${i}`);
+            if (!rr.ok) return res.status(404).json({ error: "audio-not-found" });
+            audioDataUrl += fromFsDoc(await rr.json()).audioDataUrl || "";
+          }
+        }
+        return res.status(200).json({ audioDataUrl });
       }
-      // Firestore docs cap at 1MiB: reject oversized audio with a clear
-      // 413 instead of an opaque 502 from the database.
+      // Chunked write: the UI asks for 30-60s answers, but 30s of WAV is
+      // ~1.28M base64 chars — a single doc (900k cap) silently rejected
+      // every long recording and teacher voice reply. Chunks of <=650k
+      // chars, extra chunks first, main doc (commit marker) last.
+      if (Array.isArray(body.chunks)) {
+        const chunks = body.chunks;
+        if (chunks.length === 0 || chunks.length > 16 ||
+            chunks.some((c) => typeof c !== "string" || c.length > 650000))
+          return res.status(413).json({ error: "audio-too-large" });
+        for (let i = chunks.length - 1; i >= 1; i--) {
+          const r = await fsFetch(`${path}-${i}`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(toFsFields({ audioDataUrl: chunks[i] })),
+          });
+          if (!r.ok) return res.status(502).json({ error: `audio save ${r.status}` });
+        }
+        const r = await fsFetch(path, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(toFsFields({ audioDataUrl: chunks[0], chunks: chunks.length })),
+        });
+        if (!r.ok) return res.status(502).json({ error: `audio save ${r.status}` });
+        return res.status(200).json({ ok: true });
+      }
       if (typeof body.audioDataUrl !== "string" || body.audioDataUrl.length > 900000)
         return res.status(413).json({ error: "audio-too-large" });
       const r = await fsFetch(path, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(toFsFields({ audioDataUrl: body.audioDataUrl })),
+        body: JSON.stringify(toFsFields({ audioDataUrl: body.audioDataUrl, chunks: 1 })),
       });
       if (!r.ok) return res.status(502).json({ error: `audio save ${r.status}` });
       return res.status(200).json({ ok: true });
@@ -519,7 +572,7 @@ const platformHandler = async (req, res) => {
         return res.status(200).json({ data });
       }
       const chunks = Array.isArray(body.chunks) ? body.chunks : [];
-      if (chunks.length === 0 || chunks.length > 8 ||
+      if (chunks.length === 0 || chunks.length > 12 ||
           chunks.some((c) => typeof c !== "string" || c.length > 650000))
         return res.status(400).json({ error: "chunks" });
       // Create-only: never overwrite an existing cache entry (a student
