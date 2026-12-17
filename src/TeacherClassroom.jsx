@@ -80,13 +80,13 @@ function StudentAnswer({ sub, emptyText, reply }) {
         <div className="pt-2 border-t border-amber-200 space-y-2">
           <p className="text-[11px] font-black text-[#0E234B]">👨‍🏫 Responder ao aluno aqui mesmo:</p>
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => {
+            <button type="button" disabled={reply.isRecording} onClick={() => {
                 const tipRaw = (reply.replyingSubId === sub.id ? reply.noteText : "").trim();
                 const tip = tipRaw.startsWith("✍️ Escreva a dica") ? "" : tipRaw;
                 reply.onQuickVerdict(sub.id, tip ? `👏 Mandou bem! Great job! ${tip}` : "👏 Mandou bem! Great job!");
               }}
               className="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold hover:bg-emerald-700">👏 Mandou bem</button>
-            <button type="button" onClick={() => {
+            <button type="button" disabled={reply.isRecording} onClick={() => {
                 const tipRaw = (reply.replyingSubId === sub.id ? reply.noteText : "").trim();
                 const tip = tipRaw.startsWith("✍️ Escreva a dica") ? "" : tipRaw;
                 reply.onQuickVerdict(sub.id, tip ? `💪 Quase lá! ${tip}` : "💪 Quase lá! Ouve a correção e tenta de novo.");
@@ -94,7 +94,7 @@ function StudentAnswer({ sub, emptyText, reply }) {
               className="px-3 py-1.5 rounded-xl bg-amber-500 text-white text-xs font-extrabold hover:bg-amber-600">💪 Quase lá</button>
           </div>
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-            <input type="text"
+            <input type="text" id={`mirror-tip-${sub.id}`} disabled={reply.isRecording}
               value={reply.replyingSubId === sub.id ? reply.noteText : ""}
               onChange={(e) => { if (reply.isRecording) return; if (reply.replyingSubId !== sub.id) reply.setNoteText(""); reply.setReplyingSubId(sub.id); reply.setNoteText(e.target.value); }}
               placeholder="Escreva uma dica (opcional) e grave o áudio..."
@@ -107,10 +107,13 @@ function StudentAnswer({ sub, emptyText, reply }) {
                 className="px-3.5 py-2 rounded-xl bg-[#0E234B] hover:bg-[#14336B] text-[#FFC72C] text-xs font-extrabold">
                 🎙️ {fb ? "Regravar áudio" : "Gravar áudio de feedback"}</button>
             )}
-            <button type="button"
+            <button type="button" disabled={reply.isRecording}
               onClick={() => { const t=(reply.replyingSubId===sub.id?reply.noteText:"").trim();
                 if(t && !t.startsWith("✍️ Escreva a dica")) reply.onQuickVerdict(sub.id, t);
-                else { reply.setReplyingSubId(sub.id); reply.setNoteText("✍️ Escreva a dica aqui primeiro…"); } }}
+                // Never put the hint text INTO the input value: typing after
+                // it kept the prefix and the tip was silently filtered out.
+                else { reply.setReplyingSubId(sub.id); reply.setNoteText("");
+                  document.getElementById(`mirror-tip-${sub.id}`)?.focus(); } }}
               className="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-extrabold">Enviar só texto</button>
           </div>
         </div>
@@ -252,7 +255,7 @@ export default function TeacherClassroom({
   };
   const saveNote = () => {
     if (!note.trim()) return;
-    const entry = { id: `note-${Date.now()}`, lessonId: lesson.id, lessonTitle: lesson.title, text: note.trim(), createdAt: new Date().toISOString() };
+    const entry = { id: `note-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`, lessonId: lesson.id, lessonTitle: lesson.title, text: note.trim(), createdAt: new Date().toISOString() };
     update({ teacherNotes: [entry, ...(student.teacherNotes || [])].slice(0, 100) }, "📝 Anotação salva no perfil do aluno");
     setNote("");
   };

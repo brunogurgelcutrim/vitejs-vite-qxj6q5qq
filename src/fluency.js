@@ -171,7 +171,10 @@ export const seedChunkReviewItems = (student, lessons, now = new Date()) => {
       }));
     });
   });
-  return { items: [...fresh, ...existing].slice(0, 150), added: fresh.length };
+  // Same 300 cap as normalizeReviewItems/save: 150 here silently
+  // deleted review items 151+ on every graded submission (seed runs
+  // inside handleSaveStudentSubmission, not only once).
+  return { items: [...fresh, ...existing].slice(0, 300), added: fresh.length };
 };
 
 export const reviewStats = (student, now = new Date()) => {

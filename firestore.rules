@@ -41,7 +41,11 @@ service cloud.firestore {
         && textoValido(d.nome, 120) && d.nome.size() >= 3
         && textoValido(d.nascimento, 20)
         && (d.nascimento == '' || d.nascimento.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$'))
-        && (d.tipo != 'crianca' || d.nascimento.matches('^20(1[89]|2[0-2])-[0-9]{2}-[0-9]{2}$'))
+        // Criança: 5-8 anos em 18/01/2027 (faixa exata, não só o ano);
+        // adulto: nascimento obrigatório e maior de idade.
+        && (d.tipo != 'crianca' || (d.nascimento > '2018-01-18' && d.nascimento <= '2022-01-18'))
+        && (d.tipo != 'adulto' || (d.nascimento.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+            && d.nascimento <= '2008-12-31'))
         && textoValido(d.cpfAluno, 20)
         && textoValido(d.local, 60)
         && (!('turma' in d) || textoValido(d.turma, 100))
@@ -77,13 +81,18 @@ service cloud.firestore {
                 // (R$200 até 18/01/2027, R$250 depois — ambos aceitos aqui,
                 // o app calcula pela data de Fortaleza).
                 && d.mensalidade in [200, 250] && d.valorMensal == d.mensalidade
-                && ((d.local == 'Quintal Lúdico' && d.turma in [
-                      'Turma 1 · Segunda e quarta 13h30–14h20',
-                      'Turma 2 · Segunda e quarta 14h30–15h20'])
-                 || (d.local == 'Spazio di Florença' && d.moradorSpazio == true && d.turma in [
-                      'Turma 1 · Segunda e quarta 16h00–16h50',
-                      'Turma 2 · Segunda e quarta 17h00–17h50'])
-                 || (d.local == 'Único Reforço Escolar' && d.turma in [
+                && ((d.local == 'Quintal Lúdico' && (
+                      (d.turma == 'Turma 1 · Segunda e quarta 13h30–14h20'
+                        && d.nascimento > '2020-01-18')
+                      || (d.turma == 'Turma 2 · Segunda e quarta 14h30–15h20'
+                        && d.nascimento <= '2020-01-18')))
+                 || (d.local == 'Spazio di Florença' && d.moradorSpazio == true && (
+                      (d.turma == 'Turma 1 · Segunda e quarta 16h00–16h50'
+                        && d.nascimento > '2020-01-18')
+                      || (d.turma == 'Turma 2 · Segunda e quarta 17h00–17h50'
+                        && d.nascimento <= '2020-01-18')))
+                 || (d.local == 'Único Reforço Escolar' && d.nascimento <= '2020-01-18'
+                      && d.turma in [
                       'Turma 1 · Terça 16h30–17h20 + Sexta 13h30–14h20',
                       'Turma 2 · Terça 17h30–18h20 + Sexta 14h30–15h20'])))
             : (d.local in ['Online', 'Presencial']
@@ -234,6 +243,7 @@ service cloud.firestore {
         && d.imagem in ['sim', 'nao']
         && d.aceito == true
         && textoValido(d.assinadoEm, 40)
+        && d.assinadoEm.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}T.*')
         && d.origem == 'assinatura-publica'
         // Snapshot do que foi assinado
         && d.valorMensal is number && d.valorMensal >= 0 && d.valorMensal <= 10000

@@ -250,6 +250,10 @@ const platformApi = async (action, payload = {}) => {
   const data = await res.json().catch(() => ({}));
   return { ok: res.ok, status: res.status, data };
 };
+// Collision-proof local ids: Date.now() alone collides when two items
+// are created in the same millisecond (merge/delete/audio keys break).
+const uniqueLocalId = (prefix) =>
+  `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
 // Gemini through the server proxy: the API key never reaches the browser.
 const geminiGenerate = async (model, payload) => {
   const { ok, status, data } = await platformApi("gemini", { model, payload });
@@ -494,7 +498,11 @@ const readSharedTtsCache = async (cacheKey) => {
     const id = await ttsCacheDocId(cacheKey);
     const { ok, data } = await platformApi("tts-cache-get", { cacheId: id });
     if (!ok || !data.data) return null;
-    const blob = new Blob([base64ToUint8Array(data.data)], { type: "audio/wav" });
+    const bytes = base64ToUint8Array(data.data);
+    // Never cache a poisoned/invalid shared entry: require RIFF/WAVE.
+    if (bytes.length < 44 || String.fromCharCode(...bytes.slice(0, 4)) !== "RIFF" ||
+        String.fromCharCode(...bytes.slice(8, 12)) !== "WAVE") return null;
+    const blob = new Blob([bytes], { type: "audio/wav" });
     const url = URL.createObjectURL(blob);
     GEMINI_TTS_CACHE.set(cacheKey, url);
     writePersistentTtsCache(cacheKey, blob);
@@ -510,7 +518,16 @@ const writeSharedTtsCache = async (cacheKey, wavBlob) => {
     const b64 = await blobToBase64(wavBlob);
     const chunks = [];
     for (let i = 0; i < b64.length; i += TTS_CHUNK_CHARS) chunks.push(b64.slice(i, i + TTS_CHUNK_CHARS));
-    await platformApi("tts-cache-put", { cacheId: id, chunks });
+    // One chunk per request: all chunks in a single JSON body exceeded
+    // Vercel's ~4.5MB function limit for long B2/C1 listening audio.
+    const uploadId = Math.random().toString(36).slice(2, 10);
+    for (let i = 0; i < chunks.length; i++) {
+      const r = await platformApi("tts-cache-put-chunk", {
+        cacheId: id, uploadId, chunkIndex: i, totalChunks: chunks.length, chunk: chunks[i]
+      });
+      if (!r.ok) return;
+    }
+    await platformApi("tts-cache-put-commit", { cacheId: id, uploadId, totalChunks: chunks.length });
   } catch (e) {
     // Cache write is best-effort; playback already succeeded.
   }
@@ -653,7 +670,7 @@ const pcm16BytesToWavBlob = (rawResponseBytes, fallbackSampleRate = 24000) => {
 
 // Convert any recorded audio Blob (webm/ogg/mp4) into a compact, universal 16kHz mono WAV Blob
 // so playback works reliably across Chrome, Safari, iOS, and Firestore sync!
-const convertAudioBlobToUniversalWav = async (audioBlob) => {
+const convertAudioBlobToUniversalWav = async (audioBlob, targetRate = 16000) => {
   try {
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) return audioBlob;
@@ -666,7 +683,6 @@ const convertAudioBlobToUniversalWav = async (audioBlob) => {
       try { await ctx.close(); } catch (err) {}
       throw e;
     }
-    const targetRate = 16000;
     const offlineLen = Math.max(1, Math.ceil(decoded.duration * targetRate));
     const offlineCtx = new OfflineAudioContext(1, offlineLen, targetRate);
     const src = offlineCtx.createBufferSource();
@@ -790,26 +806,20 @@ const fetchGeminiTtsUrl = async (text, voiceName = "Aoede", onProgress = null) =
     return { url: GEMINI_TTS_CACHE.get(cacheKey), error: null };
   }
 
-  const diskUrl = await readPersistentTtsCache(cacheKey);
-  if (diskUrl) {
-    return { url: diskUrl, error: null };
-  }
-
-  const sharedUrl = await readSharedTtsCache(cacheKey);
-  if (sharedUrl) {
-    return { url: sharedUrl, error: null };
-  }
-
+  // Register the in-flight promise BEFORE any await: two concurrent
+  // calls for the same text used to both pass the cache checks and
+  // each pay for a Gemini TTS generation.
   if (GEMINI_TTS_INFLIGHT.has(cacheKey)) {
     return GEMINI_TTS_INFLIGHT.get(cacheKey);
   }
 
-  const key = resolveGeminiApiKey();
-  if (!key) {
-    return { url: null, error: "MISSING_KEY" };
-  }
-
   const requestPromise = (async () => {
+    const diskUrl = await readPersistentTtsCache(cacheKey);
+    if (diskUrl) return { url: diskUrl, error: null };
+    const sharedUrl = await readSharedTtsCache(cacheKey);
+    if (sharedUrl) return { url: sharedUrl, error: null };
+    const key = resolveGeminiApiKey();
+    if (!key) return { url: null, error: "MISSING_KEY" };
     const modelsToTry = ["gemini-3.8-flash-lite-tts", "gemini-2.5-flash-preview-tts"];
     let lastError = "Failed to generate Gemini audio.";
 
@@ -910,7 +920,11 @@ const evaluateStudentAudioWithGemini = async (audioBlob, promptQuestion, level =
   const key = resolveGeminiApiKey();
   if (!key) return graderError();
   try {
-    const wavBlob = await convertAudioBlobToUniversalWav(audioBlob);
+    let wavBlob = await convertAudioBlobToUniversalWav(audioBlob);
+    // 120s at 16kHz is ~5.1M base64 chars — over Vercel's request-body
+    // limit, so long answers never reached the grader. An 8kHz copy is
+    // half the size and plenty for speech grading; stored audio stays 16kHz.
+    if (wavBlob.size > 2600000) wavBlob = await convertAudioBlobToUniversalWav(wavBlob, 8000);
     const base64Audio = await blobToBase64(wavBlob);
     const mimeType = wavBlob.type || "audio/wav";
     const lessonLine = lessonContext
@@ -998,19 +1012,21 @@ Return ONLY JSON:
       try { parsed = JSON.parse(rawText); } catch (e) { continue; }
       const score = clampScore(parsed.score);
       if (score === null) continue; // unusable grade: try next model, never invent one
+      const txt = (v) => (typeof v === "string" ? v : "");
       return {
         score,
-        transcript: parsed.transcript || "Spoken response captured.",
+        transcript: txt(parsed.transcript) || "Spoken response captured.",
         whatWentWell:
-          parsed.whatWentWell || "Great effort speaking clearly and expressing your idea!",
+          txt(parsed.whatWentWell) || "Great effort speaking clearly and expressing your idea!",
         feedback:
-          parsed.feedback ||
+          txt(parsed.feedback) ||
           (score >= 90
             ? "That was correct and natural — great job answering exactly what was asked!"
             : "Good effort! Listen to the native version below, compare it with yours, and re-record fixing one thing."),
-        focusCorrections: (Array.isArray(parsed.focusCorrections) ? parsed.focusCorrections : []).slice(0, 2),
+        focusCorrections: (Array.isArray(parsed.focusCorrections)
+          ? parsed.focusCorrections.filter((x) => typeof x === "string") : []).slice(0, 2),
         correctedSentence:
-          parsed.correctedSentence || parsed.transcript || ""
+          txt(parsed.correctedSentence) || txt(parsed.transcript) || ""
       };
     }
     throw new Error("All Gemini evaluation models unavailable");
@@ -1042,8 +1058,10 @@ Return ONLY valid JSON with keys:
     if (score === null) throw new Error("unusable draft grade");
     return {
       score,
-      feedback: parsed.feedback || "Great structure and vocabulary! Now practice speaking it aloud.",
-      upgradedVersion: parsed.upgradedVersion || draftText
+      feedback: typeof parsed.feedback === "string" && parsed.feedback
+        ? parsed.feedback : "Great structure and vocabulary! Now practice speaking it aloud.",
+      upgradedVersion: typeof parsed.upgradedVersion === "string" && parsed.upgradedVersion
+        ? parsed.upgradedVersion : draftText
     };
   } catch (e) {
     return { error: true, score: null, feedback: "The AI coach could not check this draft right now — no score was invented. Please tap Check Draft again.", upgradedVersion: draftText };
@@ -1060,7 +1078,8 @@ const generateRoleplayReplyWithGemini = async (audioBlob, scenario, history, lev
     };
   }
   try {
-    const wavBlob = await convertAudioBlobToUniversalWav(audioBlob);
+    let wavBlob = await convertAudioBlobToUniversalWav(audioBlob);
+    if (wavBlob.size > 2600000) wavBlob = await convertAudioBlobToUniversalWav(wavBlob, 8000);
     const base64Audio = await blobToBase64(wavBlob);
     const mimeType = wavBlob.type || "audio/wav";
     const historySummary = history.slice(-12)
@@ -1096,12 +1115,12 @@ Listen carefully to the student's latest spoken audio reply. Return ONLY valid J
     if (!res || !res.ok) throw new Error("Roleplay API error");
     const data = await res.json();
     const parsed = JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}");
+    const txt = (v, fb) => (typeof v === "string" && v ? v : fb);
     return {
-      studentTranscript: parsed.studentTranscript || "Spoken reply captured.",
-      partnerReply: parsed.partnerReply || "Wonderful! What else can I help you with?",
-      coachTip:
-        parsed.coachTip ||
-        "How to be better: Keep your sentences complete and add polite details!"
+      studentTranscript: txt(parsed.studentTranscript, "Spoken reply captured."),
+      partnerReply: txt(parsed.partnerReply, "Wonderful! What else can I help you with?"),
+      coachTip: txt(parsed.coachTip,
+        "How to be better: Keep your sentences complete and add polite details!")
     };
   } catch (e) {
     return {
@@ -8039,7 +8058,7 @@ const SpeakingRecorderCard = ({
   const timerRef = useRef(null);
   // 30 prompts (B1 11-20, B2/C1 1-10) ask for 1-2 / 2 minutes of
   // speaking; the old hard 60s cap cut those answers in half.
-  const maxRecordSeconds = /\b(1\s*[\u2013-]\s*2|2)\s*minutes?\b/i.test(String(promptQuestion || ""))
+  const maxRecordSeconds = /\b(?:1\s*(?:[\u2013-]|\bto\b)\s*2|2|two)[-\s]*minutes?\b/i.test(String(promptQuestion || ""))
     ? 120 : 60;
 
   const formatTimer = (sec) => {
@@ -8197,10 +8216,12 @@ const SpeakingRecorderCard = ({
     const prevBest = myPreviousAnswers.reduce(
       (m, x) => Math.max(m, Number(x.aiEvaluation?.score) || 0, Number(x.prevBestScore) || 0), 0);
     const newScore = Number(aiEvaluation?.score) || 0;
-    const improvement = prevBest > 0 ? newScore - prevBest : 0;
+    // A previous best of exactly 0 is still a previous attempt:
+    // 0 -> 100 must earn the improvement bonus.
+    const improvement = myPreviousAnswers.length > 0 ? newScore - prevBest : 0;
     const improvementXp = improvement > 0 ? Math.min(20, Math.max(5, Math.round(improvement / 2))) : 0;
     const submissionEntry = {
-      id: `sub-${Date.now()}`,
+      id: uniqueLocalId("sub"),
       lessonId,
       promptTitle: promptTitle || "Speaking Response",
       promptQuestion,
@@ -8214,7 +8235,7 @@ const SpeakingRecorderCard = ({
       // earns ONLY the improvement bonus (0 if the score did not improve).
       xpReward: myPreviousAnswers.length > 0 ? improvementXp : xpReward + improvementXp,
       improvement,
-      prevBestScore: prevBest || null,
+      prevBestScore: myPreviousAnswers.length > 0 ? prevBest : null,
       kind: submissionKind,
       reviewItemId
     };
@@ -8763,6 +8784,9 @@ export default function App() {
   const [students, setStudents] = useState([]);
   const persistInFlightRef = useRef(0);
   const audioDocCacheRef = useRef({});
+  // Cache is scoped by student: identical audioIds across students
+  // (same-ms submissions) must never serve another student's voice.
+  const audioCacheKey = (studentId, audioId) => `${studentId}:${audioId}`;
   // Safe-save state: last synced snapshot per student (merge baseline),
   // students with unsaved/failed changes (poll must not overwrite them),
   // and a per-student queue so saves never race each other.
@@ -8925,6 +8949,7 @@ export default function App() {
   const roleplayStartingRef = useRef(false);
   const roleplayStreamRef = useRef(null);
   const roleplayChunksRef = useRef([]);
+  const roleplayGenerationRef = useRef(0);
 
   // 15-Second Speed Challenge States
   const [speedPromptIdx, setSpeedPromptIdx] = useState(0);
@@ -9029,6 +9054,10 @@ export default function App() {
   // Speaking Studio follows the current lesson: a new lesson means a fresh
   // role-play conversation and speed prompts from that lesson.
   useEffect(() => {
+    // Invalidate any in-flight ("thinking") role-play turn too: its
+    // reply/XP/log must not land on the new lesson's conversation.
+    roleplayGenerationRef.current += 1;
+    setIsRoleplayThinking(false);
     // Lesson switch mid-turn: stop the recorder so the old lesson's
     // turn is not appended to the new lesson's conversation.
     try {
@@ -9137,11 +9166,11 @@ export default function App() {
     const fill = (item) => {
       if (!item) return item;
       let next = item;
-      if (item.audioRef && !item.audioDataUrl && audioDocCacheRef.current[item.audioRef])
-        next = { ...next, audioDataUrl: audioDocCacheRef.current[item.audioRef] };
+      if (item.audioRef && !item.audioDataUrl && audioDocCacheRef.current[audioCacheKey(stu.id, item.audioRef)])
+        next = { ...next, audioDataUrl: audioDocCacheRef.current[audioCacheKey(stu.id, item.audioRef)] };
       if (item.teacherFeedback?.audioRef && !item.teacherFeedback.audioDataUrl &&
-          audioDocCacheRef.current[item.teacherFeedback.audioRef])
-        next = { ...next, teacherFeedback: { ...next.teacherFeedback, audioDataUrl: audioDocCacheRef.current[item.teacherFeedback.audioRef] } };
+          audioDocCacheRef.current[audioCacheKey(stu.id, item.teacherFeedback.audioRef)])
+        next = { ...next, teacherFeedback: { ...next.teacherFeedback, audioDataUrl: audioDocCacheRef.current[audioCacheKey(stu.id, item.teacherFeedback.audioRef)] } };
       return next;
     };
     return {
@@ -9577,18 +9606,36 @@ export default function App() {
     delete clean._updateTime;
     const asStudent = Boolean(platformAuth.sessionToken && platformAuth.studentId === studentObj.id);
     for (const a of audios) {
-      if (audioDocCacheRef.current[a.audioId] === a.audioDataUrl) continue;
+      if (audioDocCacheRef.current[audioCacheKey(studentObj.id, a.audioId)] === a.audioDataUrl) continue;
       // 30-60s answers (what the UI asks for) exceed one Firestore doc:
       // split the data URL into <=600k chunks; the API reassembles.
       const audioChunks = [];
       for (let i = 0; i < a.audioDataUrl.length; i += 600000)
         audioChunks.push(a.audioDataUrl.slice(i, i + 600000));
       if (asStudent || platformAuth.teacherIdToken) {
-        const { ok, status } = await platformApi("audio-put", {
-          studentId: studentObj.id, audioId: a.audioId,
-          ...(audioChunks.length > 1 ? { chunks: audioChunks } : { audioDataUrl: a.audioDataUrl })
-        });
-        if (!ok) throw new Error(`audio save failed: ${status}`);
+        if (audioChunks.length > 1) {
+          // One chunk per request (staging + commit server-side): all
+          // chunks in one JSON body exceeded Vercel's ~4.5MB limit for
+          // 90-120s recordings, so long answers silently failed to save.
+          const uploadId = Math.random().toString(36).slice(2, 10);
+          for (let i = 0; i < audioChunks.length; i++) {
+            const r = await platformApi("audio-put-chunk", {
+              studentId: studentObj.id, audioId: a.audioId, uploadId,
+              chunkIndex: i, totalChunks: audioChunks.length, chunk: audioChunks[i]
+            });
+            if (!r.ok) throw new Error(`audio save failed: ${r.status}`);
+          }
+          const r = await platformApi("audio-put-commit", {
+            studentId: studentObj.id, audioId: a.audioId, uploadId,
+            totalChunks: audioChunks.length
+          });
+          if (!r.ok) throw new Error(`audio save failed: ${r.status}`);
+        } else {
+          const { ok, status } = await platformApi("audio-put", {
+            studentId: studentObj.id, audioId: a.audioId, audioDataUrl: a.audioDataUrl
+          });
+          if (!ok) throw new Error(`audio save failed: ${status}`);
+        }
       } else {
         const base = `${FIRESTORE_STUDENTS_URL}/${encodeURIComponent(studentObj.id)}/audios/${encodeURIComponent(a.audioId)}`;
         const putDoc = (url, fields) => firestoreFetch(url, {
@@ -9603,7 +9650,7 @@ export default function App() {
         const r = await putDoc(base, { audioDataUrl: audioChunks[0], chunks: audioChunks.length });
         if (!r.ok) throw new Error(`audio save failed: ${r.status}`);
       }
-      audioDocCacheRef.current[a.audioId] = a.audioDataUrl;
+      audioDocCacheRef.current[audioCacheKey(studentObj.id, a.audioId)] = a.audioDataUrl;
     }
     // Read -> merge -> PATCH guarded by the document updateTime we read
     // (currentDocument.updateTime precondition). If the other side wrote
@@ -9751,19 +9798,19 @@ export default function App() {
     (stu.submissions || []).forEach(collect);
     (stu.activityLog || []).forEach(collect);
     for (const audioId of needed) {
-      if (audioDocCacheRef.current[audioId]) continue;
+      if (audioDocCacheRef.current[audioCacheKey(stu.id, audioId)]) continue;
       try {
         const { ok, data } = await platformApi("audio-get", { studentId: stu.id, audioId });
-        if (ok && data.audioDataUrl) audioDocCacheRef.current[audioId] = data.audioDataUrl;
+        if (ok && data.audioDataUrl) audioDocCacheRef.current[audioCacheKey(stu.id, audioId)] = data.audioDataUrl;
       } catch (e) {}
     }
     const fill = (item) => {
       if (!item) return item;
       const next = { ...item };
-      if (next.audioRef && !next.audioDataUrl && audioDocCacheRef.current[next.audioRef])
-        next.audioDataUrl = audioDocCacheRef.current[next.audioRef];
-      if (next.teacherFeedback && next.teacherFeedback.audioRef && !next.teacherFeedback.audioDataUrl && audioDocCacheRef.current[next.teacherFeedback.audioRef])
-        next.teacherFeedback = { ...next.teacherFeedback, audioDataUrl: audioDocCacheRef.current[next.teacherFeedback.audioRef] };
+      if (next.audioRef && !next.audioDataUrl && audioDocCacheRef.current[audioCacheKey(stu.id, next.audioRef)])
+        next.audioDataUrl = audioDocCacheRef.current[audioCacheKey(stu.id, next.audioRef)];
+      if (next.teacherFeedback && next.teacherFeedback.audioRef && !next.teacherFeedback.audioDataUrl && audioDocCacheRef.current[audioCacheKey(stu.id, next.teacherFeedback.audioRef)])
+        next.teacherFeedback = { ...next.teacherFeedback, audioDataUrl: audioDocCacheRef.current[audioCacheKey(stu.id, next.teacherFeedback.audioRef)] };
       return next;
     };
     return {
@@ -9848,7 +9895,7 @@ export default function App() {
               ...(s.activityLog || [])
             ]
           : s.activityLog || [];
-        const cappedLog = capKeepingFeedback(nextLog, 300);
+        const cappedLog = capKeepingFeedback(nextLog, 600);
         const gamified = applyXpAward(s, points);
         const { _freezeUsed, _freezeEarned, ...gamifiedFields } = gamified;
         if (_freezeEarned) {
@@ -9882,7 +9929,7 @@ export default function App() {
           ...(s.activityLog || [])
         ]
       };
-      updated.activityLog = capKeepingFeedback(updated.activityLog, 300);
+      updated.activityLog = capKeepingFeedback(updated.activityLog, 600);
       persistStudentToCloud(updated);
       return updated;
     }));
@@ -10101,7 +10148,7 @@ export default function App() {
           submissionObj.aiEvaluation.correctedSentence.trim() !== ""
             ? [
                 {
-                  id: `mistake-${Date.now()}`,
+                  id: uniqueLocalId("mistake"),
                   original: submissionObj.aiEvaluation.transcript,
                   corrected: submissionObj.aiEvaluation.correctedSentence,
                   tip: submissionObj.aiEvaluation.feedback,
@@ -10128,7 +10175,7 @@ export default function App() {
             const today = dayKeyOf();
             nextReviewItems = [
               {
-                id: `rev-${Date.now()}`,
+                id: uniqueLocalId("rev"),
                 original: newMistake[0].original || "",
                 corrected: corr,
                 tip: newMistake[0].tip || "",
@@ -10211,7 +10258,7 @@ export default function App() {
                   old.promptTitle === submissionObj.promptTitle
                 )
             )
-          ], 2000),
+          ], 800),
           mistakeBank: [...newMistake, ...existingMistakes].slice(0, 20),
           reviewItems: seededReview,
           chunkSeedV1: true
@@ -10364,6 +10411,7 @@ export default function App() {
     roleplayStartingRef.current = true;
     const lessonAtStart = currentLesson;
     const studentAtStart = activeStudent;
+    const genAtStart = roleplayGenerationRef.current;
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       roleplayStreamRef.current = stream;
@@ -10383,6 +10431,7 @@ export default function App() {
           roleplayHistory,
           lessonAtStart.level
         );
+        if (genAtStart !== roleplayGenerationRef.current) return;
         setIsRoleplayThinking(false);
         setRoleplayHistory((prev) => [
           ...prev,
@@ -10574,7 +10623,13 @@ export default function App() {
         const base64Audio = await blobToBase64(wavBlob);
         const dataUrl = `data:audio/wav;base64,${base64Audio}`;
         stream.getTracks().forEach((t) => t.stop());
-
+        const targetNow = studentsRef.current.find((x) => x.id === targetStudentId);
+        if (!targetNow || !(targetNow.activityLog || []).some((x) => x.id === activityId)) {
+          setSaveToast("⚠️ Essa atividade não está mais aqui — seu áudio não foi anexado. Abra a atividade atual e responda nela.");
+          setTimeout(() => setSaveToast(null), 6000);
+          setReplyingActivityId(null);
+          return;
+        }
         setStudents((prev) =>
           prev.map((stu) => {
             if (stu.id !== targetStudentId) return stu;
@@ -10719,17 +10774,25 @@ export default function App() {
     // Remove the stored audio docs too — orphaned chunks kept student
     // voice data in Firestore after Bruno deleted the recording.
     const prefix = kind === "submission" ? "sub" : "act";
-    platformApi("audio-delete", { studentId: activeStudent.id, audioId: `${prefix}-${itemId}` }).catch(() => {});
-    platformApi("audio-delete", { studentId: activeStudent.id, audioId: `${prefix}-${itemId}-teacher` }).catch(() => {});
+    const ownerId = activeStudent.id;
     setStudents((prev) =>
       prev.map((stu) => {
-        if (stu.id !== activeStudent.id) return stu;
+        if (stu.id !== ownerId) return stu;
         const updated = {
           ...stu,
           submissions: kind === "submission" ? (stu.submissions || []).filter((s) => s.id !== itemId) : stu.submissions,
           activityLog: kind === "activity" ? (stu.activityLog || []).filter((a) => a.id !== itemId) : stu.activityLog
         };
+        // Persist FIRST, delete audio only after: deleting audio first
+        // left a live item with dead audio when the save failed. Clear
+        // the local cache so a poll cannot resurrect the deleted audio.
         persistStudentToCloud(updated).then((ok) => {
+          if (ok) {
+            delete audioDocCacheRef.current[audioCacheKey(ownerId, `${prefix}-${itemId}`)];
+            delete audioDocCacheRef.current[audioCacheKey(ownerId, `${prefix}-${itemId}-teacher`)];
+            platformApi("audio-delete", { studentId: ownerId, audioId: `${prefix}-${itemId}` }).catch(() => {});
+            platformApi("audio-delete", { studentId: ownerId, audioId: `${prefix}-${itemId}-teacher` }).catch(() => {});
+          }
           setSaveToast(ok ? "Deleted." : "Could not delete — check connection.");
           setTimeout(() => setSaveToast(null), 4000);
         });
@@ -10741,10 +10804,10 @@ export default function App() {
   const deleteTeacherReply = (kind, itemId) => {
     if (typeof window !== "undefined" && !window.confirm("Delete your voice reply? The student will no longer see it.")) return;
     const prefix = kind === "submission" ? "sub" : "act";
-    platformApi("audio-delete", { studentId: activeStudent.id, audioId: `${prefix}-${itemId}-teacher` }).catch(() => {});
+    const ownerId = activeStudent.id;
     setStudents((prev) =>
       prev.map((stu) => {
-        if (stu.id !== activeStudent.id) return stu;
+        if (stu.id !== ownerId) return stu;
         const clear = (item) => {
           if (item.id !== itemId) return item;
           const next = { ...item };
@@ -10757,6 +10820,10 @@ export default function App() {
           activityLog: kind === "activity" ? (stu.activityLog || []).map(clear) : stu.activityLog
         };
         persistStudentToCloud(updated).then((ok) => {
+          if (ok) {
+            delete audioDocCacheRef.current[audioCacheKey(ownerId, `${prefix}-${itemId}-teacher`)];
+            platformApi("audio-delete", { studentId: ownerId, audioId: `${prefix}-${itemId}-teacher` }).catch(() => {});
+          }
           setSaveToast(ok ? "Your reply was deleted." : "Could not delete — check connection.");
           setTimeout(() => setSaveToast(null), 4000);
         });
@@ -10847,6 +10914,7 @@ export default function App() {
     } catch (err) {}
     setAuthSession(null);
     setStudents([]);
+    studentsRef.current = [];
     setSelectedStudentId(null);
     settingsFetchedRef.current = false;
     setNewGeminiKeyDraft("");
@@ -10854,6 +10922,29 @@ export default function App() {
     setLoginStudentPin("");
     setLoginTeacherPassword("");
     setLoginError("");
+    // Shared-device hygiene: no student data/audio/drafts survive logout,
+    // and pending saves are superseded so retries cannot fire unauthenticated.
+    setLeagueStudents([]);
+    audioDocCacheRef.current = {};
+    syncedBaselineRef.current = {};
+    pendingSaveRef.current = new Map();
+    Object.keys(saveVersionRef.current).forEach((id) => { saveVersionRef.current[id] += 1; });
+    roleplayGenerationRef.current += 1;
+    setRoleplayHistory([]);
+    setIsRoleplayThinking(false);
+    setProfileDraft({});
+    setShowProfileModal(false);
+    setTeacherNoteText("");
+    setTeacherActivityNoteText("");
+    setReplyingSubId(null);
+    setReplyingActivityId(null);
+    setQuizSelections({});
+    setPracticeInput("");
+    setPracticeAiFeedback(null);
+    setCelebration(null);
+    setXpToast(null);
+    setShowNotifications(false);
+    setSaveToast(null);
   };
 
   // ==========================================================================
@@ -11965,14 +12056,14 @@ export default function App() {
                                       level: stu.level || "A1",
                                       pin: String(stu.pin || generateRandomPin()),
                                       xp: Number(stu.xp) || 0,
-                                      streak: Number(stu.streak) || 1
+                                      streak: Number.isFinite(Number(stu.streak)) ? Number(stu.streak) : 1
                                     });
                                   }}
                                   className="px-3 py-1.5 rounded-xl bg-white border border-slate-300 text-xs font-bold text-[#0E234B] hover:bg-slate-100"
                                 >
                                   Edit Info
                                 </button>
-                                {students.length > 1 && (
+                                {students.length >= 1 && (
                                   <button
                                     type="button"
                                     onClick={async () => {
@@ -12342,6 +12433,7 @@ export default function App() {
                                               setReplyingSubId(sub.id);
                                               setTeacherNoteText(e.target.value);
                                             }}
+                                            disabled={isTeacherRecording}
                                             placeholder="Optional improvement tip note for this question..."
                                             className="flex-1 px-3 py-1.5 rounded-xl border border-slate-300 text-xs bg-slate-50"
                                           />
@@ -12419,6 +12511,7 @@ export default function App() {
                                             setReplyingActivityId(act.id);
                                             setTeacherActivityNoteText(e.target.value);
                                           }}
+                                          disabled={isTeacherActivityRecording}
                                           placeholder="Optional tip note for this question..."
                                           className="flex-1 px-3 py-1.5 rounded-xl border border-slate-300 text-xs bg-slate-50"
                                         />
@@ -12899,6 +12992,7 @@ export default function App() {
                                   setReplyingSubId(sub.id);
                                   setTeacherNoteText(e.target.value);
                                 }}
+                                disabled={isTeacherRecording}
                                 placeholder="Optional quick written note for student..."
                                 className="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs bg-white"
                               />
