@@ -1649,729 +1649,1260 @@ const LESSON_BLUEPRINTS = [
     speakingPrompt: "FINAL MISSION — no script: Plan a surprise birthday party with your friends. Decide the place and time, organize who brings cake, balloons and drinks, keep the secret, and do the big 'Surprise!' moment. Use words from the whole A1: family, food, plans, feelings. This is your A1 celebration — speak with confidence! Record, listen, record again fixing ONE thing."
   },
   // A2 (10 Lessons),
-  { id: "a2-l1", level: "A2", number: 11, title: "Talking About Past Weekends", iconName: "Coffee", objective: "Use past tense naturally to share stories about your weekend.",
-    warmupQuestions: ["What was the best part of your last weekend?", "Did you go anywhere special or stay home?"],
+  // A2 (10 book lessons, full A1 standard)
+{ id: "a2-l1", level: "A2", number: 21, title: "My Daily Routine", iconName: "Sun", objective: "Talk about a daily routine, use routine vocabulary and time expressions, answer questions about habits and activities, and compare daily routines.",
+    warmupQuestions: ["What time do you usually wake up?", "What do you usually have for breakfast?", "What do you do in the afternoon?", "What do you do before bed?"],
     vocabulary: [
-      { word: "Catch up with", phonetics: "/kætʃ ʌp wɪð/", meaning: "Talk to someone you haven't seen in a while", example: "I caught up with an old college friend over lunch." },
-      { word: "Worth it", phonetics: "/wɜːrθ ɪt/", meaning: "Good enough to justify the time or money", example: "The movie was long, but totally worth it." },
-      { word: "Exhausted", phonetics: "/ɪɡˈzɔː.stɪd/", meaning: "Extremely tired", example: "After hiking all day, I was exhausted." }
+      { word: "Wake up", phonetics: "/weɪk ʌp/", meaning: "To stop sleeping and start the day", example: "I usually wake up at seven o'clock." },
+      { word: "Get out of bed", phonetics: "/ɡet aʊt əv bed/", meaning: "To leave your bed", example: "First, I check my phone and get out of bed." },
+      { word: "Have breakfast", phonetics: "/hæv ˈbrek.fəst/", meaning: "To eat in the morning", example: "I usually have coffee, bread, and fruit for breakfast." },
+      { word: "Take a short break", phonetics: "/teɪk ə ʃɔːrt breɪk/", meaning: "To rest for a little time", example: "In the afternoon, I have lunch and take a short break." },
+      { word: "Go for a walk", phonetics: "/ɡoʊ fɔːr ə wɔːk/", meaning: "To walk outside for exercise or fresh air", example: "Sometimes I go for a walk or listen to music." },
+      { word: "Have dinner", phonetics: "/hæv ˈdɪn.ər/", meaning: "To eat the evening meal", example: "In the evening, I have dinner with my family." },
+      { word: "Watch a series", phonetics: "/wɑːtʃ ə ˈsɪr.iːz/", meaning: "To watch episodes of a TV show", example: "After dinner, I watch a series or read a book." },
+      { word: "Organized", phonetics: "/ˈɔːr.ɡə.naɪzd/", meaning: "Neat and with a plan", example: "My routine helps me feel organized during the day." }
     ],
     expressions: [
-      { phrase: "It turned out great!", meaning: "The final result was very good", example: "It rained at first, but the trip turned out great!" },
-      { phrase: "Nothing much, just...", meaning: "Casual reply when you had a quiet weekend", example: "What did you do? — Nothing much, just relaxed at home." }
+      { phrase: "I usually wake up at seven o'clock.", meaning: "Say the time you normally stop sleeping", example: "I usually wake up at seven o'clock in the morning." },
+      { phrase: "In the afternoon, I...", meaning: "Introduce an afternoon activity", example: "In the afternoon, I have lunch and take a short break." },
+      { phrase: "After dinner, I...", meaning: "Introduce an activity after the evening meal", example: "After dinner, I watch a series, read a book, or talk to my friends." },
+      { phrase: "I usually go to bed at around eleven o'clock.", meaning: "Say your normal bedtime", example: "I usually go to bed at around eleven o'clock." },
+      { phrase: "My routine is simple, but I like it.", meaning: "Give a positive opinion about your routine", example: "My routine is simple, but I like it. It helps me feel organized." }
     ],
-    listeningScript: "Last Saturday I caught up with my best friend at a new sushi restaurant. The food was amazing and totally worth it!",
+    listeningScript: "Hello! My name is Anna, and today I want to talk about my daily routine. I usually wake up at seven o'clock in the morning. First, I check my phone and get out of bed. Then, I take a shower and have breakfast. For breakfast, I usually have coffee, bread, and fruit. After breakfast, I start working or studying. In the afternoon, I have lunch and take a short break. Sometimes I go for a walk or listen to music. In the evening, I have dinner with my family. After dinner, I watch a series, read a book, or talk to my friends. I usually go to bed at around eleven o'clock. My routine is simple, but I like it. It helps me feel organized during the day.",
     listeningQuestions: [
-      { q: "Who did the speaker meet on Saturday?", options: ["Their boss", "Their best friend", "Their neighbor"], answer: "Their best friend" },
-      { q: "What kind of restaurant did they visit?", options: ["Italian", "Sushi", "Mexican"], answer: "Sushi" }
+      { q: "What time does Anna usually wake up?", options: ["At six o'clock", "At seven o'clock", "At eight o'clock"], answer: "At seven o'clock" },
+      { q: "What does Anna usually have for breakfast?", options: ["Coffee, bread, and fruit", "Eggs, bacon, and juice", "Cereal, milk, and a banana"], answer: "Coffee, bread, and fruit" },
+      { q: "What does Anna do in the afternoon?", options: ["She goes to the gym", "She has lunch and takes a short break", "She goes to work"], answer: "She has lunch and takes a short break" }
     ],
-    speakingPrompt: "Tell a 30-second story about what you did last weekend using past tense verbs (went, saw, ate, met)."
+    speakingPrompt: "Imagine a friend wants to know about your day. Describe your real daily routine from morning to night: when you wake up, what you have for breakfast, what you do in the afternoon, what you do after dinner, and when you go to bed. Example: I usually wake up at six thirty. For breakfast, I have coffee and bread. In the afternoon, I work and take a short break. After dinner, I watch a series. I go to bed at around eleven o'clock."
   },
-  { id: "a2-l2", level: "A2", number: 12, title: "Airport & Flight Experiences", iconName: "Plane", objective: "Handle boarding passes, delays, and customs confidently.",
-    warmupQuestions: ["Do you prefer a window seat or an aisle seat on planes?", "Have you ever had a delayed flight?"],
+  { id: "a2-l2", level: "A2", number: 22, title: "Talking About Food and Drinks", iconName: "Utensils", objective: "Talk about food and drinks, use food and beverage vocabulary, identify main ideas and specific details, and talk about personal preferences and healthy choices.",
+    warmupQuestions: ["What is your favorite food?", "What do you usually drink for breakfast?", "Do you like vegetables?", "What do you usually eat for lunch?"],
     vocabulary: [
-      { word: "Boarding pass", phonetics: "/ˈbɔːr.dɪŋ pæs/", meaning: "Ticket needed to get onto the airplane", example: "Keep your boarding pass and passport ready." },
-      { word: "Carry-on luggage", phonetics: "/ˈkær.i.ɒn/", meaning: "Small bag you bring inside the cabin", example: "I always travel with only carry-on luggage." },
-      { word: "Delayed", phonetics: "/dɪˈleɪd/", meaning: "Happening later than scheduled", example: "Our flight was delayed by forty minutes due to fog." }
+      { word: "Pasta", phonetics: "/ˈpɑː.stə/", meaning: "Noodles made from wheat", example: "My favorite food is pasta because it is easy to make." },
+      { word: "Bread with cheese", phonetics: "/bred wɪð tʃiːz/", meaning: "Bread and cheese together", example: "For breakfast, I usually eat bread with cheese." },
+      { word: "Yogurt", phonetics: "/ˈjoʊ.ɡərt/", meaning: "A milk food, usually sweet or plain", example: "Sometimes I eat fruit or yogurt." },
+      { word: "Rice and beans", phonetics: "/raɪs ənd biːnz/", meaning: "White grains and small seeds we cook and eat", example: "For lunch, I like rice, beans, chicken, and salad." },
+      { word: "Vegetables", phonetics: "/ˈvedʒ.tə.bəlz/", meaning: "Plants we eat, like carrots and salad leaves", example: "I try to eat vegetables every day." },
+      { word: "Orange juice", phonetics: "/ˈɔːr.ɪndʒ dʒuːs/", meaning: "Juice made from oranges", example: "My favorite drink is orange juice." },
+      { word: "Soda", phonetics: "/ˈsoʊ.də/", meaning: "A fizzy soft drink", example: "I don't drink soda every day because it has too much sugar." },
+      { word: "Share", phonetics: "/ʃer/", meaning: "To give a part to others", example: "We usually order different dishes and share them." }
     ],
     expressions: [
-      { phrase: "What gate does the flight leave from?", meaning: "Ask where to board the plane", example: "Excuse me, what gate does Flight 402 leave from?" },
-      { phrase: "Have a safe flight!", meaning: "Polite wish before someone travels", example: "Text me when you land—have a safe flight!" }
+      { phrase: "My favorite food is... because...", meaning: "Say your favorite food and give a reason", example: "My favorite food is pasta because it is easy to make and very delicious." },
+      { phrase: "For breakfast, I usually...", meaning: "Talk about your normal morning meal", example: "For breakfast, I usually drink coffee and eat bread with cheese." },
+      { phrase: "I try to eat... every day.", meaning: "Talk about a healthy habit", example: "I try to eat vegetables every day." },
+      { phrase: "My favorite drink is..., but I also drink...", meaning: "Talk about drink preferences", example: "My favorite drink is orange juice, but I also drink a lot of water." },
+      { phrase: "On weekends, I like... with my friends.", meaning: "Talk about weekend food habits", example: "On weekends, I like going to restaurants with my friends." }
     ],
-    listeningScript: "Attention passengers: Flight 215 to Miami has been delayed by thirty minutes and will now board at Gate B12.",
+    listeningScript: "Hi. Today I want to talk about food and drinks. I like many different kinds of food. My favorite food is pasta because it is easy to make and very delicious. For breakfast, I usually drink coffee and eat bread with cheese. Sometimes I eat fruit or yogurt. For lunch, I like rice, beans, chicken, and salad. I try to eat vegetables every day, but I also like pizza and hamburgers. My favorite drink is orange juice, but I also drink a lot of water. I don't drink soda every day because it has too much sugar. On weekends, I like going to restaurants with my friends. We usually order different dishes and share them. Food is important, but it is also a good way to spend time with people.",
     listeningQuestions: [
-      { q: "Where is Flight 215 going?", options: ["Orlando", "Miami", "Dallas"], answer: "Miami" },
-      { q: "Which gate will the flight board at?", options: ["Gate A4", "Gate B12", "Gate C8"], answer: "Gate B12" }
+      { q: "What is the speaker's favorite food?", options: ["Pizza", "Pasta", "Chicken"], answer: "Pasta" },
+      { q: "What does the speaker usually have for breakfast?", options: ["Rice and beans", "Coffee and bread with cheese", "Salad and chicken"], answer: "Coffee and bread with cheese" },
+      { q: "Why doesn't the speaker drink soda every day?", options: ["It is too expensive", "It has too much sugar", "It doesn't taste good"], answer: "It has too much sugar" }
     ],
-    speakingPrompt: "Describe your dream vacation destination and how you would travel there from your city."
+    speakingPrompt: "Imagine you are making a healthy menu for your week and explaining it to a friend. Say your favorite food and why, what you usually have for breakfast and lunch, one healthy food you try to eat every day, and your favorite drink. Example: My favorite food is pasta because it is delicious. For breakfast, I usually drink coffee and eat bread with cheese. I try to eat vegetables every day. My favorite drink is orange juice, but I also drink a lot of water."
   },
-  { id: "a2-l3", level: "A2", number: 13, title: "Making Plans & Invitations", iconName: "Music", objective: "Invite friends, accept enthusiastically, or decline politely.",
-    warmupQuestions: ["How do you usually invite friends out—text message or voice note?", "What is a fun activity to do with friends in your city?"],
+  { id: "a2-l3", level: "A2", number: 23, title: "Free Time and Hobbies", iconName: "Music", objective: "Talk about free time and hobbies, use vocabulary for leisure activities, answer questions about habits and preferences, and talk about relaxing activities and weekends.",
+    warmupQuestions: ["What do you like doing in your free time?", "Do you usually stay home or go out on weekends?", "Do you like reading or watching movies more?", "What simple activities help you feel relaxed?"],
     vocabulary: [
-      { word: "Rain check", phonetics: "/reɪn tʃek/", meaning: "Politely reschedule an invitation for later", example: "I'm busy tonight, can I take a rain check?" },
-      { word: "Count me in!", phonetics: "/kaʊnt miː ɪn/", meaning: "Include me; I definitely want to join", example: "Beach volleyball on Sunday? Count me in!" },
-      { word: "Available", phonetics: "/əˈveɪ.lə.bəl/", meaning: "Free and not busy", example: "Are you available this Friday evening?" }
+      { word: "Free time", phonetics: "/friː taɪm/", meaning: "Time when you are not working or studying", example: "In my free time, I like listening to music." },
+      { word: "Hobbies", phonetics: "/ˈhɑː.biz/", meaning: "Activities you enjoy doing regularly", example: "One of my favorite hobbies is cooking." },
+      { word: "Watch movies", phonetics: "/wɑːtʃ ˈmuː.viz/", meaning: "To see films for fun", example: "In my free time, I like watching movies." },
+      { word: "Go out with friends", phonetics: "/ɡoʊ aʊt wɪð frendz/", meaning: "To spend time outside with friends", example: "I like going out with my friends." },
+      { word: "Go to the park", phonetics: "/ɡoʊ tə ðə pɑːrk/", meaning: "To visit a park", example: "On weekends, I like going to the park." },
+      { word: "Cooking", phonetics: "/ˈkʊk.ɪŋ/", meaning: "Preparing food", example: "I like trying new recipes and making simple dishes at home." },
+      { word: "Relaxed", phonetics: "/rɪˈlækst/", meaning: "Calm and comfortable", example: "I prefer simple activities that make me feel relaxed." },
+      { word: "Expensive", phonetics: "/ɪkˈspen.sɪv/", meaning: "Costing a lot of money", example: "I don't like very expensive hobbies." }
     ],
     expressions: [
-      { phrase: "Are you up for...?", meaning: "Do you feel like doing...?", example: "Are you up for grabbing tacos after class?" },
-      { phrase: "Let's play it by ear.", meaning: "Decide later depending on how things go", example: "We don't need a strict schedule—let's play it by ear." }
+      { phrase: "In my free time, I like...", meaning: "Talk about leisure activities", example: "In my free time, I like watching movies and listening to music." },
+      { phrase: "On weekends, I usually...", meaning: "Talk about weekend habits", example: "On weekends, I usually have more free time." },
+      { phrase: "One of my favorite hobbies is...", meaning: "Introduce a favorite hobby", example: "One of my favorite hobbies is cooking." },
+      { phrase: "I prefer simple activities.", meaning: "Express a preference for simple hobbies", example: "I prefer simple activities that make me feel relaxed." },
+      { phrase: "Free time is important because...", meaning: "Explain why free time matters", example: "Free time is important because we need to rest and do things we enjoy." }
     ],
-    listeningScript: "Hey! Are you up for going to the outdoor concert on Friday night? — Sounds awesome, count me in! What time should we meet?",
+    listeningScript: "Hello. Let's talk about free time and hobbies. In my free time, I like watching movies, listening to music, and going out with my friends. I also like reading, but I don't read every day. Sometimes, I read a book before bed. On weekends, I usually have more free time. I like going to the park, walking outside, or having lunch with my family. One of my favorite hobbies is cooking. I like trying new recipes and making simple dishes at home. I don't like very expensive hobbies. I prefer simple activities that make me feel relaxed. Free time is important because we need to rest and do things we enjoy. What about you? What do you like doing in your free time?",
     listeningQuestions: [
-      { q: "What event are they talking about?", options: ["A soccer match", "An outdoor concert", "A birthday dinner"], answer: "An outdoor concert" },
-      { q: "Does the second speaker accept the invitation?", options: ["Yes ('Count me in!')", "No, they are busy", "Maybe later"], answer: "Yes ('Count me in!')" }
+      { q: "What does the speaker like doing in free time?", options: ["Studying and sleeping", "Watching movies, listening to music, and going out with friends", "Playing sports every day"], answer: "Watching movies, listening to music, and going out with friends" },
+      { q: "Does the speaker read every day?", options: ["Yes, every day", "No, only on weekends", "No, not every day"], answer: "No, not every day" },
+      { q: "What does the speaker like doing on weekends?", options: ["Going to the park, walking outside, and having lunch with family", "Working all weekend", "Staying at school"], answer: "Going to the park, walking outside, and having lunch with family" }
     ],
-    speakingPrompt: "Leave a voice message inviting Teacher Bruno to an activity this weekend, suggesting the day, time, and place."
+    speakingPrompt: "Imagine you are planning a relaxing weekend and telling a friend your ideas. Talk about what you like doing in your free time, one favorite hobby, what you usually do on weekends, and why free time is important to you. Example: In my free time, I like watching movies and listening to music. One of my favorite hobbies is cooking. On weekends, I usually go to the park and have lunch with my family. Free time is important because I need to rest."
   },
-  { id: "a2-l4", level: "A2", number: 14, title: "Describing Your Home & Neighborhood", iconName: "Home", objective: "Compare apartments, houses, and city neighborhoods.",
-    warmupQuestions: ["Do you live in a house or an apartment?", "What do you love most about your neighborhood?"],
+  { id: "a2-l4", level: "A2", number: 24, title: "Describing People and Personality", iconName: "Users", objective: "Describe people and personality, use vocabulary for appearance and personality, answer questions about people, and talk about kindness and respect.",
+    warmupQuestions: ["How do you describe your best friend?", "Are you more quiet or outgoing?", "What qualities are important in a good friend?", "Do you know someone patient and organized?"],
     vocabulary: [
-      { word: "Spacious", phonetics: "/ˈspeɪ.ʃəs/", meaning: "Having plenty of room and space", example: "The living room is bright and spacious." },
-      { word: "Convenient", phonetics: "/kənˈviː.ni.ənt/", meaning: "Easy to reach and saves time", example: "Living near a supermarket is super convenient." },
-      { word: "Cozy", phonetics: "/ˈkoʊ.zi/", meaning: "Small, warm, and comfortable", example: "My bedroom is small, but very cozy." }
+      { word: "Tall", phonetics: "/tɔːl/", meaning: "Having a greater height", example: "Julia is tall and has brown hair." },
+      { word: "Glasses", phonetics: "/ˈɡlæs.ɪz/", meaning: "A tool for seeing better, worn on the eyes", example: "She has brown hair and wears glasses." },
+      { word: "Friendly", phonetics: "/ˈfrend.li/", meaning: "Kind and pleasant", example: "Julia is very friendly and funny." },
+      { word: "Funny", phonetics: "/ˈfʌn.i/", meaning: "Making people laugh", example: "Some people are serious, and some people are funny." },
+      { word: "Helpful", phonetics: "/ˈhelp.fəl/", meaning: "Willing to help others", example: "She is also very helpful when I have a problem." },
+      { word: "Quiet", phonetics: "/ˈkwaɪ.ət/", meaning: "Not talking much", example: "My brother is quiet and a little shy." },
+      { word: "Patient", phonetics: "/ˈpeɪ.ʃənt/", meaning: "Able to wait calmly", example: "My teacher is patient and organized." },
+      { word: "Outgoing", phonetics: "/ˈaʊt.ɡoʊ.ɪŋ/", meaning: "Enjoying being with people", example: "Some people are outgoing, and some people are quiet." }
     ],
     expressions: [
-      { phrase: "Within walking distance", meaning: "Close enough to walk easily", example: "There are three cafés within walking distance." },
-      { phrase: "Move in / Move out", meaning: "Start living in / leave a home", example: "We moved into our new apartment last month." }
+      { phrase: "My best friend is called...", meaning: "Introduce your best friend", example: "My best friend is called Julia." },
+      { phrase: "She has... and wears...", meaning: "Describe a person's appearance", example: "She has brown hair and wears glasses." },
+      { phrase: "He is quiet and a little shy.", meaning: "Describe a quiet personality", example: "He doesn't talk a lot, but he is very kind." },
+      { phrase: "My teacher is patient and organized.", meaning: "Describe a teacher's qualities", example: "My teacher is patient and organized. She explains things clearly." },
+      { phrase: "The most important thing is to be respectful and kind.", meaning: "Say what matters most with people", example: "People can be very different. The most important thing is to be respectful and kind." }
     ],
-    listeningScript: "I love my new apartment because it's cozy, quiet, and within walking distance of a great park and two bakeries.",
+    listeningScript: "Hi. Today I want to describe some people in my life. My best friend is called Julia. She is tall, has brown hair, and wears glasses. She is very friendly and funny. Julia likes talking to people and making new friends. She is also very helpful. When I have a problem, she listens to me. My brother is different. He is quiet and a little shy. He doesn't talk a lot, but he is very kind. My teacher is patient and organized. She explains things clearly and helps students when they don't understand. I think people can be very different, and that is interesting. Some people are outgoing, some people are quiet, some people are serious, and some people are funny. The most important thing is to be respectful and kind.",
     listeningQuestions: [
-      { q: "How does the speaker describe their apartment?", options: ["Huge and noisy", "Cozy and quiet", "Old and dark"], answer: "Cozy and quiet" },
-      { q: "What is within walking distance?", options: ["A park and two bakeries", "An airport", "A stadium"], answer: "A park and two bakeries" }
+      { q: "What does Julia look like?", options: ["She is tall, has brown hair, and wears glasses", "She is short and has blonde hair", "She is shy and serious"], answer: "She is tall, has brown hair, and wears glasses" },
+      { q: "How is the speaker's brother?", options: ["Outgoing and loud", "Quiet and a little shy", "Funny and organized"], answer: "Quiet and a little shy" },
+      { q: "How is the teacher?", options: ["Patient and organized", "Quiet and funny", "Tall and serious"], answer: "Patient and organized" }
     ],
-    speakingPrompt: "Give a virtual audio tour of your home or favorite room, and explain what is nearby in your neighborhood."
+    speakingPrompt: "Imagine a new student wants to know people in your life. Describe your best friend, one family member, and a teacher: appearance, personality, and what makes each person special. Say if you are more quiet or outgoing. Example: My best friend is called Ana. She is friendly and funny, and she likes talking to people. My brother is quiet and a little shy, but he is very kind. I am more outgoing. The most important thing is to be respectful and kind."
   },
-  { id: "a2-l5", level: "A2", number: 15, title: "Food, Cooking & Favorite Recipes", iconName: "Utensils", objective: "Explain ingredients, flavors, and how to cook a dish.",
-    warmupQuestions: ["Can you cook well, or do you prefer ordering food?", "What is your signature dish?"],
+  { id: "a2-l5", level: "A2", number: 25, title: "Shopping and Prices", iconName: "ShoppingBag", objective: "Talk about shopping, use shopping vocabulary, ask and answer questions about price, and discuss and compare buying choices.",
+    warmupQuestions: ["Do you like shopping? Why or why not?", "What kinds of clothes do you usually buy?", "Do you prefer buying shoes in stores or online? Why?", "Do you compare prices before you buy something? Why?"],
     vocabulary: [
-      { word: "Ingredients", phonetics: "/ɪnˈɡriː.di.ənts/", meaning: "The foods used to make a recipe", example: "Fresh ingredients make any dish taste better." },
-      { word: "Savory", phonetics: "/ˈseɪ.vər.i/", meaning: "Salty or flavorful rather than sweet", example: "I always choose savory snacks over dessert." },
-      { word: "Leftovers", phonetics: "/ˈleftˌoʊ.vərz/", meaning: "Food remaining after a meal", example: "We had pizza leftovers for lunch today." }
+      { word: "Shopping", phonetics: "/ˈʃɑː.pɪŋ/", meaning: "The activity of buying things", example: "Today I am going shopping." },
+      { word: "Clothes store", phonetics: "/kloʊðz stɔːr/", meaning: "A store where you buy clothes", example: "First, I go to a clothes store." },
+      { word: "T-shirt", phonetics: "/ˈtiː.ʃɜːrt/", meaning: "A short-sleeved top", example: "I see a blue t-shirt. It is simple and comfortable." },
+      { word: "Shoes", phonetics: "/ʃuːz/", meaning: "Things you wear on your feet", example: "Then, I look for shoes, but they are very expensive." },
+      { word: "Gift", phonetics: "/ɡɪft/", meaning: "Something you give to someone", example: "I need to buy a gift for my sister." },
+      { word: "Shop assistant", phonetics: "/ʃɑːp əˈsɪs.tənt/", meaning: "A person who works in a store and helps you", example: "I ask the shop assistant, 'How much is this t-shirt?'" },
+      { word: "Price", phonetics: "/praɪs/", meaning: "How much something costs", example: "I think the price is good, so I buy it." },
+      { word: "Compare prices", phonetics: "/kəmˈper praɪ.sɪz/", meaning: "To look at prices to see which is better", example: "I always try to compare prices before I buy something." }
     ],
     expressions: [
-      { phrase: "My mouth is watering!", meaning: "The food smells or looks delicious", example: "Smell that garlic bread—my mouth is watering!" },
-      { phrase: "From scratch", meaning: "Made completely from raw ingredients", example: "My grandmother makes pasta sauce from scratch." }
+      { phrase: "How much is this...?", meaning: "Ask about the price of something", example: "Excuse me, how much is this t-shirt?" },
+      { phrase: "It is fifteen dollars.", meaning: "Say a price", example: "She says, 'It is fifteen dollars.'" },
+      { phrase: "I think the price is good, so I buy it.", meaning: "Explain a buying decision", example: "The t-shirt is simple and comfortable. I think the price is good, so I buy it." },
+      { phrase: "That is too much for me.", meaning: "Say something is too expensive", example: "One pair of shoes is eighty dollars. That is too much for me." },
+      { phrase: "I always try to compare prices before I buy something.", meaning: "Talk about careful shopping", example: "Shopping can be fun, but I always try to compare prices before I buy something." }
     ],
-    listeningScript: "On Sundays, I love making homemade lasagna from scratch. It takes two hours, and we always have delicious leftovers for Monday!",
+    listeningScript: "Hello. Today I am going shopping. I need to buy a new t-shirt, a pair of shoes, and a gift for my sister. First, I go to a clothes store. I see a blue t-shirt. I like it because it is simple and comfortable. I ask the shop assistant, 'How much is this t-shirt?' She says, 'It is fifteen dollars.' I think the price is good, so I buy it. Then, I look for shoes, but they are very expensive. One pair is eighty dollars. That is too much for me. After that, I buy a small bag for my sister. It is beautiful and not very expensive. Shopping can be fun, but I always try to compare prices before I buy something.",
     listeningQuestions: [
-      { q: "What dish does the speaker make on Sundays?", options: ["Chicken soup", "Homemade lasagna", "Chocolate cake"], answer: "Homemade lasagna" },
-      { q: "How long does it take to make?", options: ["30 minutes", "One hour", "Two hours"], answer: "Two hours" }
+      { q: "What does the speaker need to buy?", options: ["A hat", "A t-shirt, a pair of shoes, and a gift", "A jacket and a bag"], answer: "A t-shirt, a pair of shoes, and a gift" },
+      { q: "How much is the t-shirt?", options: ["Ten dollars", "Fifteen dollars", "Twenty dollars"], answer: "Fifteen dollars" },
+      { q: "What does the speaker buy for her sister?", options: ["Shoes", "A t-shirt", "A small bag"], answer: "A small bag" }
     ],
-    speakingPrompt: "Describe your favorite meal and explain the main ingredients or how it tastes."
+    speakingPrompt: "Imagine you are shopping for clothes and a gift, and you have to decide what to buy. Say what you need, ask the price, say if the price is good or too much, and explain why you compare prices. Example: Today I am going shopping. I need a new t-shirt and a gift for my sister. Excuse me, how much is this t-shirt? It is fifteen dollars. I think the price is good, so I buy it. The shoes are eighty dollars. That is too much for me."
   },
-  { id: "a2-l6", level: "A2", number: 16, title: "Jobs, Skills & Daily Work", iconName: "Briefcase", objective: "Talk about your work responsibilities, studies, and skills.",
-    warmupQuestions: ["What is the best part of your job or studies?", "Do you prefer working from home or in an office?"],
+  { id: "a2-l6", level: "A2", number: 26, title: "Going to Restaurants and Cafés", iconName: "Coffee", objective: "Talk about going to a café, use vocabulary for food, drinks, and service, order politely, and talk about cafés and personal preferences.",
+    warmupQuestions: ["What do you usually order at a café?", "Do you prefer coffee, tea, or juice?", "Do you like eating cake or sandwiches at cafés?", "What makes a café comfortable and relaxing?"],
     vocabulary: [
-      { word: "Deadline", phonetics: "/ˈded.laɪn/", meaning: "The latest time a task must be finished", example: "We have a big project deadline on Friday." },
-      { word: "Coworker / Colleague", phonetics: "/ˈkoʊˌwɜːr.kər/", meaning: "Someone you work with", example: "My coworkers are really helpful and friendly." },
-      { word: "In charge of", phonetics: "/ɪn tʃɑːrdʒ ɒv/", meaning: "Responsible for managing something", example: "She is in charge of customer support." }
+      { word: "Café", phonetics: "/kæˈfeɪ/", meaning: "A place for drinks and light food", example: "Today I am going to a café with my friend." },
+      { word: "Waiter", phonetics: "/ˈweɪ.tər/", meaning: "A person who serves customers", example: "The waiter gives us the menu." },
+      { word: "Menu", phonetics: "/ˈmen.juː/", meaning: "A list of food and drinks", example: "We look at the menu before we order." },
+      { word: "Cappuccino", phonetics: "/ˌkæp.əˈtʃiː.noʊ/", meaning: "Coffee with milk foam", example: "I'd like a cappuccino, please." },
+      { word: "Chocolate cake", phonetics: "/ˈtʃɑːk.lət keɪk/", meaning: "A sweet chocolate dessert", example: "I want a cappuccino and a piece of chocolate cake." },
+      { word: "Cheese sandwich", phonetics: "/tʃiːz ˈsæn.wɪtʃ/", meaning: "Bread filled with cheese", example: "My friend orders tea and a cheese sandwich." },
+      { word: "Bill", phonetics: "/bɪl/", meaning: "Paper showing the amount to pay", example: "At the end, we ask for the bill." },
+      { word: "Service", phonetics: "/ˈsɜːr.vɪs/", meaning: "Help given to customers", example: "The café is not expensive, and the service is very good." }
     ],
     expressions: [
-      { phrase: "Work remotely", meaning: "Work from home using a computer", example: "I work remotely three days a week." },
-      { phrase: "Team player", meaning: "Someone who cooperates well with others", example: "Companies always look for a reliable team player." }
+      { phrase: "Are you ready to order?", meaning: "Ask if someone is prepared to choose food or drinks", example: "The waiter says, 'Are you ready to order?'" },
+      { phrase: "I'd like a cappuccino, please.", meaning: "Order a drink politely", example: "Yes, I'd like a cappuccino and chocolate cake, please." },
+      { phrase: "I'd like a cheese sandwich, please.", meaning: "Order food politely", example: "My friend says, 'I'd like a tea and a cheese sandwich, please.'" },
+      { phrase: "Can we have the bill, please?", meaning: "Ask to pay at the end", example: "At the end, we ask, 'Can we have the bill, please?'" },
+      { phrase: "The service is very good.", meaning: "Give a positive opinion about the service", example: "The food is very good, and the service is very good." }
     ],
-    listeningScript: "I work as a marketing coordinator. I work remotely twice a week, and I'm in charge of our social media campaigns.",
+    listeningScript: "Hi. Today I am going to a café with my friend. We arrive at the café at three o'clock. It is small, but very nice and comfortable. The waiter gives us the menu. I look at the drinks first. I want a cappuccino and a piece of chocolate cake. My friend orders tea and a sandwich. The waiter says, 'Are you ready to order?' I say, 'Yes, I'd like a cappuccino and chocolate cake, please.' My friend says, 'I'd like a tea and a cheese sandwich, please.' The food is very good. We talk, laugh, and enjoy the afternoon. At the end, we ask for the bill. The café is not expensive, and the service is very good. I like going to cafés because they are relaxing places.",
     listeningQuestions: [
-      { q: "How often does the speaker work remotely?", options: ["Every day", "Twice a week", "Never"], answer: "Twice a week" },
-      { q: "What is the speaker in charge of?", options: ["Accounting", "Social media campaigns", "IT support"], answer: "Social media campaigns" }
+      { q: "What time do they arrive at the café?", options: ["At two o'clock", "At three o'clock", "At four o'clock"], answer: "At three o'clock" },
+      { q: "What does the speaker order?", options: ["Tea and a sandwich", "A cappuccino and chocolate cake", "Juice and salad"], answer: "A cappuccino and chocolate cake" },
+      { q: "What does the friend order?", options: ["Tea and a cheese sandwich", "Coffee and cake", "Juice and a sandwich"], answer: "Tea and a cheese sandwich" }
     ],
-    speakingPrompt: "Describe what you do at work or school, including one responsibility you enjoy."
+    speakingPrompt: "Imagine you are at a café with a friend and the waiter is ready to take your order. Order a drink and food politely for you and your friend, describe the café, and ask for the bill at the end. Example: We arrive at the café at three o'clock. It is small, but very nice and comfortable. I'd like a cappuccino and chocolate cake, please. My friend would like tea and a cheese sandwich. The service is very good. Can we have the bill, please?"
   },
-  { id: "a2-l7", level: "A2", number: 17, title: "Movies, Series & Books", iconName: "Music", objective: "Recommend a movie or series and describe its plot.",
-    warmupQuestions: ["What kind of movies do you enjoy most (comedy, thriller, sci-fi)?", "What is the last great show you watched?"],
+  { id: "a2-l7", level: "A2", number: 27, title: "Travel and Transportation", iconName: "Plane", objective: "Talk about travel and transportation, use vocabulary for different ways of traveling, describe travel habits and preferences, and talk about airports and visiting new places.",
+    warmupQuestions: ["What is your favorite way to travel in the city?", "Do you often take the bus or the subway? Why or why not?", "Have you ever been to an airport? What did you do there?", "Would you rather travel by plane or by train? Why?"],
     vocabulary: [
-      { word: "Plot", phonetics: "/plɒt/", meaning: "The main story of a book or movie", example: "The plot was full of surprising twists." },
-      { word: "Soundtrack", phonetics: "/ˈsaʊnd.træk/", meaning: "The music recorded for a film", example: "That movie has an unforgettable soundtrack." },
-      { word: "Hooked", phonetics: "/hʊkt/", meaning: "So interested that you can't stop watching", example: "After episode one, I was completely hooked!" }
+      { word: "Bus", phonetics: "/bʌs/", meaning: "A large vehicle that carries people", example: "When I travel in my city, I usually take the bus or the subway." },
+      { word: "Subway", phonetics: "/ˈsʌb.weɪ/", meaning: "An underground train in the city", example: "The subway is faster, but sometimes it is very crowded." },
+      { word: "Crowded", phonetics: "/ˈkraʊ.dɪd/", meaning: "With many people in a small space", example: "The subway is sometimes very crowded." },
+      { word: "Public transportation", phonetics: "/ˈpʌb.lɪk ˌtræn.spərˈteɪ.ʃən/", meaning: "Buses, trains, or subways for everyone", example: "I don't have a car, so public transportation is important for me." },
+      { word: "Airport", phonetics: "/ˈer.pɔːrt/", meaning: "A place where planes take off and land", example: "At the airport, I need to check in and show my passport." },
+      { word: "Check in", phonetics: "/tʃek ɪn/", meaning: "To register before a flight", example: "You should check in online before your flight." },
+      { word: "Passport", phonetics: "/ˈpæs.pɔːrt/", meaning: "An official document for travel", example: "I need my passport to travel to another country." },
+      { word: "Flight", phonetics: "/flaɪt/", meaning: "A trip on an airplane", example: "At the airport, I wait for my flight." }
     ],
     expressions: [
-      { phrase: "It's a must-watch!", meaning: "Everyone should definitely see it", example: "If you love mystery shows, it's a must-watch!" },
-      { phrase: "No spoilers!", meaning: "Don't reveal the ending", example: "I haven't seen the finale yet—no spoilers!" }
+      { phrase: "I usually take the bus or the subway.", meaning: "Talk about your normal city transportation", example: "When I travel in my city, I usually take the bus or the subway." },
+      { phrase: "I go by bus or by plane.", meaning: "Say how you travel to another city", example: "When I travel to another city, I usually go by bus or by plane." },
+      { phrase: "I prefer to travel by plane because it is faster.", meaning: "Express a travel preference with a reason", example: "If the city is far, I prefer to travel by plane because it is faster." },
+      { phrase: "At the airport, I need to check in.", meaning: "Talk about airport actions", example: "At the airport, I need to check in, show my passport, and wait for my flight." },
+      { phrase: "Traveling can be tiring, but it is also exciting.", meaning: "Give two opinions about traveling", example: "Walking is a good way to see the city. Traveling can be tiring, but it is also exciting." }
     ],
-    listeningScript: "I just finished a fantastic mystery series. The plot was so exciting that I was hooked from the very first episode. It's a must-watch!",
+    listeningScript: "Hello. Today I want to talk about travel and transportation. When I travel in my city, I usually take the bus or the subway. The subway is faster, but sometimes it is very crowded. I don't have a car, so public transportation is important for me. When I travel to another city, I usually go by bus or by plane. If the city is far, I prefer to travel by plane because it is faster. At the airport, I need to check in, show my passport, and wait for my flight. I like traveling, but I don't like waiting for a long time. When I visit a new place, I usually walk a lot. Walking is a good way to see the city. Traveling can be tiring, but it is also exciting.",
     listeningQuestions: [
-      { q: "What genre was the series?", options: ["Comedy", "Mystery", "Documentary"], answer: "Mystery" },
-      { q: "When did the speaker get hooked?", options: ["From the first episode", "At the very end", "Never"], answer: "From the first episode" }
+      { q: "How does the speaker usually travel in the city?", options: ["By car", "By bus or subway", "By taxi"], answer: "By bus or subway" },
+      { q: "Why does the speaker prefer to travel by plane when the city is far?", options: ["Because it is cheaper", "Because it is faster", "Because it is more comfortable"], answer: "Because it is faster" },
+      { q: "What does the speaker need to do at the airport?", options: ["Buy a ticket", "Check in, show a passport, and wait for the flight", "Rent a car"], answer: "Check in, show a passport, and wait for the flight" }
     ],
-    speakingPrompt: "Recommend a movie, TV series, or book to Teacher Bruno without giving any spoilers!"
+    speakingPrompt: "Imagine you are planning a trip to another city and explaining your choices to a friend. Say how you usually travel in your city, how you travel to a far city and why, what you need to do at the airport, and what you like to do in a new place. Example: In my city, I usually take the bus or the subway. If the city is far, I prefer to travel by plane because it is faster. At the airport, I need to check in and show my passport. In a new place, I usually walk a lot."
   },
-  { id: "a2-l8", level: "A2", number: 18, title: "Technology & Smartphones", iconName: "Globe", objective: "Talk about apps, screen time, and modern technology.",
-    warmupQuestions: ["Which app on your phone do you use the most?", "Could you go a whole weekend without your smartphone?"],
+  { id: "a2-l8", level: "A2", number: 28, title: "Talking About the Past Weekend", iconName: "Calendar", objective: "Talk about past weekend activities, use regular and irregular verbs in the past, answer questions about past events, and speak in full sentences about past experiences.",
+    warmupQuestions: ["Did you wake up late last weekend?", "Who did you meet last weekend?", "Did you watch a movie or a series?", "Did you visit anyone in your family?"],
     vocabulary: [
-      { word: "Battery life", phonetics: "/ˈbæt.ər.i laɪf/", meaning: "How long a device runs before recharging", example: "My new phone has amazing battery life." },
-      { word: "Out of storage", phonetics: "/aʊt ɒv ˈstɔːr.ɪdʒ/", meaning: "No memory space left on a device", example: "I took so many videos that I ran out of storage." },
-      { word: "Keep in touch", phonetics: "/kiːp ɪn tʌtʃ/", meaning: "Stay in regular contact with someone", example: "Video calls make it easy to keep in touch." }
+      { word: "Woke up late", phonetics: "/woʊk ʌp leɪt/", meaning: "Stopped sleeping later than usual (past of wake up)", example: "On Saturday morning, I woke up late because I was very tired." },
+      { word: "Had breakfast", phonetics: "/hæd ˈbrek.fəst/", meaning: "Ate in the morning (past of have breakfast)", example: "Then, I had breakfast and cleaned my room." },
+      { word: "Cleaned my room", phonetics: "/kliːnd maɪ ruːm/", meaning: "Made my room clean (past)", example: "After breakfast, I cleaned my room." },
+      { word: "Met my friends", phonetics: "/met maɪ frendz/", meaning: "Saw and spent time with my friends (past of meet)", example: "In the afternoon, I met my friends at a shopping mall." },
+      { word: "Watched a movie", phonetics: "/wɑːtʃt ə ˈmuː.vi/", meaning: "Saw a film (past)", example: "We had lunch together and watched a movie." },
+      { word: "Stayed home", phonetics: "/steɪd hoʊm/", meaning: "Did not go out (past)", example: "On Saturday night, I stayed home and watched TV." },
+      { word: "Visited my grandmother", phonetics: "/ˈvɪz.ɪ.tɪd maɪ ˈɡræn.mʌð.ər/", meaning: "Went to see my grandmother (past)", example: "On Sunday, I visited my grandmother." },
+      { word: "Delicious", phonetics: "/dɪˈlɪʃ.əs/", meaning: "Very good to eat", example: "She cooked lunch for us, and the food was delicious." }
     ],
     expressions: [
-      { phrase: "Cut back on screen time", meaning: "Reduce hours spent on phones/computers", example: "I'm trying to cut back on screen time before bed." },
-      { phrase: "My phone died.", meaning: "The battery reached 0%", example: "Sorry I didn't reply earlier—my phone died!" }
+      { phrase: "On Saturday morning, I...", meaning: "Introduce a past Saturday activity", example: "On Saturday morning, I woke up late because I was very tired." },
+      { phrase: "In the afternoon, I met my friends.", meaning: "Talk about a past afternoon activity", example: "In the afternoon, I met my friends at a shopping mall." },
+      { phrase: "The movie was funny, and I liked it a lot.", meaning: "Give an opinion about a past movie", example: "We watched a movie. The movie was funny, and I liked it a lot." },
+      { phrase: "On Sunday, I visited my grandmother.", meaning: "Talk about a past Sunday activity", example: "On Sunday, I visited my grandmother. She cooked lunch for us." },
+      { phrase: "My weekend was simple, but it was very nice.", meaning: "Give a final opinion about your weekend", example: "My weekend was simple, but it was very nice. I had time to rest." }
     ],
-    listeningScript: "I use my phone all day to listen to English podcasts and keep in touch with family, though I'm trying to cut back on screen time at night.",
+    listeningScript: "Hi. Today I want to talk about my past weekend. On Saturday morning, I woke up late because I was very tired. Then, I had breakfast and cleaned my room. In the afternoon, I met my friends at a shopping mall. We had lunch together and watched a movie. The movie was funny, and I liked it a lot. On Saturday night, I stayed home. I watched TV and talked to my family. On Sunday, I visited my grandmother. She cooked lunch for us, and the food was delicious. After lunch, we talked and looked at old photos. My weekend was simple, but it was very nice. I had time to rest and see people I love.",
     listeningQuestions: [
-      { q: "What does the speaker listen to on their phone?", options: ["Rock music", "English podcasts", "Audiobooks"], answer: "English podcasts" },
-      { q: "What is the speaker trying to do at night?", options: ["Buy a new phone", "Cut back on screen time", "Play games"], answer: "Cut back on screen time" }
+      { q: "Why did the speaker wake up late on Saturday morning?", options: ["She was excited", "She was very tired", "She had a party"], answer: "She was very tired" },
+      { q: "What did the speaker do in the afternoon on Saturday?", options: ["She visited her grandmother", "She went to the shopping mall with friends", "She stayed home"], answer: "She went to the shopping mall with friends" },
+      { q: "Who did the speaker visit on Sunday?", options: ["Her friends", "Her grandmother", "Her teacher"], answer: "Her grandmother" }
     ],
-    speakingPrompt: "Talk about the three apps you use every day and how technology helps you learn English."
+    speakingPrompt: "Imagine a friend asks, 'How was your weekend?' Tell the story of your last weekend in the past: Saturday morning, Saturday afternoon and night, and Sunday. Say who you spent time with and your favorite part. Example: On Saturday morning, I woke up late because I was tired. In the afternoon, I met my friends and we watched a movie. On Sunday, I visited my grandmother. My weekend was simple, but it was very nice."
   },
-  { id: "a2-l9", level: "A2", number: 19, title: "Fitness, Sports & Healthy Habits", iconName: "Heart", objective: "Discuss exercise routines, sleep, and staying healthy.",
-    warmupQuestions: ["What physical activities or sports do you enjoy?", "How many hours of sleep do you usually get?"],
+  { id: "a2-l9", level: "A2", number: 29, title: "Making Plans and Invitations", iconName: "Star", objective: "Make and respond to invitations, use time expressions to talk about weekend plans, talk about preferred activities, and ask and answer questions about time and place.",
+    warmupQuestions: ["Do you usually go out on weekends?", "Do you often make plans with your friends?", "What are your favorite things to do on the weekend?", "Do you like inviting your friends to go out?"],
     vocabulary: [
-      { word: "Stay in shape", phonetics: "/steɪ ɪn ʃeɪp/", meaning: "Keep your body healthy and strong", example: "Swimming is a fun way to stay in shape." },
-      { word: "Warm up / Stretch", phonetics: "/wɔːrm ʌp/", meaning: "Prepare muscles before exercising", example: "Always stretch for five minutes before running." },
-      { word: "Balanced diet", phonetics: "/ˈbæl.ənst ˈdaɪ.ət/", meaning: "Eating a healthy variety of foods", example: "A balanced diet gives you steady energy." }
+      { word: "Make plans", phonetics: "/meɪk plænz/", meaning: "To decide what to do together", example: "Today I want to make plans with my friend." },
+      { word: "Go out", phonetics: "/ɡoʊ aʊt/", meaning: "To leave home to have fun", example: "Do you want to go out this weekend?" },
+      { word: "Weekend", phonetics: "/ˈwiːk.end/", meaning: "Saturday and Sunday", example: "Saturday and Sunday are the weekend." },
+      { word: "Cinema", phonetics: "/ˈsɪn.ə.mə/", meaning: "A place to watch movies", example: "Maybe we can go to the cinema on Saturday." },
+      { word: "Great idea", phonetics: "/ɡreɪt aɪˈdiː.ə/", meaning: "A very good suggestion", example: "She says, 'Great idea. What time?'" },
+      { word: "Meet", phonetics: "/miːt/", meaning: "To come together at a time and place", example: "Let's meet at the cinema at six thirty." },
+      { word: "Restaurant", phonetics: "/ˈres.tə.rɑːnt/", meaning: "A place to eat food", example: "After the movie, we can go to a restaurant." },
+      { word: "Walk and talk", phonetics: "/wɔːk ənd tɔːk/", meaning: "To walk with someone and talk", example: "Sometimes we just walk and talk." }
     ],
     expressions: [
-      { phrase: "Get back on track", meaning: "Return to a healthy routine after a break", example: "After vacation, it's time to get back on track with the gym." },
-      { phrase: "Consistency is key.", meaning: "Doing something regularly brings results", example: "Even 20 minutes a day helps—consistency is key." }
+      { phrase: "Do you want to go out this weekend?", meaning: "Invite someone to go out", example: "Hi, do you want to go out this weekend?" },
+      { phrase: "What do you want to do?", meaning: "Ask about a preferred activity", example: "Yes, that sounds good. What do you want to do?" },
+      { phrase: "How about seven o'clock?", meaning: "Suggest a time", example: "How about seven o'clock? — Perfect." },
+      { phrase: "Let's meet at the cinema at six thirty.", meaning: "Agree on a meeting time and place", example: "Let's meet at the cinema at six thirty. See you there." },
+      { phrase: "That sounds great!", meaning: "Accept an invitation happily", example: "Do you want to go to the cinema on Saturday? — That sounds great!" }
     ],
-    listeningScript: "To stay in shape, I go for a brisk thirty-minute walk every morning and try to eat a balanced diet during the week.",
+    listeningScript: "Hello. Today I want to make plans with my friend. I call my friend and say, 'Hi, do you want to go out this weekend?' My friend says, 'Yes, that sounds good. What do you want to do?' I say, 'Maybe we can go to the cinema on Saturday.' She says, 'Great idea. What time?' I say, 'How about seven o'clock?' She says, 'Perfect. Let's meet at the cinema at six thirty.' I say, 'Okay, see you there.' Making plans is easy when both people have time. Sometimes we go to the cinema, sometimes we go to a restaurant, and sometimes we just walk and talk. I like making plans with friends because it makes the weekend more fun.",
     listeningQuestions: [
-      { q: "How long does the speaker walk every morning?", options: ["15 minutes", "30 minutes", "1 hour"], answer: "30 minutes" },
-      { q: "What else does the speaker do to stay healthy?", options: ["Eat a balanced diet", "Lift heavy weights", "Run marathons"], answer: "Eat a balanced diet" }
+      { q: "Who does the speaker call?", options: ["A family member", "A friend", "A teacher"], answer: "A friend" },
+      { q: "What do they plan to do on Saturday?", options: ["Go to a restaurant", "Go to the cinema", "Go shopping"], answer: "Go to the cinema" },
+      { q: "Where do they decide to meet?", options: ["At a restaurant", "At the cinema", "At home"], answer: "At the cinema" }
     ],
-    speakingPrompt: "Share your favorite ways to stay healthy and active, plus one habit you want to improve."
+    speakingPrompt: "Imagine you are calling a friend to make weekend plans. Invite your friend to go out, suggest an activity and a time, agree on where to meet, and say what you can do after. Example: Hi, do you want to go out this weekend? Maybe we can go to the cinema on Saturday. How about seven o'clock? Let's meet at the cinema at six thirty. After the movie, we can go to a restaurant. See you there!"
   },
-  { id: "a2-l10", level: "A2", number: 20, title: "Future Goals & Bucket List", iconName: "Plane", objective: "Use 'going to', 'hope to', and 'would love to' for future dreams.",
-    warmupQuestions: ["What is one country you would love to visit?", "What is a personal goal you have for this year?"],
+  { id: "a2-l10", level: "A2", number: 30, title: "Health, Feelings and Simple Advice", iconName: "Heart", objective: "Talk about health and feelings, use vocabulary for symptoms, emotions, and advice, use should to give simple advice, and talk about healthy habits and balance.",
+    warmupQuestions: ["How do you feel today?", "What do you usually do when you have a headache?", "What advice do you give to a tired friend?", "What helps you relax when you feel stressed?"],
     vocabulary: [
-      { word: "Bucket list", phonetics: "/ˈbʌk.ɪt lɪst/", meaning: "Things you want to do before you die", example: "Seeing the Northern Lights is on my bucket list." },
-      { word: "Fluent", phonetics: "/ˈfluː.ənt/", meaning: "Able to speak a language smoothly and easily", example: "My goal is to become fluent in English." },
-      { word: "Save up for", phonetics: "/seɪv ʌp fɔːr/", meaning: "Keep money aside for a future purchase/trip", example: "I'm saving up for a trip to Europe next year." }
+      { word: "Headache", phonetics: "/ˈhed.eɪk/", meaning: "Pain in your head", example: "Today I have a headache, and I feel tired." },
+      { word: "Tired", phonetics: "/taɪərd/", meaning: "Needing rest or sleep", example: "If you are tired, take a break." },
+      { word: "Rest", phonetics: "/rest/", meaning: "To stop and relax", example: "When we feel sick, we should rest." },
+      { word: "Advice", phonetics: "/ədˈvaɪs/", meaning: "A helpful suggestion", example: "Simple advice can help a lot." },
+      { word: "Sick", phonetics: "/sɪk/", meaning: "Not feeling well", example: "When we feel sick, we should listen to our body." },
+      { word: "Stressed", phonetics: "/strest/", meaning: "Worried or under pressure", example: "If you are stressed, breathe slowly and relax." },
+      { word: "Healthy food", phonetics: "/ˈhel.θi fuːd/", meaning: "Food that is good for you", example: "If you are hungry, eat something healthy." },
+      { word: "Balance", phonetics: "/ˈbæl.əns/", meaning: "A healthy mix of body and mind", example: "Health is also about feelings and balance." }
     ],
     expressions: [
-      { phrase: "I'm looking forward to...", meaning: "I am excited about something in the future", example: "I'm looking forward to practicing English every week!" },
-      { phrase: "Sooner or later", meaning: "Eventually, at some point in the future", example: "Sooner or later, I'm going to visit New York." }
+      { phrase: "You should drink some water and sleep early.", meaning: "Give simple health advice with should", example: "My friend says, 'You should drink some water and sleep early.'" },
+      { phrase: "We should listen to our body.", meaning: "Say it is important to notice what your body needs", example: "When we feel sick, we should listen to our body." },
+      { phrase: "If you are tired, take a break.", meaning: "Give advice for a tired person", example: "If you are tired, take a break and rest." },
+      { phrase: "If you are hungry, eat something healthy.", meaning: "Give advice for a hungry person", example: "If you are hungry, eat something healthy and drink water." },
+      { phrase: "If you are stressed, breathe slowly and relax.", meaning: "Give advice for a stressed person", example: "If you are stressed, breathe slowly and relax. Talk to someone." }
     ],
-    listeningScript: "Next year, I'm saving up for a two-week trip to Canada. Visiting Banff National Park has been on my bucket list for years!",
+    listeningScript: "Hi. Today I am not feeling very well. I have a headache, and I feel tired. I think I need to rest. My friend says, 'You should drink some water and sleep early.' I think that is good advice. When we feel sick, we should listen to our body. We should rest, drink water, and eat healthy food. Sometimes, people feel stressed or sad. In this situation, it is important to talk to someone. Simple advice can help a lot. If you are tired, take a break. If you are hungry, eat something healthy. If you are stressed, breathe slowly and relax. Health is not only about the body. It is also about feelings and balance.",
     listeningQuestions: [
-      { q: "Where is the speaker saving up to visit next year?", options: ["Australia", "Canada", "Japan"], answer: "Canada" },
-      { q: "How long will the trip be?", options: ["One week", "Two weeks", "One month"], answer: "Two weeks" }
+      { q: "How is the speaker feeling?", options: ["Happy and energetic", "Tired, with a headache", "Hungry"], answer: "Tired, with a headache" },
+      { q: "What advice does the friend give?", options: ["Drink water and sleep early", "Go for a run", "Work more"], answer: "Drink water and sleep early" },
+      { q: "What should we do when we feel sick?", options: ["Ignore the problem", "Rest, drink water, and eat healthy food", "Work more"], answer: "Rest, drink water, and eat healthy food" }
     ],
-    speakingPrompt: "Share three things on your bucket list—places you want to visit or skills you want to master!"
+    speakingPrompt: "Imagine a friend tells you they feel tired, stressed, and have a headache, and asks for your help. Give simple, kind advice with should and if: talk about rest, water, healthy food, breathing slowly, and talking to someone. Example: You should drink some water and sleep early. If you are tired, take a break. If you are stressed, breathe slowly and relax. Health is not only about the body. It is also about feelings and balance."
   },
-  // B1 (10 Lessons)
-  { id: "b1-l1", level: "B1", number: 21, title: "Storytelling & Memorable Moments", iconName: "Globe", objective: "Connect past events smoothly with linking words and vivid details.",
-    warmupQuestions: ["What is a travel memory you will never forget?", "Have you ever met someone famous or had a funny coincidence?"],
+  // B1 (10 book lessons, full A1 standard)
+{ id: "b1-l1", level: "B1", number: 31, title: "Talking About Life Experiences", iconName: "Plane", objective: "Talk about past experiences and personal growth, discuss challenges and important life lessons, and explain what an experience taught you.",
+    warmupQuestions: ["What is one interesting experience you have had?", "Have you ever traveled alone?", "Have you ever tried something new that was difficult?", "Do you think experiences are more important than things? Why?"],
     vocabulary: [
-      { word: "Out of the blue", phonetics: "/aʊt ɒv ðə bluː/", meaning: "Completely unexpectedly", example: "Out of the blue, my old friend called from London." },
-      { word: "Unforgettable", phonetics: "/ˌʌn.fərˈɡet.ə.bəl/", meaning: "Impossible to forget", example: "Watching the sunset from the mountain was unforgettable." },
-      { word: "Eventually", phonetics: "/ɪˈven.tʃu.ə.li/", meaning: "In the end, after a long time", example: "We missed the train, but eventually found a bus." }
+      { word: "Life experience", phonetics: "/laɪf ɪkˈspɪriəns/", meaning: "An important event or situation in your life", example: "Traveling alone was an important life experience for me." },
+      { word: "Independent", phonetics: "/ˌɪndɪˈpendənt/", meaning: "Able to do things by yourself", example: "After the trip, I felt more independent." },
+      { word: "Confident", phonetics: "/ˈkɑːnfɪdənt/", meaning: "Sure about yourself and your abilities", example: "In the end, I felt more confident in myself." },
+      { word: "Challenge", phonetics: "/ˈtʃælɪndʒ/", meaning: "A difficult situation that tests you", example: "Facing a new situation can be a big challenge." },
+      { word: "Nervous", phonetics: "/ˈnɜːrvəs/", meaning: "Worried or anxious about something", example: "I felt nervous before traveling alone." },
+      { word: "Mature", phonetics: "/məˈtʃʊr/", meaning: "More adult and responsible in behavior", example: "The experience helped me become more mature." },
+      { word: "Public transportation", phonetics: "/ˈpʌblɪk ˌtrænspɔːrˈteɪʃn/", meaning: "Buses, trains and other transport for everyone", example: "I needed to use public transportation during the trip." },
+      { word: "Solve problems", phonetics: "/sɑːlv ˈprɑːbləmz/", meaning: "Find answers to difficult situations", example: "I learned to solve small problems during the trip." }
     ],
     expressions: [
-      { phrase: "Long story short...", meaning: "Summarize a long story quickly", example: "Long story short, we arrived five minutes before boarding!" },
-      { phrase: "Believe it or not...", meaning: "Introduce a surprising true fact", example: "Believe it or not, we ran into each other at the exact same café." }
+      { phrase: "One experience that changed me was...", meaning: "Introduce an experience with a strong effect on you", example: "One experience that changed me was my first trip alone." },
+      { phrase: "At first, I felt nervous because...", meaning: "Explain how you felt at the beginning and why", example: "At first, I felt nervous because I had to organize everything by myself." },
+      { phrase: "It wasn't perfect, but...", meaning: "Admit a problem before giving the positive result", example: "It wasn't perfect, but I learned how to stay calm." },
+      { phrase: "It helped me become more...", meaning: "Say how an experience changed you", example: "It helped me become more independent and confident." },
+      { phrase: "In my opinion, every experience teaches us something.", meaning: "Give your opinion about the value of experiences", example: "In my opinion, every experience teaches us something, even when it is difficult." }
     ],
-    listeningScript: "Last summer we missed our connecting flight in Madrid. Long story short, the airline put us in a five-star hotel, and it turned into an unforgettable night!",
+    listeningScript: "Hello. Today I want to talk about life experiences. Life experiences are important because they help us learn, grow, and understand ourselves better. One experience that changed me was my first trip alone. At first, I felt nervous because I had to organize everything by myself. I needed to buy tickets, find the hotel, use public transportation, and solve small problems during the trip. It wasn't perfect; I got lost once, and I missed a bus. But I learned how to stay calm and find solutions instead of panicking. After that trip, I felt more independent and confident. I think life experiences don't have to be big or dramatic. Sometimes, a simple situation can teach us something important. Trying a new activity, meeting new people, or facing a challenge can help us become more mature. In my opinion, every experience teaches us something, even when it is difficult, and that is why we should not be afraid of new challenges.",
     listeningQuestions: [
-      { q: "Where did they miss their connecting flight?", options: ["Paris", "Madrid", "Rome"], answer: "Madrid" },
-      { q: "How did the airline help them?", options: ["Gave them a refund", "Put them in a five-star hotel", "Booked a train"], answer: "Put them in a five-star hotel" }
+      { q: "What experience changed the speaker?", options: ["A first trip alone", "A new job", "Moving house"], answer: "A first trip alone" },
+      { q: "Which problem happened during the trip?", options: ["The speaker got sick", "The speaker missed a bus", "The hotel was closed"], answer: "The speaker missed a bus" },
+      { q: "According to the speaker, facing challenges can help us become...", options: ["Richer", "More mature", "More popular"], answer: "More mature" }
     ],
-    speakingPrompt: "Tell a true story about a funny coincidence, surprise, or memorable trip using 'out of the blue' or 'long story short'."
+    speakingPrompt: "Your mission: tell a friend about an experience that changed you. Say what happened, where it happened, how you felt, what you learned, and how it changed you. Example: 'One experience that changed me was my first trip alone. At first, I felt nervous, but it helped me become more independent.'" },
+  { id: "b1-l2", level: "B1", number: 32, title: "Giving Opinions and Explaining Reasons", iconName: "BookOpen", objective: "Give opinions clearly, explain your reasons with because and one reason is, and support your ideas with examples.",
+    warmupQuestions: ["When do people give opinions in everyday life?", "Why is it useful to explain your opinion?", "What topics do you usually have strong opinions about?", "Why do examples help communication?"],
+    vocabulary: [
+      { word: "Opinion", phonetics: "/əˈpɪnjən/", meaning: "What you think about something", example: "Everyone has an opinion about something." },
+      { word: "Reason", phonetics: "/ˈriːzn/", meaning: "Why you think or do something", example: "We often give a reason to explain why we think that way." },
+      { word: "Practical", phonetics: "/ˈpræktɪkl/", meaning: "Useful and easy in real life", example: "Online classes can be practical because they save time." },
+      { word: "Point of view", phonetics: "/pɔɪnt əv vjuː/", meaning: "Your way of seeing a situation", example: "From my point of view, clear answers are better." },
+      { word: "Example", phonetics: "/ɪɡˈzæmpl/", meaning: "A specific case that explains an idea", example: "A good example helps make an idea easier to understand." },
+      { word: "Communicate", phonetics: "/kəˈmjuːnɪkeɪt/", meaning: "Share ideas and information with others", example: "English helps people communicate with others." },
+      { word: "Clearly", phonetics: "/ˈklɪrli/", meaning: "In a way that is easy to understand", example: "We should express our ideas clearly." },
+      { word: "Save time", phonetics: "/seɪv taɪm/", meaning: "Use less time to do something", example: "I like online classes because they are practical and save time." }
+    ],
+    expressions: [
+      { phrase: "In my opinion,...", meaning: "Introduce your opinion", example: "In my opinion, English is important." },
+      { phrase: "I think that...", meaning: "Say what you believe", example: "I think that examples help communication." },
+      { phrase: "From my point of view,...", meaning: "Give your personal perspective", example: "From my point of view, reasons are essential." },
+      { phrase: "One reason is that...", meaning: "Introduce an explanation for your opinion", example: "One reason is that it saves time." },
+      { phrase: "For example,...", meaning: "Introduce a specific case to support your idea", example: "For example, learning English can help people travel and work." }
+    ],
+    listeningScript: "Hi. Today I want to talk about giving opinions and explaining reasons. When we speak English, it is useful to express our opinion clearly. But it is also important to explain why we think that way. For example, instead of saying only 'I like online classes,' we can say, 'I like online classes because they are practical and save time.' This makes the answer more complete and much easier to understand. There are many expressions we can use to give opinions. We can say, 'In my opinion,' 'I think that,' 'I believe that,' or 'From my point of view.' After that, we can explain our reason with words like 'because,' 'for example,' or 'one reason is.' For example, in my opinion, learning English is important because it can help people travel, work, and communicate with others. Good communication is not only about saying what you think; it is also about helping other people understand your ideas. That is why reasons and examples are so useful in every conversation.",
+    listeningQuestions: [
+      { q: "When we speak English, what is useful to do?", options: ["Express our opinion clearly", "Speak very fast", "Avoid explanations"], answer: "Express our opinion clearly" },
+      { q: "Which answer is more complete?", options: ["I like online classes.", "I like online classes because they are practical and save time.", "Online classes every day."], answer: "I like online classes because they are practical and save time." },
+      { q: "According to the audio, learning English is important because it can help people...", options: ["Cook and clean", "Travel, work, and communicate", "Sleep more"], answer: "Travel, work, and communicate" }
+    ],
+    speakingPrompt: "Your mission: convince a friend about learning English or online classes. Give your opinion, one or two reasons, and one example, then finish with a closing sentence. Example: 'In my opinion, online classes are practical. One reason is that they save time. For example, you don't need to travel to study.'" },
+  { id: "b1-l3", level: "B1", number: 33, title: "Work, Jobs and Responsibilities", iconName: "Briefcase", objective: "Talk about jobs and their responsibilities, describe the qualities of a good professional, and explain why a good job is not only about money.",
+    warmupQuestions: ["What job would you like to have? Why?", "What responsibilities does a teacher have?", "What makes a good professional?", "Is money the most important part of a job? Why or why not?"],
+    vocabulary: [
+      { word: "Responsibility", phonetics: "/rɪˌspɑːnsəˈbɪləti/", meaning: "Something you must do as part of your job", example: "Every job has different responsibilities." },
+      { word: "Customer", phonetics: "/ˈkʌstəmər/", meaning: "A person who buys products or services", example: "Some people work with customers every day." },
+      { word: "Patient", phonetics: "/ˈpeɪʃnt/", meaning: "A person who receives medical care", example: "A doctor needs to talk to patients." },
+      { word: "Treatment", phonetics: "/ˈtriːtmənt/", meaning: "Medical care to help a sick person", example: "A doctor may suggest treatment." },
+      { word: "Receptionist", phonetics: "/rɪˈsepʃənɪst/", meaning: "A person who answers calls and helps visitors", example: "A receptionist answers calls and helps visitors." },
+      { word: "Deadline", phonetics: "/ˈdedlaɪn/", meaning: "The last time to finish something", example: "A deadline can make work stressful." },
+      { word: "Stressful", phonetics: "/ˈstresfl/", meaning: "Making you feel worried or under pressure", example: "Work can be stressful sometimes." },
+      { word: "Respectful", phonetics: "/rɪˈspektfl/", meaning: "Polite and kind to other people", example: "Being polite and respectful is important at work." }
+    ],
+    expressions: [
+      { phrase: "At work, I need to...", meaning: "Describe your responsibilities at work", example: "At work, I need to answer calls and organize information." },
+      { phrase: "A teacher needs to...", meaning: "Describe what a professional must do", example: "A teacher needs to prepare lessons and help students improve." },
+      { phrase: "In my opinion, a good professional is...", meaning: "Give your opinion about professional qualities", example: "In my opinion, a good professional is responsible, organized, and respectful." },
+      { phrase: "A good job is...", meaning: "Describe what makes a job good", example: "A good job is useful and meaningful." },
+      { phrase: "A good job is not only about money.", meaning: "Say work has value beyond salary", example: "A good job is not only about money; it is also about learning and growing." }
+    ],
+    listeningScript: "Hello. Today I want to talk about work, jobs, and responsibilities. Every job has different responsibilities. Some people work with customers, some people work with technology, and others work in schools, hospitals, or offices. For example, a teacher needs to prepare lessons, explain content, and help students improve. A doctor needs to talk to patients, understand their problems, and suggest treatment. A receptionist needs to answer calls, organize information, and help people when they arrive. Responsibilities are important because they show what a person needs to do at work. In my opinion, a good professional is not only someone who has technical knowledge. A good professional is also responsible, organized, and respectful. Of course, work can be stressful sometimes. People may have deadlines, difficult tasks, or too many things to do. But when people understand their responsibilities and communicate well, the work environment becomes better. A good job is not only about money; it is also about learning, growing, and feeling useful every day.",
+    listeningQuestions: [
+      { q: "Which job needs to prepare lessons and help students improve?", options: ["Teacher", "Doctor", "Receptionist"], answer: "Teacher" },
+      { q: "What does a doctor need to do?", options: ["Sell products", "Talk to patients and suggest treatment", "Repair computers"], answer: "Talk to patients and suggest treatment" },
+      { q: "What can make work stressful?", options: ["Deadlines and difficult tasks", "Vacations and free time", "Online games"], answer: "Deadlines and difficult tasks" }
+    ],
+    speakingPrompt: "Your mission: present a job you admire to a partner. Say what the job is, its responsibilities, the important qualities for it, and why it is useful. Example: 'A teacher needs to prepare lessons and help students. In my opinion, a good teacher is organized and respectful.'" },
+  { id: "b1-l4", level: "B1", number: 34, title: "Technology in Everyday Life", iconName: "Star", objective: "Talk about how technology helps in everyday life, describe problems like losing focus, and explain how to use technology in a balanced way.",
+    warmupQuestions: ["How often do you use technology every day?", "What apps do you use the most?", "How does technology help you study or work?", "Do you think people spend too much time online? Why?"],
+    vocabulary: [
+      { word: "Everyday life", phonetics: "/ˈevrideɪ laɪf/", meaning: "Your normal daily activities", example: "Technology is part of almost everything we do in everyday life." },
+      { word: "App", phonetics: "/æp/", meaning: "A program on a phone or computer", example: "Many people use apps on their phones for different tasks." },
+      { word: "Message", phonetics: "/ˈmesɪdʒ/", meaning: "A short text you send to someone", example: "We can send messages in seconds." },
+      { word: "Focus", phonetics: "/ˈfoʊkəs/", meaning: "Give your attention to one thing", example: "Too much phone use can make it hard to focus." },
+      { word: "Social media", phonetics: "/ˈsoʊʃl ˈmiːdiə/", meaning: "Websites and apps for sharing and connecting", example: "Some people check social media many times a day." },
+      { word: "Compare", phonetics: "/kəmˈper/", meaning: "Look at similarities and differences", example: "People sometimes compare their lives to what they see online." },
+      { word: "Balanced", phonetics: "/ˈbælənst/", meaning: "Healthy and not too much of one thing", example: "It is important to use technology in a healthy and balanced way." },
+      { word: "Attention", phonetics: "/əˈtenʃn/", meaning: "The interest and focus you give something", example: "Technology becomes a problem when it controls our time and attention." }
+    ],
+    expressions: [
+      { phrase: "I use technology to...", meaning: "Say the purpose of your technology use", example: "I use technology to study, work, and communicate." },
+      { phrase: "It helps me...", meaning: "Explain a benefit of technology", example: "It helps me save time and find information quickly." },
+      { phrase: "One problem is...", meaning: "Introduce a negative side", example: "One problem is spending too much time online." },
+      { phrase: "In my opinion, technology is useful when we control it.", meaning: "Give a balanced opinion about technology", example: "In my opinion, technology is useful when we control it, not when it controls us." },
+      { phrase: "We need to use it in a healthier and more balanced way.", meaning: "Suggest a better relationship with technology", example: "We don't need to stop using technology; we need to use it in a healthier and more balanced way." }
+    ],
+    listeningScript: "Hi. Today I want to talk about technology in everyday life. Technology is part of almost everything we do. We use phones, computers, apps, and the internet every day. We use technology to study, work, talk to friends, watch videos, listen to music, and buy things online. In many ways, technology makes life easier. For example, we can have online meetings, send messages quickly, and find information in seconds. However, technology can also create problems. Many people spend too much time on their phones. They check social media all the time and find it hard to focus. Another problem is that people sometimes compare their lives to what they see online. This can make them feel stressed or unhappy. In my opinion, technology is useful when we control it. But it becomes a problem when it controls our time and attention. We don't need to stop using technology; we just need to use it in a healthier and more balanced way every day.",
+    listeningQuestions: [
+      { q: "One example of technology helping us is...", options: ["Cooking dinner", "Sending messages quickly", "Cleaning the house"], answer: "Sending messages quickly" },
+      { q: "People sometimes compare...", options: ["Their phones to their computers", "Their lives to what they see online", "Their jobs to school subjects"], answer: "Their lives to what they see online" },
+      { q: "In the speaker's opinion, technology is useful when...", options: ["It is expensive", "It replaces all activities", "We control it"], answer: "We control it" }
+    ],
+    speakingPrompt: "Your mission: explain your technology habits to a friend and suggest one improvement. Say what you use, why you use it, one problem, and how to use it better. Example: 'I use my phone to talk to friends. One problem is losing focus, so I try to take breaks.'" },
+  { id: "b1-l5", level: "B1", number: 35, title: "Healthy Habits and Lifestyle", iconName: "Heart", objective: "Talk about healthy habits and lifestyle, explain why small realistic choices matter, and describe rest and mental health.",
+    warmupQuestions: ["What healthy habit do you already have?", "What habits would you like to improve?", "What do you do to relax or rest?", "Do you think small habits can create big changes? Why?"],
+    vocabulary: [
+      { word: "Healthy habit", phonetics: "/ˈhelθi ˈhæbɪt/", meaning: "Something good you do regularly for your health", example: "A healthy habit is walking every day." },
+      { word: "Lifestyle", phonetics: "/ˈlaɪfstaɪl/", meaning: "The way you live your life", example: "Better daily choices can improve your lifestyle." },
+      { word: "Regularly", phonetics: "/ˈreɡjələrli/", meaning: "Often, as part of a routine", example: "A healthy lifestyle is about small choices that we make regularly." },
+      { word: "Balanced meal", phonetics: "/ˈbælənst miːl/", meaning: "Food with different healthy parts", example: "Eating balanced meals helps people stay healthy." },
+      { word: "Realistic", phonetics: "/ˌriːəˈlɪstɪk/", meaning: "Possible to do in real life", example: "It is better to make small changes that feel realistic." },
+      { word: "Fast food", phonetics: "/fæst fuːd/", meaning: "Quick food like burgers and fries", example: "Some people try to reduce fast food during the week." },
+      { word: "Mental health", phonetics: "/ˈmentl helθ/", meaning: "The health of your mind and emotions", example: "Mental health is also important for a healthy lifestyle." },
+      { word: "Over time", phonetics: "/ˈoʊvər taɪm/", meaning: "Slowly, as time passes", example: "Small habits can create big changes over time." }
+    ],
+    expressions: [
+      { phrase: "I try to...", meaning: "Say a healthy action you attempt regularly", example: "I try to drink more water and sleep earlier." },
+      { phrase: "A healthy habit is...", meaning: "Give an example of a good habit", example: "A healthy habit is eating more fruit." },
+      { phrase: "In my opinion, balance matters more than perfection.", meaning: "Say a healthy life does not need to be perfect", example: "In my opinion, balance matters more than perfection." },
+      { phrase: "It helps me...", meaning: "Explain the benefit of a habit", example: "It helps me feel better and have more energy." },
+      { phrase: "Small habits, when repeated, can create big changes over time.", meaning: "Explain the power of small repeated actions", example: "Small habits, when repeated, can create big changes over time." }
+    ],
+    listeningScript: "Hello. Today I want to talk about healthy habits and lifestyle. A healthy lifestyle is not only about going to the gym or eating salad every day; it is about small choices that we make regularly. For example, drinking water, sleeping well, moving your body, and eating balanced meals can make a big difference. Many people think they need to change everything at once, but this is not always realistic. It's better to start with small habits. You can walk for twenty minutes, eat more fruit, sleep a little earlier, or reduce fast food during the week. Mental health is also important. Sometimes, people are too busy and forget to rest. Taking breaks, talking to friends, and doing things you enjoy can help you feel better. In my opinion, a healthy lifestyle should be possible and realistic. You don't need to be perfect; you just need to make better choices more often. Small habits, when repeated, can create big changes over time.",
+    listeningQuestions: [
+      { q: "According to the speaker, a healthy lifestyle is about...", options: ["Small choices we make regularly", "Going to the gym every day", "Changing everything at once"], answer: "Small choices we make regularly" },
+      { q: "Which habit is mentioned as a good way to start?", options: ["Studying more", "Walking for 20 minutes", "Watching less TV"], answer: "Walking for 20 minutes" },
+      { q: "In the speaker's opinion, a healthy lifestyle should be...", options: ["Expensive and perfect", "Possible and realistic", "Only for athletes"], answer: "Possible and realistic" }
+    ],
+    speakingPrompt: "Your mission: build a realistic healthy plan for a busy friend. Include one habit they already have, one habit to improve, why it matters, and one realistic change for this week. Example: 'I try to walk for twenty minutes. It helps me have more energy.'" },
+  { id: "b1-l6", level: "B1", number: 36, title: "Travel Problems and Solutions", iconName: "MapPin", objective: "Talk about common travel problems, explain solutions for delays, lost luggage and getting lost, and say how to prepare before a trip.",
+    warmupQuestions: ["What travel problems have you had before?", "What can people do if they get lost?", "Why is it useful to know some local language when traveling?", "What should people prepare before a trip?"],
+    vocabulary: [
+      { word: "Flight delayed", phonetics: "/flaɪt dɪˈleɪd/", meaning: "A plane leaving later than planned", example: "Your flight can be delayed when it leaves late." },
+      { word: "Luggage", phonetics: "/ˈlʌɡɪdʒ/", meaning: "Bags you take when you travel", example: "Your luggage can be lost at the airport." },
+      { word: "Lost", phonetics: "/lɔːst/", meaning: "Not knowing where you are, or missing", example: "If you don't know the city, you can get lost." },
+      { word: "Miss", phonetics: "/mɪs/", meaning: "Arrive too late for transport", example: "Sometimes travelers miss a bus or train." },
+      { word: "Directions", phonetics: "/dəˈrekʃnz/", meaning: "Instructions for how to get somewhere", example: "If you get lost, ask someone for directions." },
+      { word: "Translation app", phonetics: "/trænzˈleɪʃn æp/", meaning: "An app that translates languages", example: "A translation app can help you understand another language." },
+      { word: "Documents", phonetics: "/ˈdɑːkjumənts/", meaning: "Important papers like a passport or ID", example: "Keep copies of your documents in a safe place." },
+      { word: "Solution", phonetics: "/səˈluːʃn/", meaning: "A way to solve a problem", example: "It is important to stay calm and look for solutions." }
+    ],
+    expressions: [
+      { phrase: "If something goes wrong, I can...", meaning: "Say your plan for a travel problem", example: "If something goes wrong, I can ask for help." },
+      { phrase: "If I get lost,...", meaning: "Explain what you do when you don't know where you are", example: "If I get lost, I use a map or ask for directions." },
+      { phrase: "Before I travel,...", meaning: "Describe how you prepare for a trip", example: "Before I travel, I save important addresses and check transportation options." },
+      { phrase: "In my opinion, problems are part of traveling.", meaning: "Give a calm opinion about travel problems", example: "In my opinion, problems are part of traveling, so staying calm is important." },
+      { phrase: "The important thing is how we react to them.", meaning: "Say your reaction matters more than the problem", example: "Problems happen; the important thing is how we react to them." }
+    ],
+    listeningScript: "Hi. Today I want to talk about travel problems and solutions. Traveling can be exciting, but it can also bring some problems. For example, your flight can be delayed, your luggage can be lost, or you can get lost in a new city. These situations are stressful, especially when you don't speak the local language very well. One common problem is missing a bus or train. When this happens, it is important to stay calm and check the next option. Another problem is not understanding directions. In this case, you can use a map, ask someone for help, or use a translation app. It is also a good idea to prepare before you travel. You can save important addresses, check transportation options, and keep copies of documents. In my opinion, problems are part of traveling. The important thing is how we react to them. If we stay calm, ask for help, and look for solutions, the trip can still be a good experience.",
+    listeningQuestions: [
+      { q: "Which travel problem is mentioned first?", options: ["Delayed flight", "Bad weather", "No hotel"], answer: "Delayed flight" },
+      { q: "What should you do if you miss a bus or train?", options: ["Go home immediately", "Stay calm and check the next option", "Buy new luggage"], answer: "Stay calm and check the next option" },
+      { q: "What is a good thing to do before traveling?", options: ["Ignore transportation", "Save addresses and check transportation options", "Sleep at the bus station"], answer: "Save addresses and check transportation options" }
+    ],
+    speakingPrompt: "Your mission: help a friend whose trip went wrong. Describe the problem, what they should do, who can help, and the result you hope for. Example: 'If your flight is delayed, stay calm and check the next option. You can ask someone at the airport for help.'" },
+  { id: "b1-l7", level: "B1", number: 37, title: "Making Suggestions and Giving Advice", iconName: "Users", objective: "Make suggestions and give advice politely with should, could and why don't you, and explain what makes advice kind, clear and realistic.",
+    warmupQuestions: ["When do people usually ask for advice?", "What advice do you often give to friends?", "How can people give advice politely?", "Why should advice be realistic?"],
+    vocabulary: [
+      { word: "Suggestion", phonetics: "/səɡˈdʒestʃən/", meaning: "An idea you offer to help someone", example: "One suggestion for improving English is to practice a little every day." },
+      { word: "Advice", phonetics: "/ədˈvaɪs/", meaning: "Helpful ideas about what someone should do", example: "Good advice should be kind, clear, and realistic." },
+      { word: "Should", phonetics: "/ʃʊd/", meaning: "Used to give advice or a recommendation", example: "If a friend is tired, you can say, 'You should rest.'" },
+      { word: "Could", phonetics: "/kʊd/", meaning: "Used to make a softer suggestion", example: "You could try watching short videos in English." },
+      { word: "Improve", phonetics: "/ɪmˈpruːv/", meaning: "Become better at something", example: "A good way to improve your English is to practice often." },
+      { word: "Polite", phonetics: "/pəˈlaɪt/", meaning: "Kind and respectful in the way you speak", example: "It is important to give advice in a polite way." },
+      { word: "Kind", phonetics: "/kaɪnd/", meaning: "Friendly and caring to others", example: "It is better to give kind advice, not rude advice." },
+      { word: "Tired", phonetics: "/ˈtaɪərd/", meaning: "Needing rest or sleep", example: "If your friend is tired, you can suggest a break." }
+    ],
+    expressions: [
+      { phrase: "You should...", meaning: "Give direct advice", example: "You should practice a little every day." },
+      { phrase: "You could...", meaning: "Make a softer suggestion", example: "You could watch short videos in English." },
+      { phrase: "Why don't you...?", meaning: "Suggest an idea as a friendly question", example: "Why don't you sleep earlier tonight?" },
+      { phrase: "I think it might help to...", meaning: "Offer advice gently", example: "I think it might help to study in short sessions." },
+      { phrase: "Maybe you could try...", meaning: "Make a very soft, polite suggestion", example: "Maybe you could try a new study routine." }
+    ],
+    listeningScript: "Hello. Today I want to talk about making suggestions and giving advice. Suggestions and advice are useful in many situations. We use them when a friend has a problem, when we are planning something, or when we want to help someone. There are many ways to give advice in English. We can say, 'You should,' 'You could,' or 'Why don't you?' For example, if a friend is tired, you can say, 'You should rest,' or 'You could sleep earlier tonight.' If someone wants to improve their English, you can say, 'You should practice a little every day,' or 'Why don't you watch short videos in English?' It is important to give advice in a polite way. Sometimes, people don't want someone to tell them what to do. So, soft expressions are useful. You can say, 'Maybe you could try,' or 'I think it might help to.' In my opinion, good advice should be kind, clear, and realistic, because people listen better when they feel respected.",
+    listeningQuestions: [
+      { q: "Suggestions and advice are useful when...", options: ["We want to help someone", "We travel alone", "We cook dinner"], answer: "We want to help someone" },
+      { q: "What is one suggestion for improving English?", options: ["Sleep all day", "Practice a little every day", "Stop studying"], answer: "Practice a little every day" },
+      { q: "Which expression is softer and more polite?", options: ["Do it now.", "Maybe you could try.", "You must do this."], answer: "Maybe you could try." }
+    ],
+    speakingPrompt: "Your mission: a friend is stressed and wants to improve their English. Give two suggestions using soft, polite expressions and explain why each one helps. Example: 'You should practice a little every day. Why don't you watch short videos in English?'" },
+  { id: "b1-l8", level: "B1", number: 38, title: "Talking About Future Plans", iconName: "Calendar", objective: "Talk about future plans and goals for studying, work and travel, and explain why plans need action, organization and patience.",
+    warmupQuestions: ["What future plans do you have for next year?", "Why do people make plans for the future?", "What goals are important to you now?", "How can English help your future?"],
+    vocabulary: [
+      { word: "Future plans", phonetics: "/ˈfjuːtʃər plænz/", meaning: "Things you intend to do later", example: "People make future plans for many reasons." },
+      { word: "Opportunity", phonetics: "/ˌɑːpərˈtuːnəti/", meaning: "A chance to do something good", example: "Learning English can open new opportunities." },
+      { word: "Exam", phonetics: "/ɪɡˈzæm/", meaning: "A formal test of knowledge or skill", example: "Next year, I would like to take an English exam." },
+      { word: "Goal", phonetics: "/ɡoʊl/", meaning: "Something you want to achieve", example: "Organization helps people follow their goals better." },
+      { word: "Action", phonetics: "/ˈækʃn/", meaning: "Doing something, not only thinking", example: "Good plans need action, not only ideas." },
+      { word: "Patience", phonetics: "/ˈpeɪʃns/", meaning: "Waiting calmly for results", example: "We need patience because good results take time." },
+      { word: "Direction", phonetics: "/dəˈrekʃn/", meaning: "A clear path toward a goal", example: "Future plans give us direction." },
+      { word: "Move forward", phonetics: "/muːv ˈfɔːrwərd/", meaning: "Make progress toward a goal", example: "Having a plan helps us move forward." }
+    ],
+    expressions: [
+      { phrase: "I want to...", meaning: "Say a future goal or desire", example: "I want to improve my English and travel more." },
+      { phrase: "Next year, I would like to...", meaning: "Talk about a plan for next year", example: "Next year, I would like to take an exam and visit another country." },
+      { phrase: "I need to...", meaning: "Say the actions your plan requires", example: "I need to study regularly and practice speaking." },
+      { phrase: "In my opinion, plans give us direction.", meaning: "Explain why future plans are important", example: "In my opinion, plans give us direction, even if things change." },
+      { phrase: "Plans don't happen automatically.", meaning: "Say goals need real effort", example: "Plans don't happen automatically; we need action, organization, and patience." }
+    ],
+    listeningScript: "Hi. Today I want to talk about future plans. People make future plans for many reasons. Some people plan their studies, some plan their career, and others plan travel, family, or personal goals. In my case, I want to improve my English because I believe it can open new opportunities. Next year, I would like to take an English exam and feel more confident when I speak. I also want to travel to another country. I think traveling is a great way to learn about different cultures and practice the language in real situations. But I know that plans don't happen automatically; we need action, organization, and patience. For example, if I want to improve my English, I need to study regularly, practice speaking, and listen to English every week. In my opinion, future plans are important because they give us direction. Even if things change, having a plan helps us move forward and stay motivated.",
+    listeningQuestions: [
+      { q: "What does the speaker want to improve?", options: ["Math", "English", "Cooking"], answer: "English" },
+      { q: "What would the speaker like to do next year?", options: ["Buy a car", "Move house", "Take an English exam"], answer: "Take an English exam" },
+      { q: "What do plans need?", options: ["Luck only", "Action, organization, and patience", "Perfect conditions"], answer: "Action, organization, and patience" }
+    ],
+    speakingPrompt: "Your mission: present your most important future plan to a partner. Say your plan, why it matters, what actions you need this month, and the result you hope for. Example: 'Next year, I would like to take an English exam. I need to study regularly to feel more confident.'" },
+  { id: "b1-l9", level: "B1", number: 39, title: "Social Media and Online Habits", iconName: "Music", objective: "Talk about social media and online habits, describe problems like comparison and screen time, and explain healthy ways to stay connected.",
+    warmupQuestions: ["How often do you use social media?", "What do people usually do on social media?", "What are some good things about social media?", "How can people use social media in a better way?"],
+    vocabulary: [
+      { word: "Online habits", phonetics: "/ˈɑːnlaɪn ˈhæbɪts/", meaning: "Things you regularly do on the internet", example: "Healthy online habits are important." },
+      { word: "Connected", phonetics: "/kəˈnektɪd/", meaning: "In contact with other people", example: "Social media helps people stay connected." },
+      { word: "Community", phonetics: "/kəˈmjuːnəti/", meaning: "A group of people with shared interests", example: "Some people find a community with similar interests online." },
+      { word: "Scrolling", phonetics: "/ˈskroʊlɪŋ/", meaning: "Moving through content on a screen", example: "Many users spend hours scrolling without noticing the time." },
+      { word: "Comparison", phonetics: "/kəmˈpærɪsn/", meaning: "Comparing yourself to other people", example: "Online comparison can make people feel bad about themselves." },
+      { word: "Insecure", phonetics: "/ˌɪnsɪˈkjʊr/", meaning: "Not confident about yourself", example: "Seeing perfect posts can make someone feel insecure." },
+      { word: "Screen time", phonetics: "/skriːn taɪm/", meaning: "Time spent looking at phones or computers", example: "It is useful to limit daily screen time." },
+      { word: "Positive content", phonetics: "/ˈpɑːzətɪv ˈkɑːntent/", meaning: "Online posts that make you feel good", example: "Following positive content can improve your online experience." }
+    ],
+    expressions: [
+      { phrase: "I use social media to...", meaning: "Say what you do on social media", example: "I use social media to talk to friends and watch videos." },
+      { phrase: "One problem is...", meaning: "Introduce a negative side of social media", example: "One problem is comparison and spending too much time online." },
+      { phrase: "A healthy habit is...", meaning: "Suggest a better online routine", example: "A healthy habit is taking breaks and limiting screen time." },
+      { phrase: "In my opinion, social media should help us.", meaning: "Give your opinion about the role of social media", example: "In my opinion, social media should help us, and balance is important." },
+      { phrase: "Social media should be a tool, not something that controls us.", meaning: "Say social media must not control your routine or emotions", example: "Social media should be a tool, not something that controls our routine or our emotions." }
+    ],
+    listeningScript: "Hello. Today I want to talk about social media and online habits. Social media is a big part of modern life. People use it to talk to friends, share photos, watch videos, and follow news. There are many positive things about social media. It helps people stay connected, learn new things, and find communities with similar interests. However, social media can also become a problem. Some people spend many hours scrolling and don't even realize how much time they lose. Another problem is comparison. People often post only the best parts of their lives, and this can make others feel bad or insecure. In my opinion, social media is not good or bad by itself; it depends on how we use it. Healthy online habits are important. For example, we can limit screen time, follow positive content, and take breaks from our phones. Social media should be a tool, not something that controls our routine or our emotions.",
+    listeningQuestions: [
+      { q: "What is one positive thing about social media?", options: ["It makes people sleep more.", "It helps people stay connected.", "It removes all problems."], answer: "It helps people stay connected." },
+      { q: "What problem is mentioned in the audio?", options: ["Losing passports", "Comparison", "Bad weather"], answer: "Comparison" },
+      { q: "In the speaker's opinion, social media should be...", options: ["Something that controls us", "A tool", "A competition"], answer: "A tool" }
+    ],
+    speakingPrompt: "Your mission: do a social media audit with a friend. Say what you usually do online, one positive habit, one habit to improve, and how social media affects you. Example: 'I use social media to talk to friends. A healthy habit is limiting screen time and taking breaks.'" },
+  { id: "b1-l10", level: "B1", number: 40, title: "Solving Problems in Daily Life", iconName: "Home", objective: "Talk about solving problems in daily life, explain the steps of staying calm and understanding the problem, and discuss decisions and conflicts politely.",
+    warmupQuestions: ["What small problems happen in daily life?", "Why is it important to stay calm when there is a problem?", "What do you usually do when you are late?", "How can people solve disagreements politely?"],
+    vocabulary: [
+      { word: "Calm", phonetics: "/kɑːm/", meaning: "Relaxed and not worried", example: "When we have a problem, the first step is to stay calm." },
+      { word: "Conflict", phonetics: "/ˈkɑːnflɪkt/", meaning: "A disagreement between people", example: "A disagreement at work can be a conflict." },
+      { word: "Decision", phonetics: "/dɪˈsɪʒn/", meaning: "A choice you make", example: "Some situations require an important decision." },
+      { word: "Option", phonetics: "/ˈɑːpʃn/", meaning: "One possible choice", example: "Sometimes, there is more than one option." },
+      { word: "Point of view", phonetics: "/pɔɪnt əv vjuː/", meaning: "A person's way of seeing a situation", example: "In a disagreement, it is good to listen to the other person's point of view." },
+      { word: "Deal with", phonetics: "/diːl wɪð/", meaning: "Handle or manage a problem", example: "We need to learn how to deal with problems." },
+      { word: "Panic", phonetics: "/ˈpænɪk/", meaning: "Feel sudden strong fear or worry", example: "If we panic, it becomes harder to think clearly." },
+      { word: "Together", phonetics: "/təˈɡeðər/", meaning: "With other people, as a team", example: "Try to find a solution together." }
+    ],
+    expressions: [
+      { phrase: "The first step is to...", meaning: "Introduce the first action for solving a problem", example: "The first step is to stay calm and understand the problem." },
+      { phrase: "One possible solution is to...", meaning: "Suggest a way to solve a problem", example: "One possible solution is to send a message or talk to the person." },
+      { phrase: "If I have a problem,...", meaning: "Explain your personal problem-solving habit", example: "If I have a problem, I think before I act and ask for help." },
+      { phrase: "In my opinion, solving problems is a skill.", meaning: "Give your opinion about problem-solving", example: "In my opinion, solving problems is a skill, and staying calm helps." },
+      { phrase: "The more we practice, the better we become.", meaning: "Say practice improves your ability", example: "The more we practice, the better we become at dealing with problems." }
+    ],
+    listeningScript: "Hi. Today I want to talk about solving problems in daily life. Everyone has problems. Some problems are small, like losing your keys or being late; other problems are more serious, like having a conflict at work or needing to make an important decision. When we have a problem, the first step is to stay calm. If we panic, it becomes harder to think clearly. The second step is to understand the problem. Ask yourself: What happened? Why is this a problem? What do I need to solve first? After that, it is useful to think about possible solutions. Sometimes, there is more than one option. For example, if you are late, you can send a message, explain the situation, and try to arrive as soon as possible. If you have a disagreement with someone, you can listen, explain your point of view, and try to find a solution together. In my opinion, solving problems is a skill. The more we practice, the better we become. We must learn how to deal with them.",
+    listeningQuestions: [
+      { q: "What is the first step when we have a problem?", options: ["Stay calm", "Ignore it", "Complain"], answer: "Stay calm" },
+      { q: "Why is panic a problem?", options: ["It makes us faster.", "It makes it harder to think clearly.", "It solves the problem."], answer: "It makes it harder to think clearly." },
+      { q: "If you are late, what can you do?", options: ["Hide the problem", "Send a message and explain the situation", "Do nothing"], answer: "Send a message and explain the situation" }
+    ],
+    speakingPrompt: "Your mission: solve a real daily problem with a partner. Describe the problem, what happened, two possible solutions, and the result you choose. Example: 'The first step is to stay calm. One possible solution is to send a message and explain the situation.'" },
+  // B2 (10 book lessons, full A1 standard)
+{
+    id: "b2-l1",
+    level: "B2",
+    number: 41,
+    title: "Artificial Intelligence in Daily Life",
+    iconName: "Star",
+    objective: "Talk about how artificial intelligence is used in daily life and share opinions about its benefits, risks, and impact on the future.",
+    warmupQuestions: [
+      "What apps or tools do you use every day, and which of them probably use artificial intelligence?",
+      "Have you ever used ChatGPT, Google Translate, or an AI assistant? What did you use it for?",
+      "In your opinion, is artificial intelligence making life easier? Why or why not?",
+      "In what areas of life is AI becoming more common, and how do you feel about that?"
+    ],
+    vocabulary: [
+      { word: "artificial intelligence (AI)", phonetics: "/ˌɑːrtɪˈfɪʃl ɪnˈtelɪdʒəns/", meaning: "Technology that can perform tasks that usually require human intelligence.", example: "Artificial intelligence can now write emails, translate texts, and even create images in seconds." },
+      { word: "tool", phonetics: "/tuːl/", meaning: "A program or resource used to complete a task.", example: "I use an AI tool to organize my schedule and summarize long documents." },
+      { word: "productivity", phonetics: "/ˌproʊdʌkˈtɪvəti/", meaning: "The ability to get things done efficiently.", example: "Working with AI assistants has increased my productivity because routine tasks take much less time." },
+      { word: "replace", phonetics: "/rɪˈpleɪs/", meaning: "To take the place of something or someone.", example: "Many people worry that machines will replace workers in some professions." },
+      { word: "rely on", phonetics: "/rɪˈlaɪ ɒn/", meaning: "To depend on something or someone.", example: "Students should not rely on AI for every answer; they still need to think for themselves." },
+      { word: "accurate", phonetics: "/ˈækjərət/", meaning: "Correct and precise.", example: "Translation tools are much more accurate than they were ten years ago, but they still make mistakes." },
+      { word: "convenient", phonetics: "/kənˈviːniənt/", meaning: "Easy and useful, saving time or effort.", example: "It is very convenient to ask a voice assistant to set a reminder while you are cooking." },
+      { word: "privacy", phonetics: "/ˈpraɪvəsi/", meaning: "The protection of personal information and data.", example: "Before using a new app, I always check how it protects my privacy." }
+    ],
+    expressions: [
+      { phrase: "AI can help us...", meaning: "Used to introduce a benefit of artificial intelligence.", example: "AI can help us save time by organizing information and suggesting ideas." },
+      { phrase: "I rely on it for...", meaning: "Used to say what you depend on a tool or app for.", example: "I rely on it for checking my grammar before I send important emails." },
+      { phrase: "One advantage is...", meaning: "Used to present a positive point in a discussion.", example: "One advantage is that AI tools are available twenty-four hours a day." },
+      { phrase: "One concern is...", meaning: "Used to present a worry or possible problem.", example: "One concern is that people may stop developing their own critical thinking." },
+      { phrase: "It saves time, but...", meaning: "Used to balance a benefit with a limitation or risk.", example: "It saves time, but we still need to check whether the information is correct." }
+    ],
+    listeningScript: "Artificial intelligence has quietly become part of my everyday routine, and I suspect the same is true for most people. In the morning, my phone suggests the fastest route to work, filters my emails, and even recommends music based on what I listened to yesterday. At the office, I rely on AI tools to write first drafts of messages, organize my calendar, and summarize long reports. These tools are convenient and usually accurate, so my productivity has clearly improved. For students, AI can also help with brainstorming ideas, checking grammar, or explaining a difficult topic in simpler words. However, I also have some concerns. One concern is privacy, because many apps collect a huge amount of personal information, and we rarely read the conditions before accepting them. Another risk is dependence: if we rely on AI for every small decision, we may become less creative and less confident in our own judgment. In my opinion, AI is a useful tool when we use it in a balanced way. It saves time, but it should not replace human creativity, responsibility, or common sense. The real question is not whether AI will stay in our lives, but how wisely we will learn to use it.",
+    listeningQuestions: [
+      { q: "According to the speaker, what is one common use of AI at work?", options: ["Driving taxis for companies", "Writing messages and organizing tasks", "Building houses automatically"], answer: "Writing messages and organizing tasks" },
+      { q: "What benefit of AI does the speaker mention?", options: ["It saves time and improves productivity", "It makes everything cheaper", "It eliminates all mistakes"], answer: "It saves time and improves productivity" },
+      { q: "What concern does the speaker mention?", options: ["People may become too dependent on AI", "AI is too expensive for schools", "Students do not like technology"], answer: "People may become too dependent on AI" }
+    ],
+    speakingPrompt: "Mini Opinion Talk: Speak for 1-2 minutes answering the question 'Is artificial intelligence making our lives better or making us too dependent?' Include examples from your daily life, at least two benefits, one possible risk, and your personal opinion. Example: 'In my opinion, AI is making life easier because I rely on it for organizing my work, but one concern is privacy...'"
   },
-  { id: "b1-l2", level: "B1", number: 22, title: "Expressing Opinions & Agreeing Politely", iconName: "Briefcase", objective: "Share your viewpoint clearly and disagree respectfully in discussions.",
-    warmupQuestions: ["Do you think remote work is better than working in an office?", "How do you politely disagree with a friend?"],
+  {
+    id: "b2-l2",
+    level: "B2",
+    number: 42,
+    title: "Digital Detox",
+    iconName: "Sun",
+    objective: "Talk about screen time, digital habits, and the benefits and challenges of taking a break from technology.",
+    warmupQuestions: [
+      "How much time do you usually spend on your phone every day?",
+      "Which apps do you use the most, and when do you usually check them?",
+      "Do you ever feel that you spend too much time online? Why?",
+      "What do people usually do when they want to reduce their screen time?"
+    ],
     vocabulary: [
-      { word: "From my perspective", phonetics: "/frɒm maɪ pərˈspek.tɪv/", meaning: "In my opinion / from my point of view", example: "From my perspective, flexible hours boost productivity." },
-      { word: "Drawback", phonetics: "/ˈdrɔː.bæk/", meaning: "A disadvantage or negative side", example: "The only drawback of living downtown is the traffic." },
-      { word: "Compromise", phonetics: "/ˈkɒm.prə.maɪz/", meaning: "An agreement where both sides give a little", example: "Hybrid work is a great compromise for companies." }
+      { word: "screen time", phonetics: "/ˈskriːn taɪm/", meaning: "The amount of time a person spends using a phone, computer, or TV.", example: "My screen time increased a lot when I started working from home." },
+      { word: "notification", phonetics: "/ˌnoʊtɪfɪˈkeɪʃn/", meaning: "A message or alert from an app or device.", example: "I turned off notifications from social media so I could concentrate on my work." },
+      { word: "distraction", phonetics: "/dɪˈstrækʃn/", meaning: "Something that takes your attention away from what you are doing.", example: "My phone is my biggest distraction when I am trying to study." },
+      { word: "habit", phonetics: "/ˈhæbɪt/", meaning: "Something you do regularly, often without thinking.", example: "Checking my phone first thing in the morning became a habit I wanted to change." },
+      { word: "mindful", phonetics: "/ˈmaɪndfl/", meaning: "Paying attention to what you are doing and how you feel.", example: "Being mindful during meals means enjoying the food and the conversation, not the screen." },
+      { word: "overwhelmed", phonetics: "/ˌoʊvərˈwelmd/", meaning: "Feeling stressed because there is too much to deal with.", example: "With hundreds of unread messages, I started to feel completely overwhelmed." },
+      { word: "disconnect", phonetics: "/ˌdɪskəˈnekt/", meaning: "To stop using digital devices for a period of time.", example: "On Sundays, I try to disconnect for a few hours and go for a walk instead." },
+      { word: "balance", phonetics: "/ˈbæləns/", meaning: "A healthy mix between different activities or responsibilities.", example: "The goal is not to abandon technology, but to find a better balance." }
     ],
     expressions: [
-      { phrase: "I see your point, however...", meaning: "Acknowledge someone's idea before sharing yours", example: "I see your point, however, face-to-face meetings build trust faster." },
-      { phrase: "On the one hand... on the other hand...", meaning: "Compare two sides of an argument", example: "On the one hand it's cheaper, on the other hand it takes longer." }
+      { phrase: "I spend too much time on...", meaning: "Used to admit that an activity takes more of your time than it should.", example: "I spend too much time on short videos before going to sleep." },
+      { phrase: "I usually check my phone when...", meaning: "Used to describe the moments when you habitually look at your phone.", example: "I usually check my phone when I am waiting in line or having coffee." },
+      { phrase: "One way to reduce screen time is...", meaning: "Used to suggest a practical strategy for using devices less.", example: "One way to reduce screen time is to keep your phone in another room while you work." },
+      { phrase: "I find it difficult to disconnect because...", meaning: "Used to explain why switching off is hard for you.", example: "I find it difficult to disconnect because my job requires me to answer messages quickly." },
+      { phrase: "A digital detox could help people...", meaning: "Used to describe a possible benefit of taking a break from technology.", example: "A digital detox could help people sleep better and feel less anxious." }
     ],
-    listeningScript: "I see your point about working from home saving commute time; however, from my perspective, collaborating in person sparks more creativity.",
+    listeningScript: "Last month, I decided to try a digital detox for one weekend because my screen time had become impossible to ignore. I noticed that I was checking my phone constantly: in the morning, during meals, before sleeping, and even while watching a movie with my family. Every notification felt urgent, and honestly, I felt distracted, tired, and a little overwhelmed. So, on Saturday morning, I turned off most notifications and left my phone in another room. At first, it felt strange. I kept reaching for my pocket and wanted to check my messages every few minutes, as if something important might happen without me. But after a few hours, something changed. I read a book without interruptions, went for a long walk, cooked lunch with my family, and had conversations that lasted much longer than usual. By Sunday evening, I felt calmer and more mindful, and I realized I did not need to stop using technology completely. I just needed better habits. Now, I avoid my phone during meals and keep it away from my bed at night. Small changes, I learned, can create a much healthier relationship with technology.",
     listeningQuestions: [
-      { q: "What benefit of working from home is mentioned?", options: ["Higher pay", "Saving commute time", "Free lunch"], answer: "Saving commute time" },
-      { q: "Why does the speaker like collaborating in person?", options: ["It sparks more creativity", "It is quieter", "It ends earlier"], answer: "It sparks more creativity" }
+      { q: "Why did the speaker decide to try a digital detox?", options: ["They wanted to buy a new phone", "They felt distracted and tired from being online", "They had no internet connection at home"], answer: "They felt distracted and tired from being online" },
+      { q: "What did the speaker do instead of using the phone?", options: ["Watched TV all day", "Read, went for walks, and spent time with family", "Worked longer hours"], answer: "Read, went for walks, and spent time with family" },
+      { q: "What did the speaker realize after the weekend?", options: ["It is impossible to live without technology", "Technology is always bad", "Small changes can help create better digital habits"], answer: "Small changes can help create better digital habits" }
     ],
-    speakingPrompt: "Share your opinion on remote work vs. office work. Mention one advantage and one drawback of each!"
+    speakingPrompt: "Personal Action Plan: Create a simple digital detox plan for one day and present it in 1-2 minutes. Include one app you would avoid, one habit you would change, one offline activity you would do, one possible difficulty, and one expected benefit. Example: 'One way to reduce screen time is to turn off notifications, and instead of scrolling at night, I would read a book...'"
   },
-  { id: "b1-l3", level: "B1", number: 23, title: "Job Interviews & Strengths", iconName: "Briefcase", objective: "Answer classic interview questions with confidence and concrete examples.",
-    warmupQuestions: ["What would you say is your biggest professional strength?", "Why is English important for your career goals?"],
+  {
+    id: "b2-l3",
+    level: "B2",
+    number: 43,
+    title: "Social Media Pressure",
+    iconName: "Users",
+    objective: "Talk about social media habits, online comparison, and how social media can affect confidence and daily life.",
+    warmupQuestions: [
+      "Which social media platforms do people use the most in your country?",
+      "What kind of content do you usually see online?",
+      "Do you think social media shows real life? Why or why not?",
+      "Have you ever felt pressure because of something you saw online?"
+    ],
     vocabulary: [
-      { word: "Adaptable", phonetics: "/əˈdæp.tə.bəl/", meaning: "Able to adjust easily to new conditions", example: "Working in startups taught me to be highly adaptable." },
-      { word: "Track record", phonetics: "/ˈtræk ˌrek.ərd/", meaning: "Past record of achievements and performance", example: "She has a strong track record of leading projects." },
-      { word: "Handle pressure", phonetics: "/ˈhæn.dəl ˈpreʃ.ər/", meaning: "Stay calm and effective in stressful moments", example: "I handle pressure well when deadlines are tight." }
+      { word: "social media", phonetics: "/ˈsoʊʃl ˈmiːdiə/", meaning: "Websites and apps where people share content and interact with others.", example: "Social media helps me stay in touch with friends who live in other countries." },
+      { word: "comparison", phonetics: "/kəmˈpærɪsn/", meaning: "The act of thinking about how two people or things are similar or different.", example: "Constant comparison with other people can damage your self-esteem." },
+      { word: "confidence", phonetics: "/ˈkɒnfɪdəns/", meaning: "The feeling that you are sure about yourself and your abilities.", example: "Speaking English in public has really increased her confidence." },
+      { word: "pressure", phonetics: "/ˈpreʃər/", meaning: "A feeling that you must do something or be a certain way.", example: "Young people often feel pressure to look perfect in every photo." },
+      { word: "highlight reel", phonetics: "/ˈhaɪlaɪt riːl/", meaning: "The best or most exciting moments of someone's life shown online.", example: "Remember that Instagram is a highlight reel, not a complete picture of real life." },
+      { word: "validation", phonetics: "/ˌvælɪˈdeɪʃn/", meaning: "Approval or positive attention from other people.", example: "Some people post photos mainly because they are looking for validation." },
+      { word: "unrealistic", phonetics: "/ˌʌnriːəˈlɪstɪk/", meaning: "Not realistic or not close to real life.", example: "Edited photos can create unrealistic expectations about beauty and success." },
+      { word: "self-image", phonetics: "/ˌself ˈɪmɪdʒ/", meaning: "The way a person sees and thinks about themselves.", example: "Negative comments online can seriously affect a teenager's self-image." }
     ],
     expressions: [
-      { phrase: "My biggest strength is...", meaning: "Highlight your top skill clearly", example: "My biggest strength is solving problems calmly." },
-      { phrase: "I thrive in...", meaning: "I perform very well in this environment", example: "I thrive in collaborative, fast-paced teams." }
+      { phrase: "Social media can make people feel...", meaning: "Used to describe the emotional effect of social media.", example: "Social media can make people feel insecure when they compare themselves to influencers." },
+      { phrase: "People often compare themselves to...", meaning: "Used to say who people measure their lives against.", example: "People often compare themselves to celebrities who have teams helping them look perfect." },
+      { phrase: "One problem with social media is...", meaning: "Used to introduce a negative aspect of social media.", example: "One problem with social media is that it rewards appearance more than honesty." },
+      { phrase: "It is important to remember that...", meaning: "Used to highlight a key idea or warning.", example: "It is important to remember that online life is edited and selected." },
+      { phrase: "Online life is not always...", meaning: "Used to contrast social media images with reality.", example: "Online life is not always as happy or successful as it seems in photos." }
     ],
-    listeningScript: "My biggest strength is communication. In my previous role, I coordinated between three departments and delivered every project ahead of schedule.",
+    listeningScript: "Social media is a normal part of daily life for many people. We use it to talk to friends, share moments, follow the news, and discover new ideas. Used well, it can connect us and even inspire us. However, social media can also create pressure. When people see perfect photos, exciting trips, successful careers, or happy relationships online, they may start comparing their own lives to what they see on the screen. The problem is that social media usually shows a highlight reel, not the full story. People post their best moments, not their boring days, difficult feelings, or personal problems. Another issue is validation: some people begin to measure their value by likes, comments, and followers, and that can slowly damage their confidence and self-image. A healthier relationship with social media starts with awareness. It is useful to ask yourself: how do I feel after using this app? Inspired and connected, or stressed, insecure, and tired? Social media is not always bad, but we need to use it with balance. Follow accounts that help you grow, take breaks when necessary, and remember that online life is not the same as real life.",
     listeningQuestions: [
-      { q: "What is the candidate's biggest strength?", options: ["Coding", "Communication", "Accounting"], answer: "Communication" },
-      { q: "How many departments did the candidate coordinate?", options: ["Two", "Three", "Five"], answer: "Three" }
+      { q: "What do people often compare when they use social media?", options: ["Their lives, appearance, success, and relationships", "The prices of different phones", "The weather in different cities"], answer: "Their lives, appearance, success, and relationships" },
+      { q: "What is one problem mentioned in the audio?", options: ["People may forget that online posts are often selected and edited", "Social media is only used by teenagers", "All online content is educational"], answer: "People may forget that online posts are often selected and edited" },
+      { q: "What does the speaker suggest?", options: ["Stop using the internet completely", "Follow more accounts and post every day", "Be more aware of how social media makes you feel"], answer: "Be more aware of how social media makes you feel" }
     ],
-    speakingPrompt: "Answer this interview question: 'Tell me about yourself, your biggest strength, and a goal you are working toward.'"
+    speakingPrompt: "Advice Talk: Give advice to someone who feels bad after using social media, speaking for 1-2 minutes. Include one reason they might feel pressured, one thing they should remember, one social media habit they could change, one positive way to use social media, and one final piece of advice. Example: 'It is important to remember that people only post their highlight reel, so try following accounts that inspire you instead of making you feel insecure...'"
   },
-  { id: "b1-l4", level: "B1", number: 24, title: "Cultural Differences & Travel Etiquette", iconName: "Globe", objective: "Discuss customs, tipping, greetings, and culture shock around the world.",
-    warmupQuestions: ["What cultural custom from another country fascinates you?", "Is tipping common in your country?"],
+  {
+    id: "b2-l4",
+    level: "B2",
+    number: 44,
+    title: "Procrastination and Productivity",
+    iconName: "Calendar",
+    objective: "Talk about procrastination, productivity habits, distractions, and practical ways to manage time better.",
+    warmupQuestions: [
+      "Do you usually do important tasks early or leave them until the last minute?",
+      "What kinds of tasks do people often procrastinate on?",
+      "What distracts you the most when you need to focus?",
+      "Do you think being busy always means being productive? Why or why not?"
+    ],
     vocabulary: [
-      { word: "Custom", phonetics: "/ˈkʌs.təm/", meaning: "A traditional way of behaving in a society", example: "Taking off your shoes indoors is a common custom in Japan." },
-      { word: "Culture shock", phonetics: "/ˈkʌl.tʃər ʃɒk/", meaning: "Surprise or confusion in an unfamiliar culture", example: "Eating dinner at 10 PM in Spain gave me mild culture shock!" },
-      { word: "Open-minded", phonetics: "/ˌoʊ.pənˈmaɪn.dɪd/", meaning: "Willing to consider new ideas and cultures", example: "Traveling makes you much more open-minded." }
+      { word: "procrastination", phonetics: "/prəˌkræstɪˈneɪʃn/", meaning: "The habit of delaying something that you need to do.", example: "Procrastination usually makes a task feel bigger and more stressful than it really is." },
+      { word: "productivity", phonetics: "/ˌproʊdʌkˈtɪvəti/", meaning: "The ability to complete tasks efficiently and effectively.", example: "Real productivity is about progress on important tasks, not about being busy all day." },
+      { word: "deadline", phonetics: "/ˈdedlaɪn/", meaning: "The final time or date when something must be finished.", example: "The deadline for the report is Friday, so I need to start writing today." },
+      { word: "distraction", phonetics: "/dɪˈstrækʃn/", meaning: "Something that takes your attention away from what you are doing.", example: "Notifications are a constant distraction when I am trying to write." },
+      { word: "priority", phonetics: "/praɪˈɒrəti/", meaning: "Something that is more important than other things.", example: "My biggest priority this week is preparing for my English exam." },
+      { word: "focus", phonetics: "/ˈfoʊkəs/", meaning: "The ability to give your attention to one task or activity.", example: "It is easier to focus in a quiet room with my phone in another place." },
+      { word: "avoid", phonetics: "/əˈvɔɪd/", meaning: "To stay away from something or choose not to do it.", example: "When a task feels difficult, my first reaction is to avoid it." },
+      { word: "routine", phonetics: "/ruːˈtiːn/", meaning: "A regular way of doing things.", example: "A simple morning routine helps me start the day with more energy and focus." }
     ],
     expressions: [
-      { phrase: "When in Rome, do as the Romans do.", meaning: "Follow local customs when visiting a place", example: "I always try local street food—when in Rome!" },
-      { phrase: "It's considered polite to...", meaning: "Explain good manners in a culture", example: "In the US, it's considered polite to tip 15–20%." }
+      { phrase: "I usually procrastinate when...", meaning: "Used to describe the situations in which you delay tasks.", example: "I usually procrastinate when a task is big and I do not know where to start." },
+      { phrase: "One thing that distracts me is...", meaning: "Used to name your main distraction.", example: "One thing that distracts me is checking messages every few minutes." },
+      { phrase: "I work better when...", meaning: "Used to describe the conditions in which you are most productive.", example: "I work better when I have a clear plan and a quiet environment." },
+      { phrase: "My biggest priority is...", meaning: "Used to identify your most important task or goal.", example: "My biggest priority is finishing the presentation before Thursday." },
+      { phrase: "One way to stay focused is...", meaning: "Used to suggest a strategy for concentrating.", example: "One way to stay focused is to work for twenty-five minutes and then take a short break." }
     ],
-    listeningScript: "When visiting a new country, I always research local etiquette first. For example, in many places it's considered polite to learn basic greetings in the local language.",
+    listeningScript: "I used to think procrastination meant being lazy, but now I see it differently. For me, procrastination usually happened when a task felt too big or unclear. If I had to write a long report or study for an important exam, I often felt overwhelmed before I even started. Instead of beginning the task, I checked my phone, cleaned my desk, watched videos, or did easier tasks that were not really important. The problem was that waiting made everything more stressful. The deadline got closer, the task still had to be done, and I had less time and more anxiety. One strategy that helped me was starting with one small step. Instead of saying, 'I need to finish the whole project,' I would say, 'I will work on this for ten minutes.' That made the task feel less difficult, and after starting, it was usually easier to continue. I also learned that motivation does not always come before action; sometimes action comes first, and motivation appears later. Now, I try to focus on progress, not perfection, because productivity is really about taking realistic steps and moving forward steadily.",
     listeningQuestions: [
-      { q: "What does the speaker research before visiting a country?", options: ["Hotel prices", "Local etiquette", "Sports teams"], answer: "Local etiquette" },
-      { q: "What is considered polite in many places?", options: ["Speaking loudly", "Learning basic local greetings", "Arriving late"], answer: "Learning basic local greetings" }
+      { q: "Why did the speaker often procrastinate?", options: ["They did not care about their work", "They felt overwhelmed by big tasks", "They had too much free time"], answer: "They felt overwhelmed by big tasks" },
+      { q: "What strategy helped the speaker become more productive?", options: ["Working for many hours without breaks", "Starting with one small step", "Waiting until they felt motivated"], answer: "Starting with one small step" },
+      { q: "What did the speaker learn about productivity?", options: ["Productivity is about doing everything perfectly", "Productivity means never taking breaks", "Productivity is about making steady progress"], answer: "Productivity is about making steady progress" }
     ],
-    speakingPrompt: "Explain two cultural customs in your country that a foreign visitor should know before arriving!"
+    speakingPrompt: "Productivity Plan: Create a realistic productivity plan for someone who procrastinates and present it in 1-2 minutes. Include one task they often delay, one distraction they should reduce, one small first step, one routine they could create, and one reward or break they could use. Example: 'My biggest priority is studying for the exam, so one way to stay focused is to study for fifteen minutes at the same time every day, then watch an episode as a reward...'"
   },
-  { id: "b1-l5", level: "B1", number: 25, title: "Solving Everyday Problems & Customer Service", iconName: "ShoppingBag", objective: "Explain an issue politely and ask for a refund, exchange, or fix.",
-    warmupQuestions: ["Have you ever received the wrong order online or at a restaurant?", "How do you stay calm when complaining about a service?"],
+  {
+    id: "b2-l5",
+    level: "B2",
+    number: 45,
+    title: "Decision Making",
+    iconName: "MapPin",
+    objective: "Talk about how people make decisions, deal with choices, and think about risks, regrets, and consequences.",
+    warmupQuestions: [
+      "Are you usually quick or slow when you need to make a decision?",
+      "What was a difficult decision you had to make recently?",
+      "Do you prefer making decisions alone or asking for advice?",
+      "What can make a decision more stressful?"
+    ],
     vocabulary: [
-      { word: "Defective", phonetics: "/dɪˈfek.tɪv/", meaning: "Not working properly; having a flaw", example: "The headphones arrived defective, so I requested an exchange." },
-      { word: "Receipt", phonetics: "/rɪˈsiːt/", meaning: "Proof of purchase", example: "Do you still have the original receipt?" },
-      { word: "Sort out", phonetics: "/sɔːrt aʊt/", meaning: "Resolve a problem or organize something", example: "Thank you for helping me sort out this billing issue." }
+      { word: "decision", phonetics: "/dɪˈsɪʒn/", meaning: "A choice you make after thinking about different options.", example: "Choosing a university was one of the most important decisions of my life." },
+      { word: "option", phonetics: "/ˈɒpʃn/", meaning: "One possible choice in a situation.", example: "We have two options: take the train tonight or drive tomorrow morning." },
+      { word: "consequence", phonetics: "/ˈkɒnsɪkwəns/", meaning: "A result or effect of an action or decision.", example: "Before accepting the job, she thought carefully about the consequences for her family." },
+      { word: "risk", phonetics: "/rɪsk/", meaning: "The possibility that something bad or unexpected may happen.", example: "Starting a business always involves some risk, but it can also bring great rewards." },
+      { word: "regret", phonetics: "/rɪˈɡret/", meaning: "A sad feeling about something you did or did not do.", example: "My biggest regret is not traveling more when I was younger." },
+      { word: "advice", phonetics: "/ədˈvaɪs/", meaning: "An opinion or suggestion about what someone should do.", example: "My father gave me good advice when I was choosing my career." },
+      { word: "pressure", phonetics: "/ˈpreʃər/", meaning: "A feeling that you must do something quickly or in a certain way.", example: "Under pressure, people sometimes choose the first option just to finish the process." },
+      { word: "confidence", phonetics: "/ˈkɒnfɪdəns/", meaning: "The feeling that you can trust yourself or your choice.", example: "With more experience, you gain confidence in your own decisions." }
     ],
     expressions: [
-      { phrase: "There seems to be a mix-up with...", meaning: "Polite way to point out a mistake", example: "Excuse me, there seems to be a mix-up with our hotel room." },
-      { phrase: "Would it be possible to...?", meaning: "Very polite request", example: "Would it be possible to exchange this for a working unit?" }
+      { phrase: "I usually decide based on...", meaning: "Used to explain the criteria you use when choosing.", example: "I usually decide based on my values and the long-term consequences." },
+      { phrase: "One option would be...", meaning: "Used to present a possible choice.", example: "One option would be to accept the job in another city and rent a small apartment." },
+      { phrase: "The biggest risk is...", meaning: "Used to identify the most serious possible problem.", example: "The biggest risk is spending all my savings before the business starts making money." },
+      { phrase: "I would ask for advice if...", meaning: "Used to say when you would look for someone else's opinion.", example: "I would ask for advice if the decision involved a lot of money or my family." },
+      { phrase: "I might regret it if...", meaning: "Used to imagine a future feeling about a choice.", example: "I might regret it if I never try, even if the result is not perfect." }
     ],
-    listeningScript: "Hi there, there seems to be a mix-up with my online order—I received a size small instead of a large. Would it be possible to exchange it?",
+    listeningScript: "I used to believe that making a good decision meant finding the perfect option. Because of that, I often overthought even small decisions. If I needed to choose a course, buy something expensive, or accept an invitation, I spent far too much time imagining every possible consequence. The problem was that overthinking did not always help; sometimes it only made me feel more confused and less confident. Now, when I need to make an important decision, I try to organize my thoughts by asking myself three questions: What are my options? What are the possible risks? And which choice is closer to my values? I also ask for advice when I need a different perspective, but I try not to let other people decide everything for me. One thing I have learned is that not every decision will be perfect. Sometimes we make the best choice possible with the information we have at the time, and that has to be enough. Even when a decision does not work out exactly as planned, it can teach us something useful for the future. Good decisions, I now think, are not about perfection; they are about learning, responsibility, and moving forward.",
     listeningQuestions: [
-      { q: "What went wrong with the online order?", options: ["It never arrived", "Wrong size (small instead of large)", "Wrong color"], answer: "Wrong size (small instead of large)" },
-      { q: "What does the customer ask for?", options: ["An exchange", "A free gift", "To speak to the CEO"], answer: "An exchange" }
+      { q: "What problem did the speaker have with decisions?", options: ["They made decisions too quickly", "They overthought even small decisions", "They never asked for advice"], answer: "They overthought even small decisions" },
+      { q: "What helped the speaker make better decisions?", options: ["Thinking about values, risks, and realistic consequences", "Letting other people decide everything", "Choosing the easiest option every time"], answer: "Thinking about values, risks, and realistic consequences" },
+      { q: "What did the speaker learn?", options: ["Every decision must be perfect", "Good decisions are always easy", "Some decisions are about learning, not being perfect"], answer: "Some decisions are about learning, not being perfect" }
     ],
-    speakingPrompt: "Call customer support to politely report a problem with a delivery or hotel booking and ask for a solution."
+    speakingPrompt: "Decision Scenario: Imagine you need to make an important decision. Choose one scenario — two job offers (one pays more, the other is better for your future), moving to another city that your family thinks is too risky, or continuing a course versus changing direction — and explain what you would do in 1-2 minutes. Include your decision, your main reason, one possible risk, who you would ask for advice, and what consequence you would accept. Example: 'I usually decide based on my long-term goals, so one option would be... The biggest risk is...'"
   },
-  { id: "b1-l6", level: "B1", number: 26, title: "Sustainability & Green Living", iconName: "Sun", objective: "Discuss environmental habits, recycling, and sustainable cities.",
-    warmupQuestions: ["What small habits do you practice to help the environment?", "How clean and green is your city?"],
+  {
+    id: "b2-l6",
+    level: "B2",
+    number: 46,
+    title: "The Future of Work",
+    iconName: "Home",
+    objective: "Talk about remote work, technology, job changes, and the skills people may need in the future.",
+    warmupQuestions: [
+      "Do you prefer working or studying from home or in person? Why?",
+      "What jobs do you think will change a lot in the future?",
+      "How is technology already changing the way people work?",
+      "What skills do you think will be important in the future?"
+    ],
     vocabulary: [
-      { word: "Eco-friendly", phonetics: "/ˌiː.koʊˈfrend.li/", meaning: "Not harmful to the environment", example: "I carry a reusable water bottle to be more eco-friendly." },
-      { word: "Carbon footprint", phonetics: "/ˈkɑːr.bən ˈfʊt.prɪnt/", meaning: "Total greenhouse gases caused by your actions", example: "Taking public transit lowers your carbon footprint." },
-      { word: "Cut down on", phonetics: "/kʌt daʊn ɒn/", meaning: "Reduce the amount of something", example: "We're trying to cut down on single-use plastics." }
+      { word: "remote work", phonetics: "/rɪˈmoʊt wɜːrk/", meaning: "Working from home or another place outside the office.", example: "Remote work allows many people to live in smaller cities and still keep good jobs." },
+      { word: "flexibility", phonetics: "/ˌfleksəˈbɪləti/", meaning: "The ability to change or adapt easily.", example: "Flexibility is important because companies and technologies change very quickly." },
+      { word: "automation", phonetics: "/ˌɔːtəˈmeɪʃn/", meaning: "The use of machines or technology to do tasks automatically.", example: "Automation has changed factories, banks, and even customer service." },
+      { word: "skill", phonetics: "/skɪl/", meaning: "An ability to do something well.", example: "Communication is a skill that will always be valuable, no matter the profession." },
+      { word: "adapt", phonetics: "/əˈdæpt/", meaning: "To change your behavior or ideas for a new situation.", example: "Workers who adapt quickly usually find new opportunities more easily." },
+      { word: "career", phonetics: "/kəˈrɪər/", meaning: "The work or profession someone does for a long time.", example: "During a long career, most people will need to learn new skills several times." },
+      { word: "work-life balance", phonetics: "/ˌwɜːrk laɪf ˈbæləns/", meaning: "A healthy relationship between work responsibilities and personal life.", example: "Without clear limits, remote work can destroy your work-life balance." },
+      { word: "job security", phonetics: "/dʒɒb sɪˈkjʊərəti/", meaning: "The feeling that your job is stable and not likely to disappear.", example: "Many people worry about job security when they hear about artificial intelligence." }
     ],
     expressions: [
-      { phrase: "Every little bit helps.", meaning: "Small actions add up to a big difference", example: "Recycling at home might seem small, but every little bit helps." },
-      { phrase: "In the long run", meaning: "Over a long period of time", example: "Solar panels save money in the long run." }
+      { phrase: "In the future, people may need to...", meaning: "Used to predict future skills or changes.", example: "In the future, people may need to change careers more than once in their lives." },
+      { phrase: "Technology can help workers by...", meaning: "Used to explain a benefit of technology at work.", example: "Technology can help workers by doing repetitive tasks faster and with fewer errors." },
+      { phrase: "One job that might change is...", meaning: "Used to give an example of a profession in transformation.", example: "One job that might change is customer service, because chatbots already answer simple questions." },
+      { phrase: "Remote work can be good because...", meaning: "Used to present an advantage of working from home.", example: "Remote work can be good because it saves time and money on transportation." },
+      { phrase: "A possible problem is...", meaning: "Used to introduce a disadvantage or challenge.", example: "A possible problem is that some workers feel isolated without colleagues around." }
     ],
-    listeningScript: "Our neighborhood recently started a community recycling program. Cutting down on plastic waste takes a little effort, but every little bit helps!",
+    listeningScript: "The way people work is changing quickly. In many companies, remote work has become more common, and some employees now have more flexibility than before. For some people, working from home is positive because they save time, avoid long commutes, and have more control over their routine. However, remote work also has challenges. Some workers feel isolated, and others find it difficult to separate work time from personal time, which can damage their work-life balance. Technology is also changing the workplace. Automation and artificial intelligence can help companies complete repetitive tasks faster, making work more efficient, but this also creates concerns about job security. Some jobs may disappear or change, while new jobs may appear in areas we cannot fully imagine yet. Because of this, workers will need to keep learning throughout their careers. In the future, skills like communication, problem-solving, creativity, and the ability to adapt will be very important. The future of work is not only about technology; it is also about how people use technology in a smart and responsible way, and how companies respect the human side of work.",
     listeningQuestions: [
-      { q: "What did the neighborhood start?", options: ["A carpool app", "A community recycling program", "A bike race"], answer: "A community recycling program" },
-      { q: "What idiom does the speaker use?", options: ["Break a leg", "Every little bit helps", "Under the weather"], answer: "Every little bit helps" }
+      { q: "What does the speaker say about remote work?", options: ["It will disappear soon", "It gives people more flexibility", "It is only useful for large companies"], answer: "It gives people more flexibility" },
+      { q: "What concern does the speaker mention?", options: ["Some jobs may be replaced by automation", "People will stop learning new skills", "Offices will become more expensive"], answer: "Some jobs may be replaced by automation" },
+      { q: "What skill does the speaker say will be important?", options: ["Memorizing information", "Adapting to change", "Avoiding technology"], answer: "Adapting to change" }
     ],
-    speakingPrompt: "Talk about three realistic ways people in your city can live more sustainably."
+    speakingPrompt: "Future Job Profile: Imagine a job that may exist in the future and describe it in 1-2 minutes. Include the job title, what the person does, what skills they need, how technology helps them, and one possible challenge. Example: 'In the future, people may need to work with AI systems every day. One job that might change is... A possible problem is...'"
   },
-  { id: "b1-l7", level: "B1", number: 27, title: "Money, Budgeting & Smart Habits", iconName: "Briefcase", objective: "Talk about saving money, financial goals, and spending wisely.",
-    warmupQuestions: ["Are you more of a saver or a spender?", "What is something you think is always worth spending money on?"],
+  {
+    id: "b2-l7",
+    level: "B2",
+    number: 47,
+    title: "Job Interviews and Personal Branding",
+    iconName: "Briefcase",
+    objective: "Talk about job interviews, professional image, personal strengths, and how people present themselves at work.",
+    warmupQuestions: [
+      "Have you ever had a job interview or an interview for a course?",
+      "What makes a job interview stressful?",
+      "What do you think interviewers usually want to know?",
+      "How can people make a good first impression?"
+    ],
     vocabulary: [
-      { word: "Budget", phonetics: "/ˈbʌdʒ.ɪt/", meaning: "A plan for how to spend and save money", example: "Sticking to a monthly budget reduces stress." },
-      { word: "Impulse buy", phonetics: "/ˈɪm.pʌls baɪ/", meaning: "Buying something suddenly without planning", example: "I wait 24 hours to avoid impulse buys." },
-      { word: "Pay off", phonetics: "/peɪ ɒf/", meaning: "Bring good results after hard work or investment", example: "Saving a little every month really pays off." }
+      { word: "job interview", phonetics: "/dʒɒb ˈɪntərvjuː/", meaning: "A meeting where a company asks questions to decide if someone is right for a job.", example: "Before a job interview, it is essential to research the company." },
+      { word: "candidate", phonetics: "/ˈkændɪdət/", meaning: "A person who applies for a job or position.", example: "The company interviewed five candidates before choosing the new manager." },
+      { word: "strength", phonetics: "/streŋθ/", meaning: "A positive skill, quality, or ability.", example: "One of my strengths is staying calm when there is a problem to solve." },
+      { word: "weakness", phonetics: "/ˈwiːknəs/", meaning: "Something a person needs to improve.", example: "Talking about a weakness honestly shows self-awareness and maturity." },
+      { word: "experience", phonetics: "/ɪkˈspɪəriəns/", meaning: "Knowledge or skills gained from work, study, or life.", example: "I have experience working with children and organizing school events." },
+      { word: "personal branding", phonetics: "/ˈpɜːrsənl ˈbrændɪŋ/", meaning: "The way a person presents their skills, values, and professional image.", example: "Personal branding is not about pretending; it is about showing your value clearly." },
+      { word: "first impression", phonetics: "/fɜːrst ɪmˈpreʃn/", meaning: "The first opinion someone forms about another person.", example: "Arriving on time and smiling helps you make a good first impression." },
+      { word: "confidence", phonetics: "/ˈkɒnfɪdəns/", meaning: "The feeling that you can trust yourself and your abilities.", example: "Preparation gives candidates confidence to answer questions naturally." }
     ],
     expressions: [
-      { phrase: "Bang for your buck", meaning: "Great value for the money spent", example: "Cooking at home gives you much more bang for your buck." },
-      { phrase: "Set money aside", meaning: "Save money for a specific purpose", example: "I set money aside every payday for travel." }
+      { phrase: "One of my strengths is...", meaning: "Used to present a positive quality about yourself.", example: "One of my strengths is communicating clearly with different kinds of people." },
+      { phrase: "I have experience in...", meaning: "Used to describe your professional background.", example: "I have experience in teaching, customer service, and organizing projects." },
+      { phrase: "I would describe myself as...", meaning: "Used to summarize your personality or professional style.", example: "I would describe myself as organized, curious, and responsible." },
+      { phrase: "A good candidate should...", meaning: "Used to say what an ideal candidate does or shows.", example: "A good candidate should prepare examples that prove their skills." },
+      { phrase: "To make a good impression, people should...", meaning: "Used to give advice about presenting yourself well.", example: "To make a good impression, people should listen carefully and answer honestly." }
     ],
-    listeningScript: "To avoid impulse buys, I set money aside automatically at the start of the month and track my weekly budget on an app.",
+    listeningScript: "Preparing for a job interview is not only about memorizing answers. Many candidates try to prepare perfect sentences, but during the interview they may sound nervous or unnatural, as if they were reading a text. A better strategy is to understand your own experience, strengths, and goals. When you know what you want to communicate, it is much easier to answer questions clearly and naturally. This is connected to personal branding. Personal branding is not about pretending to be someone different; it is about showing your skills, values, and professional image in a clear and honest way. For example, if you say that you are organized, it is useful to give a real example: you could talk about a project you planned, a problem you solved, or a responsibility you managed. It is also important to talk about weaknesses carefully. A good answer shows self-awareness and a desire to improve, not fear or excuses. In the end, interviewers usually want to understand three things: what you can do, how you think, and whether you would be a good fit for the team. A strong candidate is prepared, honest, and able to explain their value with real examples.",
     listeningQuestions: [
-      { q: "When does the speaker set money aside?", options: ["At the end of the year", "At the start of the month", "Never"], answer: "At the start of the month" },
-      { q: "How does the speaker track their budget?", options: ["In a notebook", "On an app", "By memory"], answer: "On an app" }
+      { q: "What does the speaker say many candidates do before interviews?", options: ["They prepare perfect answers but forget to sound natural", "They refuse to talk about their experience", "They avoid researching the company"], answer: "They prepare perfect answers but forget to sound natural" },
+      { q: "What is one important part of personal branding?", options: ["Pretending to be someone different", "Showing your skills, values, and professional image clearly", "Talking only about your salary expectations"], answer: "Showing your skills, values, and professional image clearly" },
+      { q: "What does the speaker suggest candidates should do?", options: ["Memorize every answer word by word", "Be honest and give real examples", "Avoid talking about weaknesses"], answer: "Be honest and give real examples" }
     ],
-    speakingPrompt: "Share your best tip for saving money and explain one experience that always gives great 'bang for your buck'."
+    speakingPrompt: "Interview Practice: Answer one interview question as if you were in a real job interview — 'Tell me about yourself', 'What are your main strengths?', or 'Describe a challenge you had and how you solved it' — speaking for 1-2 minutes. Include a clear answer, one real or realistic example, a professional tone, one strength or skill, and a confident ending. Example: 'I would describe myself as organized and communicative. One of my strengths is... I have experience in...'"
   },
-  { id: "b1-l8", level: "B1", number: 28, title: "Social Media & Digital Balance", iconName: "Globe", objective: "Discuss the pros and cons of social networks and online news.",
-    warmupQuestions: ["How do you verify if news on social media is true?", "What are the positive sides of online communities?"],
+  {
+    id: "b2-l8",
+    level: "B2",
+    number: 48,
+    title: "Learning Skills for the Future",
+    iconName: "BookOpen",
+    objective: "Talk about learning, future skills, communication, critical thinking, and how people can keep improving in a changing world.",
+    warmupQuestions: [
+      "What is one skill you would like to learn in the future?",
+      "Do you prefer learning alone, with a teacher, or in a group?",
+      "What makes learning something new difficult?",
+      "Why do people need to keep learning throughout life?"
+    ],
     vocabulary: [
-      { word: "Algorithm", phonetics: "/ˈæl.ɡə.rɪ.ðəm/", meaning: "System that chooses what content you see", example: "My social media algorithm shows mostly English tips and cooking!" },
-      { word: "Distracting", phonetics: "/dɪˈstræk.tɪŋ/", meaning: "Taking your attention away from what matters", example: "Constant notifications can be super distracting." },
-      { word: "Reliable source", phonetics: "/rɪˈlaɪ.ə.bəl sɔːrs/", meaning: "Trustworthy place for accurate information", example: "Always double-check headlines with a reliable source." }
+      { word: "lifelong learning", phonetics: "/ˈlaɪflɒŋ ˈlɜːrnɪŋ/", meaning: "The habit of continuing to learn new things throughout life.", example: "Lifelong learning is essential because the job market changes so quickly." },
+      { word: "critical thinking", phonetics: "/ˈkrɪtɪkl ˈθɪŋkɪŋ/", meaning: "The ability to analyze information and make careful judgments.", example: "Critical thinking helps us identify fake news and weak arguments." },
+      { word: "communication", phonetics: "/kəˌmjuːnɪˈkeɪʃn/", meaning: "The ability to share ideas clearly with other people.", example: "Good communication is necessary in almost every profession today." },
+      { word: "adaptability", phonetics: "/əˌdæptəˈbɪləti/", meaning: "The ability to change and respond well to new situations.", example: "Adaptability helped her succeed when the company changed its whole system." },
+      { word: "problem-solving", phonetics: "/ˈprɒbləm ˌsɒlvɪŋ/", meaning: "The ability to find solutions to difficult situations.", example: "Employers value problem-solving because unexpected challenges appear every week." },
+      { word: "curiosity", phonetics: "/ˌkjʊəriˈɒsəti/", meaning: "The desire to learn, ask questions, and discover new things.", example: "Curiosity makes learning feel like an adventure instead of an obligation." },
+      { word: "feedback", phonetics: "/ˈfiːdbæk/", meaning: "Comments or advice that help someone improve.", example: "Honest feedback from my teacher helped me improve my pronunciation." },
+      { word: "mindset", phonetics: "/ˈmaɪndset/", meaning: "The way a person thinks about learning, challenges, and growth.", example: "With a growth mindset, mistakes become information, not failure." }
     ],
     expressions: [
-      { phrase: "Take it with a grain of salt.", meaning: "Don't believe something 100% without checking", example: "I take viral rumors with a grain of salt." },
-      { phrase: "Digital detox", meaning: "Taking a break from screens and social apps", example: "A Sunday digital detox refreshes my mind." }
+      { phrase: "One skill I want to develop is...", meaning: "Used to name a skill you intend to improve.", example: "One skill I want to develop is public speaking, because it will help my career." },
+      { phrase: "In the future, people will need to...", meaning: "Used to predict necessary future abilities.", example: "In the future, people will need to learn continuously and work with new technologies." },
+      { phrase: "Learning becomes easier when...", meaning: "Used to describe conditions that help learning.", example: "Learning becomes easier when you practice a little every day and get feedback." },
+      { phrase: "Feedback can help people...", meaning: "Used to explain the value of receiving comments and advice.", example: "Feedback can help people notice mistakes they cannot see by themselves." },
+      { phrase: "A growth mindset means...", meaning: "Used to define a positive attitude toward learning and challenges.", example: "A growth mindset means believing that abilities can improve with effort and practice." }
     ],
-    listeningScript: "Social media is awesome for practicing English with people worldwide, as long as you turn off distracting notifications while studying.",
+    listeningScript: "In the past, many people believed that education happened mainly at school or university. After that, they expected to use the same knowledge for many years, sometimes for their whole career. Today, this idea is changing. Technology, work, and society are changing quickly, so learning has become a lifelong process. For the future, people will need more than technical knowledge. They will also need human skills, such as communication, problem-solving, creativity, and adaptability. Critical thinking will also be very important. With so much information online, people need to compare sources, check facts, and think carefully before accepting something as true. Another important part of learning is feedback. Feedback can be uncomfortable sometimes, but it helps people notice what they can improve and continue developing their skills. A good learner is not someone who knows everything. A good learner is someone who stays curious, asks questions, practices regularly, and learns from mistakes instead of giving up. In a changing world, the ability to keep learning may be one of the most important skills of all, because knowledge changes, but curiosity and a growth mindset can guide us for life.",
     listeningQuestions: [
-      { q: "How does the speaker use social media positively?", options: ["Practicing English worldwide", "Shopping all day", "Playing games"], answer: "Practicing English worldwide" },
-      { q: "What should you turn off while studying?", options: ["The Wi-Fi", "Distracting notifications", "The lights"], answer: "Distracting notifications" }
+      { q: "What does the speaker say about learning?", options: ["It should stop after school or university", "It is becoming a lifelong process", "It is only useful for young people"], answer: "It is becoming a lifelong process" },
+      { q: "Which skill does the speaker mention as important?", options: ["Critical thinking", "Memorizing every detail", "Avoiding feedback"], answer: "Critical thinking" },
+      { q: "What does the speaker say about feedback?", options: ["It should always be ignored", "It can help people improve", "It is only useful for teachers"], answer: "It can help people improve" }
     ],
-    speakingPrompt: "Discuss the biggest benefit and the biggest challenge of social media in daily life today."
+    speakingPrompt: "Future Skills Plan: Create a simple plan to develop one useful skill for the future and present it in 1-2 minutes. Include the skill you want to develop, why it is important, how you would practice it, what difficulty you might face, and how it could help you in the future. Example: 'One skill I want to develop is critical thinking. Learning becomes easier when I read different sources and compare them, and feedback can help people see their weak points...'"
   },
-  { id: "b1-l9", level: "B1", number: 29, title: "Hypothetical Situations ('What If...')", iconName: "Sparkles", objective: "Use second conditional ('If I could..., I would...') creatively.",
-    warmupQuestions: ["If you could live anywhere in the world for one year, where would you go?", "If you had an extra two hours every day, how would you spend them?"],
+  {
+    id: "b2-l9",
+    level: "B2",
+    number: 49,
+    title: "Dealing with Feedback",
+    iconName: "Heart",
+    objective: "Talk about feedback, criticism, improvement, and how people can respond to comments in a positive and professional way.",
+    warmupQuestions: [
+      "Do you usually like receiving feedback? Why or why not?",
+      "When was the last time someone gave you useful feedback?",
+      "What is the difference between feedback and criticism?",
+      "How do people sometimes react when they receive negative feedback?"
+    ],
     vocabulary: [
-      { word: "If I were in your shoes", phonetics: "/ɪf aɪ wɜːr ɪn jɔːr ʃuːz/", meaning: "If I were in your situation", example: "If I were in your shoes, I'd accept the job offer." },
-      { word: "Teleport", phonetics: "/ˈtel.ɪ.pɔːrt/", meaning: "Travel instantly from one place to another", example: "If I could teleport, I'd have breakfast in Paris!" },
-      { word: "Priority", phonetics: "/praɪˈɒr.ə.ti/", meaning: "Something more important than other things", example: "Travel and education would be my top priorities." }
+      { word: "feedback", phonetics: "/ˈfiːdbæk/", meaning: "Comments or advice about someone's work, behavior, or performance.", example: "The feedback I received on my presentation helped me organize my ideas better." },
+      { word: "criticism", phonetics: "/ˈkrɪtɪsɪzəm/", meaning: "Comments that point out problems or things that need improvement.", example: "Constructive criticism focuses on the work, not on the person." },
+      { word: "improvement", phonetics: "/ɪmˈpruːvmənt/", meaning: "The process of becoming better at something.", example: "Small, consistent practice leads to real improvement over time." },
+      { word: "defensive", phonetics: "/dɪˈfensɪv/", meaning: "Reacting as if you are being attacked or blamed.", example: "When we feel defensive, it is hard to listen to what the other person is saying." },
+      { word: "constructive", phonetics: "/kənˈstrʌktɪv/", meaning: "Useful and focused on helping someone improve.", example: "Constructive feedback includes examples and suggestions, not just complaints." },
+      { word: "performance", phonetics: "/pərˈfɔːrməns/", meaning: "How well someone does a task, job, or activity.", example: "Regular feedback can improve a team's performance significantly." },
+      { word: "reaction", phonetics: "/riˈækʃn/", meaning: "The way someone responds to a situation or comment.", example: "My first reaction to criticism is usually emotional, so I try to pause first." },
+      { word: "growth", phonetics: "/ɡroʊθ/", meaning: "The process of learning, developing, and becoming better.", example: "Professional growth often begins with honest feedback." }
     ],
     expressions: [
-      { phrase: "Without a second thought", meaning: "Immediately, without hesitation", example: "If someone offered me a free ticket to Japan, I'd go without a second thought." },
-      { phrase: "It would be a dream come true.", meaning: "Something you have wished for deeply", example: "Speaking English effortlessly would be a dream come true." }
+      { phrase: "The feedback I received was...", meaning: "Used to report comments someone gave you.", example: "The feedback I received was that my speaking is clear, but my answers could be longer." },
+      { phrase: "At first, I felt...", meaning: "Used to describe your initial emotional reaction.", example: "At first, I felt embarrassed, but later I understood the comment was useful." },
+      { phrase: "Constructive feedback can help people...", meaning: "Used to explain the benefit of well-given feedback.", example: "Constructive feedback can help people grow without feeling attacked." },
+      { phrase: "One thing I could improve is...", meaning: "Used to identify an area for your own development.", example: "One thing I could improve is organizing my tasks before starting the week." },
+      { phrase: "A good way to respond is...", meaning: "Used to suggest a positive reaction to feedback.", example: "A good way to respond is to thank the person and ask for a specific example." }
     ],
-    listeningScript: "If I could speak five languages fluently, I would travel across Europe and Asia interviewing local chefs about traditional street food.",
+    listeningScript: "Receiving feedback can be difficult, especially when it is about something important to us, like our work, our studies, or our language learning. In the past, I often became defensive when someone gave me feedback. Even if the person was trying to help, I sometimes felt embarrassed or criticized, and my first reaction was to protect myself instead of listening. For example, if a teacher said my presentation needed more structure, I immediately wanted to explain why I had done it that way. I was listening to defend myself, not to improve. Over time, I learned to pause before reacting. Now, when I receive feedback, I try to ask myself: is there something useful here? What can I learn from this? Specific feedback is usually more helpful than general comments. For example, 'Your introduction was too long' is more useful than 'That was not good,' because it tells you exactly what to change. I also think it is okay to ask questions, such as 'Could you give me an example?' or 'What should I do differently next time?' Feedback is not always easy to hear, but when it is specific and constructive, it can help us grow, improve our performance, and become more aware of our habits.",
     listeningQuestions: [
-      { q: "How many languages does the speaker wish to speak?", options: ["Two", "Five", "Ten"], answer: "Five" },
-      { q: "Who would the speaker interview?", options: ["Movie stars", "Local chefs", "Athletes"], answer: "Local chefs" }
+      { q: "How did the speaker usually react to feedback in the past?", options: ["They accepted it calmly every time", "They became defensive and uncomfortable", "They ignored all feedback completely"], answer: "They became defensive and uncomfortable" },
+      { q: "What helped the speaker deal with feedback better?", options: ["Asking questions and focusing on improvement", "Avoiding people who gave feedback", "Explaining why every comment was wrong"], answer: "Asking questions and focusing on improvement" },
+      { q: "What does the speaker say about feedback?", options: ["It is always personal", "It can be useful when it is specific and constructive", "It should only come from managers"], answer: "It can be useful when it is specific and constructive" }
     ],
-    speakingPrompt: "Answer using 'If I could..., I would...': What would you do if you won a free round-the-world plane ticket?"
+    speakingPrompt: "Feedback Response Practice: Imagine someone gives you feedback. Choose one situation — your teacher says your speaking is clear but you need to give longer answers; your manager says your work is good but you need to organize your tasks better; or a friend says you sometimes interrupt people during conversations — and respond in a positive way for 1-2 minutes. Include your first reaction, one question you could ask, one thing you could improve, a positive response, and one action you would take next. Example: 'At first, I felt a little defensive, but a good way to respond is to say thank you and ask for an example. One thing I could improve is...'"
   },
-  { id: "b1-l10", level: "B1", number: 30, title: "Personal Growth & Lifelong Learning", iconName: "Trophy", objective: "Reflect on habits, motivation, and overcoming learning plateaus.",
-    warmupQuestions: ["What skill are you proud of learning as an adult?", "How do you stay motivated when learning gets challenging?"],
+  {
+    id: "b2-l10",
+    level: "B2",
+    number: 50,
+    title: "Career Changes",
+    iconName: "Plane",
+    objective: "Talk about career changes, new opportunities, fear of starting again, and how people decide to change direction professionally.",
+    warmupQuestions: [
+      "Do you think it is common for people to change careers today?",
+      "Why do some people want to change their career?",
+      "What can make a career change difficult?",
+      "Would you prefer a stable job or a job that gives you more purpose?"
+    ],
     vocabulary: [
-      { word: "Comfort zone", phonetics: "/ˈkʌm.fərt zoʊn/", meaning: "Familiar situations where you feel safe", example: "Speaking a new language pushes you out of your comfort zone." },
-      { word: "Breakthrough", phonetics: "/ˈbreɪk.θruː/", meaning: "Sudden important progress", example: "After three months of practice, I had a huge speaking breakthrough." },
-      { word: "Mindset", phonetics: "/ˈmaɪnd.set/", meaning: "Your attitude and way of thinking", example: "A growth mindset turns mistakes into lessons." }
+      { word: "career change", phonetics: "/kəˈrɪər tʃeɪndʒ/", meaning: "The decision to move from one type of work or profession to another.", example: "A career change at forty is more common today than it was in the past." },
+      { word: "opportunity", phonetics: "/ˌɒpərˈtuːnəti/", meaning: "A chance to do something new or useful.", example: "Changing careers can open the door to opportunities you never imagined." },
+      { word: "stability", phonetics: "/stəˈbɪləti/", meaning: "A situation that feels safe, secure, and not likely to change suddenly.", example: "Many people stay in jobs they dislike because they value stability." },
+      { word: "purpose", phonetics: "/ˈpɜːrpəs/", meaning: "A strong reason or meaning behind what someone does.", example: "She left banking because she wanted work with more purpose." },
+      { word: "risk", phonetics: "/rɪsk/", meaning: "The possibility that something difficult or negative may happen.", example: "Every career change involves risk, especially at the beginning." },
+      { word: "transferable skills", phonetics: "/trænsˈfɜːrəbl skɪlz/", meaning: "Skills that can be used in different jobs or areas.", example: "Communication and organization are transferable skills in almost any profession." },
+      { word: "restart", phonetics: "/ˌriːˈstɑːrt/", meaning: "To begin again after stopping or changing direction.", example: "It can be scary to restart, but experience is never wasted." },
+      { word: "comfort zone", phonetics: "/ˈkʌmfərt zoʊn/", meaning: "A situation where someone feels safe and familiar, but may not grow much.", example: "Leaving your comfort zone is uncomfortable, but it is where growth happens." }
     ],
     expressions: [
-      { phrase: "Practice makes progress.", meaning: "Consistent practice improves you step by step", example: "Don't worry about perfection—practice makes progress!" },
-      { phrase: "Step out of your comfort zone", meaning: "Try something challenging and new", example: "Recording your voice is a great way to step out of your comfort zone." }
+      { phrase: "I think people change careers because...", meaning: "Used to explain the reasons behind career changes.", example: "I think people change careers because their goals and values change over time." },
+      { phrase: "One risk of changing careers is...", meaning: "Used to identify a possible difficulty of a career change.", example: "One risk of changing careers is earning less money in the first years." },
+      { phrase: "A transferable skill could be...", meaning: "Used to give an example of a skill useful in different jobs.", example: "A transferable skill could be problem-solving, which every company needs." },
+      { phrase: "It can be difficult to restart because...", meaning: "Used to explain why beginning again is hard.", example: "It can be difficult to restart because you may feel like a beginner again." },
+      { phrase: "A meaningful career should...", meaning: "Used to describe what makes work feel worthwhile.", example: "A meaningful career should offer both stability and a sense of purpose." }
     ],
-    listeningScript: "Real growth happens when you step out of your comfort zone. Every time you speak English despite feeling nervous, you build lasting confidence.",
+    listeningScript: "A few years ago, I started thinking seriously about changing careers. I had a stable job, and from the outside, everything looked fine. But inside, I felt that my work no longer matched my goals or the kind of life I wanted to build. At first, the idea of changing careers was scary. I worried about money, time, and what other people would think. I also asked myself, 'What if I start again and fail?' Instead of quitting immediately, I decided to make a plan. I researched the new area, talked to people who already worked in it, and looked carefully at the skills I already had. That helped me see that I was not starting from zero. Some skills, like communication, organization, problem-solving, and working with people, could be useful in many different careers. Changing careers was not easy, but it became less frightening when I broke the process into small steps and left my comfort zone gradually. I learned that starting again does not mean losing everything. Sometimes it means using what you already know in a new direction, with more purpose and more energy than before.",
     listeningQuestions: [
-      { q: "Where does real growth happen according to the speaker?", options: ["Inside your comfort zone", "When you step out of your comfort zone", "While sleeping"], answer: "When you step out of your comfort zone" },
-      { q: "What do you build every time you speak despite feeling nervous?", options: ["Lasting confidence", "Confusion", "Stress"], answer: "Lasting confidence" }
+      { q: "Why did the speaker start thinking about changing careers?", options: ["They wanted to avoid working completely", "They felt their job no longer matched their goals", "They wanted to copy a friend's decision"], answer: "They felt their job no longer matched their goals" },
+      { q: "What helped the speaker feel more prepared?", options: ["Ignoring all risks", "Identifying transferable skills and making a plan", "Quitting immediately without thinking"], answer: "Identifying transferable skills and making a plan" },
+      { q: "What did the speaker learn?", options: ["Changing careers is always easy", "A career change can be scary but also possible", "People should never change careers"], answer: "A career change can be scary but also possible" }
     ],
-    speakingPrompt: "Reflect on your English journey! What was hard at the beginning that feels much easier for you now?"
+    speakingPrompt: "Career Change Plan: Imagine someone wants to change careers. Create a simple plan to help them and present it in 1-2 minutes. Include the career they want to leave, the new career they want to try, one reason for the change, two transferable skills they already have, and one first step they should take. Example: 'I think people change careers because they want more purpose. One risk of changing careers is instability at the beginning, but a transferable skill could be communication, so the first step would be researching the new area...'"
   },
-  // B2 (10 Lessons)
-  { id: "b2-l1", level: "B2", number: 31, title: "Persuasive Pitching & Presenting Ideas", iconName: "Briefcase", objective: "Structure compelling arguments and persuade an audience clearly.",
-    warmupQuestions: ["What makes a presentation or TED Talk unforgettable?", "How do you hook an audience in the first 15 seconds?"],
-    vocabulary: [
-      { word: "Compelling", phonetics: "/kəmˈpel.ɪŋ/", meaning: "Evoking strong interest and attention", example: "She presented a compelling case for expanding into Latin America." },
-      { word: "Game-changer", phonetics: "/ˈɡeɪmˌtʃeɪn.dʒər/", meaning: "Something that transforms how things are done", example: "AI pronunciation feedback is a game-changer for self-study." },
-      { word: "Bottom line", phonetics: "/ˈbɒt.əm laɪn/", meaning: "The most important final point", example: "The bottom line is that consistent speaking builds fluency." }
-    ],
-    expressions: [
-      { phrase: "Picture this...", meaning: "Invite listeners to imagine a scenario", example: "Picture this: walking into an international meeting completely relaxed." },
-      { phrase: "To put it simply...", meaning: "Summarize a complex idea clearly", example: "To put it simply, active practice beats passive memorization." }
-    ],
-    listeningScript: "Picture this: instead of memorizing grammar charts for years, you spend twenty minutes a day speaking out loud. The bottom line is that fluency comes from action.",
-    listeningQuestions: [
-      { q: "How many minutes a day of speaking does the speaker suggest?", options: ["5 minutes", "20 minutes", "2 hours"], answer: "20 minutes" },
-      { q: "What is the 'bottom line' of the pitch?", options: ["Grammar charts are enough", "Fluency comes from action", "Never read books"], answer: "Fluency comes from action" }
-    ],
-    speakingPrompt: "Give a 45-second persuasive pitch for an app, business idea, or habit you strongly believe in!"
-  },
-  { id: "b2-l2", level: "B2", number: 32, title: "Artificial Intelligence & The Future of Work", iconName: "Sparkles", objective: "Debate automation, human creativity, and evolving careers.",
-    warmupQuestions: ["How has AI already changed the way you work or study?", "Which human skills will always remain irreplaceable?"],
-    vocabulary: [
-      { word: "Automate", phonetics: "/ˈɔː.tə.meɪt/", meaning: "Use technology to perform repetitive tasks", example: "Software can automate scheduling and data entry." },
-      { word: "Augment", phonetics: "/ɔːɡˈment/", meaning: "Enhance or make stronger rather than replace", example: "Smart tools augment human creativity when used wisely." },
-      { word: "Adaptability", phonetics: "/əˌdæp.təˈbɪl.ə.ti/", meaning: "Ability to adjust rapidly to change", example: "Adaptability is the most valuable career skill of the decade." }
-    ],
-    expressions: [
-      { phrase: "A double-edged sword", meaning: "Something with both major benefits and risks", example: "Rapid automation is a double-edged sword for many industries." },
-      { phrase: "Stay ahead of the curve", meaning: "Keep up with new trends early", example: "Learning AI tools helps professionals stay ahead of the curve." }
-    ],
-    listeningScript: "While AI can automate routine tasks, emotional intelligence, empathy, and cross-cultural communication remain uniquely human strengths.",
-    listeningQuestions: [
-      { q: "What kind of tasks can AI automate?", options: ["Routine tasks", "Emotional empathy", "Human friendship"], answer: "Routine tasks" },
-      { q: "Which human strength is mentioned?", options: ["Typing speed", "Emotional intelligence", "Data storage"], answer: "Emotional intelligence" }
-    ],
-    speakingPrompt: "Discuss how AI will shape your profession over the next five years and how professionals can stay ahead of the curve."
-  },
-  { id: "b2-l3", level: "B2", number: 33, title: "Negotiation & Win-Win Agreements", iconName: "Briefcase", objective: "Negotiate salaries, deadlines, and agreements diplomatically.",
-    warmupQuestions: ["Why do many people feel uncomfortable negotiating salary or prices?", "What does a 'win-win' solution look like?"],
-    vocabulary: [
-      { word: "Leverage", phonetics: "/ˈlev.ər.ɪdʒ/", meaning: "Strategic advantage in a negotiation", example: "Bilingual skills give you strong leverage in global companies." },
-      { word: "Meet halfway", phonetics: "/miːt ˌhæfˈweɪ/", meaning: "Reach a mutual compromise", example: "If you extend the deadline by two days, we can meet you halfway." },
-      { word: "Non-negotiable", phonetics: "/ˌnɒn.nəˈɡoʊ.ʃə.bəl/", meaning: "Not open to change", example: "Quality standards are non-negotiable for our team." }
-    ],
-    expressions: [
-      { phrase: "What if we explored...", meaning: "Diplomatic way to propose an alternative", example: "What if we explored a phased rollout starting next month?" },
-      { phrase: "Mutually beneficial", meaning: "Good for both sides involved", example: "Let's find a mutually beneficial schedule." }
-    ],
-    listeningScript: "We deeply value your proposal. While our budget is fixed this quarter, what if we explored a performance bonus that's mutually beneficial?",
-    listeningQuestions: [
-      { q: "What is fixed this quarter?", options: ["The office location", "The budget", "The team size"], answer: "The budget" },
-      { q: "What alternative does the speaker propose?", options: ["Canceling the project", "A performance bonus", "Working weekends"], answer: "A performance bonus" }
-    ],
-    speakingPrompt: "Role-play negotiating a flexible work schedule or a project deadline with your manager diplomatically."
-  },
-  { id: "b2-l4", level: "B2", number: 34, title: "Psychology of Habits & Decision Making", iconName: "Heart", objective: "Analyze cognitive biases, willpower, and environment design.",
-    warmupQuestions: ["Why do New Year's resolutions often fade by February?", "How does your physical environment affect your daily habits?"],
-    vocabulary: [
-      { word: "Procrastination", phonetics: "/prəˌkræs.tɪˈneɪ.ʃən/", meaning: "Delaying important tasks unnecessarily", example: "Breaking big tasks into 10-minute steps beats procrastination." },
-      { word: "Trigger / Cue", phonetics: "/ˈtrɪɡ.ər/", meaning: "Something that initiates a habit", example: "Leaving running shoes by the door acts as a morning trigger." },
-      { word: "Subconscious", phonetics: "/ˌsʌbˈkɒn.ʃəs/", meaning: "Happening automatically without active thought", example: "Most daily routines run on subconscious autopilot." }
-    ],
-    expressions: [
-      { phrase: "Easier said than done", meaning: "Simple in theory, harder in practice", example: "Ignoring your phone while working is easier said than done!" },
-      { phrase: "Make it effortless", meaning: "Remove friction from good habits", example: "Keep your English notebook open on your desk to make it effortless." }
-    ],
-    listeningScript: "Instead of relying purely on willpower, redesign your environment. Make good habits obvious and effortless, and bad habits slightly inconvenient.",
-    listeningQuestions: [
-      { q: "What should you redesign instead of relying only on willpower?", options: ["Your wardrobe", "Your environment", "Your car"], answer: "Your environment" },
-      { q: "How should you make good habits?", options: ["Obvious and effortless", "Expensive and rare", "Secret"], answer: "Obvious and effortless" }
-    ],
-    speakingPrompt: "Explain one habit you successfully built or broke, and what strategy helped you stick with it."
-  },
-  { id: "b2-l5", level: "B2", number: 35, title: "Global Tourism & Responsible Travel", iconName: "Plane", objective: "Evaluate overtourism, local economies, and authentic travel.",
-    warmupQuestions: ["What is the difference between a tourist and a traveler?", "How can visitors support local communities respectfully?"],
-    vocabulary: [
-      { word: "Off the beaten path", phonetics: "/ɒf ðə ˈbiː.tən pɑːθ/", meaning: "Away from crowded tourist areas", example: "We found an incredible family trattoria off the beaten path." },
-      { word: "Overtourism", phonetics: "/ˌoʊ.vərˈtʊə.rɪ.zəm/", meaning: "Too many visitors harming a destination", example: "Several European cities are introducing fees to manage overtourism." },
-      { word: "Authentic", phonetics: "/ɔːˈθen.tɪk/", meaning: "Genuine and true to local culture", example: "Staying in locally owned guesthouses feels much more authentic." }
-    ],
-    expressions: [
-      { phrase: "Soak up the atmosphere", meaning: "Enjoy the sights, sounds, and vibe of a place", example: "I love sitting in a plaza just soaking up the atmosphere." },
-      { phrase: "Leave only footprints", meaning: "Travel cleanly without harming nature", example: "When hiking national parks, remember to leave only footprints." }
-    ],
-    listeningScript: "Traveling during the shoulder season lets you avoid overtourism, save money on flights, and connect more authentically with local residents.",
-    listeningQuestions: [
-      { q: "What is one benefit of traveling during the shoulder season?", options: ["Avoiding overtourism", "Colder weather", "Closed museums"], answer: "Avoiding overtourism" },
-      { q: "Who can you connect with more authentically?", options: ["Airline pilots", "Local residents", "Tour buses"], answer: "Local residents" }
-    ],
-    speakingPrompt: "Describe an 'off the beaten path' place in your region that international travelers should visit and why."
-  },
-  { id: "b2-l6", level: "B2", number: 36, title: "Media Literacy & Critical Thinking", iconName: "Globe", objective: "Evaluate sources, spot bias, and discuss modern journalism.",
-    warmupQuestions: ["How do you distinguish objective reporting from clickbait?", "Why is media literacy essential in the digital age?"],
-    vocabulary: [
-      { word: "Clickbait", phonetics: "/ˈklɪk.beɪt/", meaning: "Sensational headlines designed purely for clicks", example: "Once you recognize clickbait, you stop falling for exaggerated titles." },
-      { word: "Bias", phonetics: "/ˈbaɪ.əs/", meaning: "Favoring one perspective unfairly", example: "Reading multiple viewpoints helps reveal hidden bias." },
-      { word: "Fact-check", phonetics: "/ˈfækt.tʃek/", meaning: "Verify whether claims are accurate", example: "Responsible journalists always fact-check before publishing." }
-    ],
-    expressions: [
-      { phrase: "Read between the lines", meaning: "Understand the hidden or implied meaning", example: "When reading press releases, it pays to read between the lines." },
-      { phrase: "Jump to conclusions", meaning: "Judge too quickly without full facts", example: "Let's wait for the full report before jumping to conclusions." }
-    ],
-    listeningScript: "Before sharing a dramatic headline online, pause for ten seconds to check the source, verify the date, and read beyond the clickbait title.",
-    listeningQuestions: [
-      { q: "How long does the speaker suggest pausing before sharing?", options: ["Ten seconds", "Ten hours", "Ten days"], answer: "Ten seconds" },
-      { q: "What should you read beyond?", options: ["The comments", "The clickbait title", "The bibliography"], answer: "The clickbait title" }
-    ],
-    speakingPrompt: "Explain your personal checklist for deciding whether an online article or video is trustworthy."
-  },
-  { id: "b2-l7", level: "B2", number: 37, title: "Leadership, Teamwork & Feedback", iconName: "Briefcase", objective: "Give constructive feedback and discuss inspiring leadership styles.",
-    warmupQuestions: ["What qualities separate a great leader from an average manager?", "How do you give constructive feedback without discouraging someone?"],
-    vocabulary: [
-      { word: "Constructive", phonetics: "/kənˈstrʌk.tɪv/", meaning: "Helpful and aimed at improvement", example: "Constructive feedback focuses on solutions rather than blame." },
-      { word: "Empower", phonetics: "/ɪmˈpaʊ.ər/", meaning: "Give people confidence and authority to succeed", example: "Great leaders empower their teams to take ownership." },
-      { word: "Accountability", phonetics: "/əˌkaʊn.təˈbɪl.ə.ti/", meaning: "Taking responsibility for your actions", example: "Clear goals create healthy accountability across the team." }
-    ],
-    expressions: [
-      { phrase: "Lead by example", meaning: "Show the behavior you expect from others", example: "Managers earn respect when they lead by example." },
-      { phrase: "Credit where credit is due", meaning: "Recognize someone's good work openly", example: "Give credit where credit is due when a teammate shines." }
-    ],
-    listeningScript: "The best leaders I've worked with lead by example, listen actively during disagreements, and always give credit where credit is due.",
-    listeningQuestions: [
-      { q: "How do the best leaders act during disagreements?", options: ["They shout", "They listen actively", "They walk out"], answer: "They listen actively" },
-      { q: "What do they give when someone does good work?", options: ["Credit where credit is due", "More paperwork", "Silence"], answer: "Credit where credit is due" }
-    ],
-    speakingPrompt: "Describe the best teacher, coach, or manager you have ever had and what made their leadership inspiring."
-  },
-  { id: "b2-l8", level: "B2", number: 38, title: "Urban Innovation & Smart Cities", iconName: "Home", objective: "Discuss public transit, green spaces, and city design.",
-    warmupQuestions: ["If you were mayor of your city for a day, what would you improve first?", "What makes a city walkable and pleasant to live in?"],
-    vocabulary: [
-      { word: "Infrastructure", phonetics: "/ˈɪn.frəˌstrʌk.tʃər/", meaning: "Basic systems like roads, transit, and power", example: "Reliable bike lanes are key to modern urban infrastructure." },
-      { word: "Walkable", phonetics: "/ˈwɔː.kə.bəl/", meaning: "Safe and easy to navigate on foot", example: "Walkable neighborhoods boost local shops and community health." },
-      { word: "Congestion", phonetics: "/kənˈdʒes.tʃən/", meaning: "Severe traffic crowding", example: "Better subway networks dramatically reduce traffic congestion." }
-    ],
-    expressions: [
-      { phrase: "Quality of life", meaning: "Overall comfort, health, and happiness", example: "Access to parks directly improves residents' quality of life." },
-      { phrase: "Ahead of its time", meaning: "Innovative before others adopted it", example: "Curitiba's bus rapid transit system was ahead of its time." }
-    ],
-    listeningScript: "Cities that invest in walkable streets, reliable public transit, and shaded parks see higher quality of life and thriving local businesses.",
-    listeningQuestions: [
-      { q: "What three urban features are mentioned?", options: ["Highways, malls, billboards", "Walkable streets, public transit, shaded parks", "Airports, stadiums, factories"], answer: "Walkable streets, public transit, shaded parks" },
-      { q: "What thrives as a result?", options: ["Local businesses", "Traffic jams", "Noise pollution"], answer: "Local businesses" }
-    ],
-    speakingPrompt: "Imagine you are redesigning your city! Share three changes you would make to improve residents' quality of life."
-  },
-  { id: "b2-l9", level: "B2", number: 39, title: "Idioms, Humor & Natural Nuance", iconName: "Music", objective: "Master everyday English idioms and understand conversational humor.",
-    warmupQuestions: ["What is your favorite English idiom or expression?", "Why can humor be tricky to translate directly between languages?"],
-    vocabulary: [
-      { word: "Bite the bullet", phonetics: "/baɪt ðə ˈbʊl.ɪt/", meaning: "Face a difficult task bravely", example: "I finally bit the bullet and scheduled my English exam." },
-      { word: "On the same page", phonetics: "/ɒn ðə seɪm peɪdʒ/", meaning: "In full agreement and understanding", example: "Let's have a quick call to make sure we're on the same page." },
-      { word: "Piece of cake", phonetics: "/piːs ɒv keɪk/", meaning: "Something super easy to do", example: "Once you practice, ordering in English is a piece of cake!" }
-    ],
-    expressions: [
-      { phrase: "Hit the nail on the head", meaning: "Describe something with 100% accuracy", example: "You hit the nail on the head with that observation!" },
-      { phrase: "Break the ice", meaning: "Make people feel relaxed at the start", example: "A warm smile and a joke always help break the ice." }
-    ],
-    listeningScript: "At first, giving presentations in English felt scary, so I bit the bullet and practiced every morning. Now it feels like a piece of cake!",
-    listeningQuestions: [
-      { q: "What felt scary at first?", options: ["Swimming", "Giving presentations in English", "Driving"], answer: "Giving presentations in English" },
-      { q: "How does it feel now after practicing?", options: ["Impossible", "Like a piece of cake", "Boring"], answer: "Like a piece of cake" }
-    ],
-    speakingPrompt: "Use at least two idioms ('piece of cake', 'bite the bullet', 'break the ice', or 'on the same page') in a short story!"
-  },
-  { id: "b2-l10", level: "B2", number: 40, title: "Cross-Cultural Communication & Global Citizenship", iconName: "Globe", objective: "Communicate clearly across accents, idioms, and international teams.",
-    warmupQuestions: ["Have you ever spoken English with someone whose native language wasn't English?", "Why is clarity more important than having a 'perfect' accent?"],
-    vocabulary: [
-      { word: "Lingua franca", phonetics: "/ˌlɪŋ.ɡwə ˈfræŋ.kə/", meaning: "A shared bridge language between speakers", example: "English serves as the global lingua franca in science and travel." },
-      { word: "Articulate", phonetics: "/ɑːrˈtɪk.jə.lət/", meaning: "Expressing ideas clearly and effectively", example: "Speaking at a steady pace makes you sound more articulate." },
-      { word: "Rapport", phonetics: "/ræpˈɔːr/", meaning: "Warm mutual understanding and connection", example: "Active listening builds instant rapport across cultures." }
-    ],
-    expressions: [
-      { phrase: "Bridge the gap", meaning: "Connect two different groups or viewpoints", example: "Shared curiosity helps bridge the gap between cultures." },
-      { phrase: "Lost in translation", meaning: "Meaning distorted when translated literally", example: "Some jokes get lost in translation, so explain the context!" }
-    ],
-    listeningScript: "Over eighty percent of English conversations worldwide happen between non-native speakers. Clarity, warmth, and active listening matter far more than accent.",
-    listeningQuestions: [
-      { q: "Who participates in over 80% of global English conversations?", options: ["Only British speakers", "Non-native speakers", "Radio hosts"], answer: "Non-native speakers" },
-      { q: "What matters far more than accent?", options: ["Clarity, warmth, and active listening", "Speaking super fast", "Using rare words"], answer: "Clarity, warmth, and active listening" }
-    ],
-    speakingPrompt: "Share your perspective on what makes someone an effective global communicator in English."
-  },
-  // C1 (10 Lessons)
-  { id: "c1-l1", level: "C1", number: 41, title: "Nuanced Debate & Rhetorical Precision", iconName: "Trophy", objective: "Construct sophisticated arguments, concede points gracefully, and refute counterarguments.",
-    warmupQuestions: ["What distinguishes a persuasive, nuanced argument from a one-sided rant?", "How do skilled speakers concede a point without weakening their position?"],
-    vocabulary: [
-      { word: "Nuance", phonetics: "/ˈnjuː.ɑːns/", meaning: "Subtle shade of meaning or distinction", example: "Complex social policies require nuance rather than slogans." },
-      { word: "Concede", phonetics: "/kənˈsiːd/", meaning: "Admit that a point is valid before countering", example: "While I concede that short-term costs are high, the long-term savings are undeniable." },
-      { word: "Substantiate", phonetics: "/səbˈstæn.ʃi.eɪt/", meaning: "Provide solid evidence to support a claim", example: "Always substantiate bold predictions with empirical data." }
-    ],
-    expressions: [
-      { phrase: "That begs the question...", meaning: "Raises an obvious further question", example: "If automation boosts output, that begs the question of how benefits are shared." },
-      { phrase: "By the same token...", meaning: "In the same way / similarly", example: "Freedom brings opportunity; by the same token, it demands responsibility." }
-    ],
-    listeningScript: "While I concede that standardized exams offer measurable benchmarks, they rarely capture creative problem-solving or collaborative leadership.",
-    listeningQuestions: [
-      { q: "What advantage of standardized exams does the speaker concede?", options: ["They are fun", "They offer measurable benchmarks", "They teach creativity"], answer: "They offer measurable benchmarks" },
-      { q: "What do standardized exams rarely capture?", options: ["Creative problem-solving", "Spelling", "Basic math"], answer: "Creative problem-solving" }
-    ],
-    speakingPrompt: "Argue both sides of a modern debate (e.g., universal basic income, space exploration, or screen-free schools) using 'While I concede...'."
-  },
-  { id: "c1-l2", level: "C1", number: 42, title: "Executive Storytelling & Strategic Vision", iconName: "Briefcase", objective: "Inspire stakeholders with high-level strategic narratives.",
-    warmupQuestions: ["Why do great executives rely on metaphors and stories during major transitions?", "How do you frame setbacks as strategic turning points?"],
-    vocabulary: [
-      { word: "Paradigm shift", phonetics: "/ˈpær.ə.daɪm ʃɪft/", meaning: "Fundamental change in approach or assumptions", example: "Cloud computing triggered a total paradigm shift in enterprise software." },
-      { word: "Catalyst", phonetics: "/ˈkæt.əl.ɪst/", meaning: "Something that precipitates rapid change", example: "Curiosity is often the catalyst for breakthrough innovation." },
-      { word: "Resilience", phonetics: "/rɪˈzɪl.jəns/", meaning: "Capacity to recover quickly from adversity", example: "Organizational resilience depends on transparent communication." }
-    ],
-    expressions: [
-      { phrase: "At a crossroads", meaning: "At a critical point requiring a major decision", example: "Traditional media stands at a technological crossroads." },
-      { phrase: "Chart a new course", meaning: "Create a fresh strategic direction", example: "Rather than resisting change, we chose to chart a new course." }
-    ],
-    listeningScript: "Every industry eventually arrives at a crossroads. Those that treat disruption as a catalyst rather than a threat are the ones that chart a new course.",
-    listeningQuestions: [
-      { q: "How should successful industries treat disruption?", options: ["As a catalyst", "As a reason to quit", "By ignoring it"], answer: "As a catalyst" },
-      { q: "What do they do as a result?", options: ["Chart a new course", "Close down", "Repeat old habits"], answer: "Chart a new course" }
-    ],
-    speakingPrompt: "Deliver an executive vision statement explaining how an organization or individual can turn a major challenge into a catalyst for growth."
-  },
-  { id: "c1-l3", level: "C1", number: 43, title: "Ethics in Science, Bioengineering & Tech", iconName: "Sparkles", objective: "Examine moral dilemmas in emerging technologies with precision.",
-    warmupQuestions: ["Where should society draw ethical boundaries around genetic editing or AI?", "Can regulation keep pace with exponential technological progress?"],
-    vocabulary: [
-      { word: "Unintended consequences", phonetics: "/ˌʌn.ɪnˈten.dɪd/", meaning: "Unforeseen outcomes of an action", example: "Every transformative invention carries unintended consequences." },
-      { word: "Precedent", phonetics: "/ˈpres.ɪ.dənt/", meaning: "An earlier event serving as a guide or rule", example: "International treaties set crucial ethical precedents." },
-      { word: "Accountable", phonetics: "/əˈkaʊn.tə.bəl/", meaning: "Required to justify actions or decisions", example: "Developers must remain accountable for algorithmic fairness." }
-    ],
-    expressions: [
-      { phrase: "A slippery slope", meaning: "A small step leading to worse outcomes", example: "Without clear oversight, data collection can become a slippery slope." },
-      { phrase: "Strike a delicate balance", meaning: "Manage two competing priorities carefully", example: "Policymakers must strike a delicate balance between innovation and privacy." }
-    ],
-    listeningScript: "Breakthroughs in biotechnology promise to eradicate genetic diseases, yet society must strike a delicate balance between scientific freedom and ethical oversight.",
-    listeningQuestions: [
-      { q: "What do breakthroughs in biotechnology promise?", options: ["Cheaper flights", "To eradicate genetic diseases", "Faster cars"], answer: "To eradicate genetic diseases" },
-      { q: "What two priorities must be balanced?", options: ["Speed and noise", "Scientific freedom and ethical oversight", "Cost and color"], answer: "Scientific freedom and ethical oversight" }
-    ],
-    speakingPrompt: "Analyze an ethical dilemma in modern technology and explain how society can strike a delicate balance."
-  },
-  { id: "c1-l4", level: "C1", number: 44, title: "Behavioral Economics & Human Irrationality", iconName: "Trophy", objective: "Discuss loss aversion, framing effects, and choice architecture.",
-    warmupQuestions: ["Why do people fear losing $50 more than they enjoy gaining $50?", "How do stores or apps subtly influence our choices?"],
-    vocabulary: [
-      { word: "Loss aversion", phonetics: "/lɒs əˈvɜːr.ʒən/", meaning: "Tendency to prefer avoiding losses over acquiring gains", example: "Loss aversion explains why free trials convert so many subscribers." },
-      { word: "Framing effect", phonetics: "/ˈfreɪ.mɪŋ ɪˈfekt/", meaning: "How presentation changes perception of identical facts", example: "'90% fat-free' sells better than '10% fat' due to the framing effect." },
-      { word: "Nudge", phonetics: "/nʌdʒ/", meaning: "Subtle design choice guiding behavior without forcing", example: "Automatic enrollment acts as a gentle nudge toward retirement savings." }
-    ],
-    expressions: [
-      { phrase: "Counterintuitive", meaning: "Contrary to common-sense expectation", example: "Offering fewer jam flavors actually increased sales—a counterintuitive finding." },
-      { phrase: "Food for thought", meaning: "Something worth reflecting on carefully", example: "Behavioral economics offers fascinating food for thought for everyday decisions." }
-    ],
-    listeningScript: "Research in behavioral economics reveals that humans rarely act as purely rational calculators; subtle shifts in framing dramatically reshape our choices.",
-    listeningQuestions: [
-      { q: "How do humans rarely act according to behavioral economics?", options: ["As purely rational calculators", "Emotionally", "Socially"], answer: "As purely rational calculators" },
-      { q: "What dramatically reshapes our choices?", options: ["Subtle shifts in framing", "Loud music", "Weather changes"], answer: "Subtle shifts in framing" }
-    ],
-    speakingPrompt: "Explain an example of the 'framing effect' or 'loss aversion' you have noticed in marketing or daily life."
-  },
-  { id: "c1-l5", level: "C1", number: 45, title: "Literature, Cinema & Cultural Critique", iconName: "Music", objective: "Critique narrative structure, symbolism, and artistic themes eloquently.",
-    warmupQuestions: ["What distinguishes timeless cinema or literature from fleeting entertainment?", "How can a fictional story reveal deeper truths than a textbook?"],
-    vocabulary: [
-      { word: "Poignant", phonetics: "/ˈpɔɪ.njənt/", meaning: "Evoking a keen sense of sadness or reflection", example: "The final monologue was deeply poignant and understated." },
-      { word: "Juxtaposition", phonetics: "/ˌdʒʌk.stə.pəˈzɪʃ.ən/", meaning: "Placing contrasting elements side by side", example: "The director's juxtaposition of silence and chaos heightened tension." },
-      { word: "Allegory", phonetics: "/ˈæl.ə.ɡɔːr.i/", meaning: "Story carrying a hidden moral or political meaning", example: "Many classic sci-fi novels serve as sharp social allegories." }
-    ],
-    expressions: [
-      { phrase: "Stand the test of time", meaning: "Remain admired and relevant for decades", example: "Great storytelling stands the test of time across generations." },
-      { phrase: "Tour de force", meaning: "A masterful, extraordinary performance or work", example: "The lead actor delivered an absolute tour de force." }
-    ],
-    listeningScript: "What makes the film stand the test of time is its poignant exploration of memory and the striking juxtaposition between vibrant visuals and sparse dialogue.",
-    listeningQuestions: [
-      { q: "What theme does the film explore?", options: ["Space travel", "Memory", "Sports"], answer: "Memory" },
-      { q: "What contrast is highlighted?", options: ["Vibrant visuals and sparse dialogue", "Fast cars and slow trains", "Day and night"], answer: "Vibrant visuals and sparse dialogue" }
-    ],
-    speakingPrompt: "Deliver a sophisticated 1-minute cultural review of a novel, film, or album that stood the test of time for you."
-  },
-  { id: "c1-l6", level: "C1", number: 46, title: "Diplomacy, Conflict Resolution & Mediation", iconName: "Globe", objective: "De-escalate tension and mediate high-stakes misunderstandings.",
-    warmupQuestions: ["Why does active validation calm tense disagreements faster than logic?", "How do skilled mediators reframe adversarial language?"],
-    vocabulary: [
-      { word: "De-escalate", phonetics: "/ˌdiːˈes.kə.leɪt/", meaning: "Reduce the intensity of a conflict", example: "Lowering your vocal tone helps de-escalate heated discussions." },
-      { word: "Common ground", phonetics: "/ˈkɒm.ən ɡraʊnd/", meaning: "Shared interests or beliefs between opposing sides", example: "Every successful mediation begins by identifying common ground." },
-      { word: "Empathetic", phonetics: "/ˌem.pəˈθet.ɪk/", meaning: "Showing genuine understanding of another's feelings", example: "An empathetic summary proves you truly heard the other person." }
-    ],
-    expressions: [
-      { phrase: "If I'm hearing you correctly...", meaning: "Paraphrase to confirm understanding", example: "If I'm hearing you correctly, timeline predictability is your top concern." },
-      { phrase: "Olive branch", meaning: "Gesture of peace or reconciliation", example: "Extending an olive branch requires strength, not weakness." }
-    ],
-    listeningScript: "In high-stakes mediation, paraphrasing the other party's core concern before offering solutions builds immediate trust and uncovers common ground.",
-    listeningQuestions: [
-      { q: "What should a mediator do before offering solutions?", options: ["Paraphrase the other party's core concern", "Interrupt quickly", "Change the subject"], answer: "Paraphrase the other party's core concern" },
-      { q: "What does this uncover?", options: ["Common ground", "New arguments", "Legal loopholes"], answer: "Common ground" }
-    ],
-    speakingPrompt: "Mediate a hypothetical workplace disagreement between two teammates using diplomatic, empathetic phrasing."
-  },
-  { id: "c1-l7", level: "C1", number: 47, title: "Philosophy of Happiness & Fulfillment", iconName: "Heart", objective: "Compare hedonic pleasure vs. eudaimonic purpose and meaning.",
-    warmupQuestions: ["How do you distinguish temporary happiness from deep fulfillment?", "What role does gratitude play in long-term well-being?"],
-    vocabulary: [
-      { word: "Ephemeral", phonetics: "/ɪˈfem.ər.əl/", meaning: "Lasting for a very short time", example: "Material excitement is often surprisingly ephemeral." },
-      { word: "Intrinsic", phonetics: "/ɪnˈtrɪn.zɪk/", meaning: "Belonging naturally; driven from within", example: "Intrinsic curiosity sustains lifelong mastery." },
-      { word: "Serenity", phonetics: "/səˈren.ə.ti/", meaning: "State of calm, peaceful clarity", example: "Morning walks bring a quiet sense of serenity." }
-    ],
-    expressions: [
-      { phrase: "In hindsight", meaning: "Looking back with the wisdom of experience", example: "In hindsight, my toughest challenges shaped my character most." },
-      { phrase: "A sense of purpose", meaning: "Meaningful direction that motivates life", example: "Contributing to others fosters a lasting sense of purpose." }
-    ],
-    listeningScript: "While external achievements provide ephemeral bursts of pride, enduring fulfillment stems from meaningful relationships, intrinsic curiosity, and a sense of purpose.",
-    listeningQuestions: [
-      { q: "What kind of pride do external achievements provide?", options: ["Ephemeral bursts", "Permanent bliss", "None"], answer: "Ephemeral bursts" },
-      { q: "What does enduring fulfillment stem from?", options: ["Meaningful relationships, curiosity, and purpose", "Luxury cars", "Fame"], answer: "Meaningful relationships, curiosity, and purpose" }
-    ],
-    speakingPrompt: "Reflect on what gives your life a genuine sense of purpose and how your definition of success has evolved."
-  },
-  { id: "c1-l8", level: "C1", number: 48, title: "Global Economics, Trade & Innovation Hubs", iconName: "Briefcase", objective: "Analyze supply chains, emerging markets, and entrepreneurship ecosystems.",
-    warmupQuestions: ["What ingredients turn a city into a thriving startup ecosystem?", "How have digital tools leveled the playing field for global founders?"],
-    vocabulary: [
-      { word: "Ecosystem", phonetics: "/ˈiː.koʊˌsɪs.təm/", meaning: "Interconnected network supporting growth", example: "Universities, mentors, and investors anchor a healthy startup ecosystem." },
-      { word: "Scalable", phonetics: "/ˈskeɪ.lə.bəl/", meaning: "Able to grow rapidly without proportional cost", example: "Digital education platforms are inherently scalable." },
-      { word: "Bootstrapped", phonetics: "/ˈbuːt.stræpt/", meaning: "Built from scratch using personal revenue rather than venture capital", example: "Many profitable SaaS businesses are proudly bootstrapped." }
-    ],
-    expressions: [
-      { phrase: "Level the playing field", meaning: "Create fair, equal opportunities for everyone", example: "High-speed internet has leveled the playing field for remote founders." },
-      { phrase: "Punch above its weight", meaning: "Achieve far more than expected for its size", example: "Several small countries punch above their weight in tech exports." }
-    ],
-    listeningScript: "Cloud infrastructure and global payment rails have leveled the playing field, allowing bootstrapped founders anywhere to build scalable international companies.",
-    listeningQuestions: [
-      { q: "What has leveled the playing field for founders?", options: ["Cloud infrastructure and global payment rails", "Expensive real estate", "Paper mail"], answer: "Cloud infrastructure and global payment rails" },
-      { q: "What kind of companies can they build from anywhere?", options: ["Scalable international companies", "Local bakeries only", "Paper mills"], answer: "Scalable international companies" }
-    ],
-    speakingPrompt: "Analyze an industry in your country that punches above its weight globally and explain why it succeeds."
-  },
-  { id: "c1-l9", level: "C1", number: 49, title: "Public Speaking Mastery & Impromptu Fluency", iconName: "Mic", objective: "Speak spontaneously on abstract topics with poise and structure.",
-    warmupQuestions: ["How do you organize your thoughts in 5 seconds before answering an unexpected question?", "Why are strategic pauses more powerful than filler words?"],
-    vocabulary: [
-      { word: "Poise", phonetics: "/pɔɪz/", meaning: "Graceful, self-assured composure under pressure", example: "She answered every tough question with remarkable poise." },
-      { word: "Concise", phonetics: "/kənˈsaɪs/", meaning: "Expressing much in few, clear words", example: "A concise conclusion leaves a stronger impression than rambling." },
-      { word: "Cadence", phonetics: "/ˈkeɪ.dəns/", meaning: "Rhythmic flow and modulation of speech", example: "Varying your vocal cadence keeps listeners engaged." }
-    ],
-    expressions: [
-      { phrase: "Less is more.", meaning: "Simplicity and clarity create greater impact", example: "When delivering a keynote, remember that less is more." },
-      { phrase: "Think on your feet", meaning: "React and speak intelligently without preparation", example: "Live Q&A sessions train you to think on your feet." }
-    ],
-    listeningScript: "Great speakers embrace silence. Replacing filler words with a deliberate two-second pause projects authority, poise, and intellectual clarity.",
-    listeningQuestions: [
-      { q: "What should replace filler words?", options: ["A deliberate two-second pause", "Speaking faster", "Coughing"], answer: "A deliberate two-second pause" },
-      { q: "What does that pause project?", options: ["Authority, poise, and clarity", "Uncertainty", "Forgetfulness"], answer: "Authority, poise, and clarity" }
-    ],
-    speakingPrompt: "Impromptu Challenge: Speak for 60 seconds with zero filler words on 'Why curiosity is more important than certainty'."
-  },
-  { id: "c1-l10", level: "C1", number: 50, title: "Graduation Capstone: Your Global English Voice", iconName: "Award", objective: "Synthesize your fluency, personality, and future vision in a capstone speech.",
-    warmupQuestions: ["Looking back across your English journey, what milestone makes you proudest?", "How will you continue using English in your life and career?"],
-    vocabulary: [
-      { word: "Milestone", phonetics: "/ˈmaɪl.stoʊn/", meaning: "Significant stage or achievement in development", example: "Reaching Lesson 50 is a monumental fluency milestone!" },
-      { word: "Articulation", phonetics: "/ɑːrˌtɪk.jəˈleɪ.ʃən/", meaning: "Clear expression of complex ideas", example: "Your articulation and confidence have grown tremendously." },
-      { word: "Trajectory", phonetics: "/trəˈdʒek.tər.i/", meaning: "Path of ongoing progress and growth", example: "Keep up this upward trajectory every single week." }
-    ],
-    expressions: [
-      { phrase: "The world is your oyster.", meaning: "You have endless opportunities ahead", example: "With fluent English, the world is truly your oyster!" },
-      { phrase: "Sky's the limit.", meaning: "There are no boundaries to what you can achieve", example: "Keep speaking boldly—the sky's the limit!" }
-    ],
-    listeningScript: "Congratulations on reaching the Teacher Bruno Academy Capstone! Language is not merely grammar—it is a bridge to new friendships, global opportunities, and your most confident self.",
-    listeningQuestions: [
-      { q: "What is language compared to in the capstone message?", options: ["A bridge to friendships and opportunities", "A math equation", "A dictionary"], answer: "A bridge to friendships and opportunities" },
-      { q: "Which lesson milestone is celebrated?", options: ["Lesson 10", "Lesson 25", "Lesson 50 Capstone"], answer: "Lesson 50 Capstone" }
-    ],
-    speakingPrompt: "Deliver your Graduation Capstone Speech! Share how English has changed your perspective and what you plan to achieve next."
-  }
+  // C1 (10 book lessons, full A1 standard)
+{
+  id: "c1-l1", level: "C1", number: 51, title: "Artificial Intelligence and Human Judgment", iconName: "BookOpen",
+  objective: "Discuss the role of artificial intelligence in decision-making, creativity, critical thinking, and human responsibility, weighing trade-offs and defending a balanced position.",
+  warmupQuestions: [
+    "In what areas of life do people already rely on artificial intelligence?",
+    "Do you think AI makes people more independent or more dependent?",
+    "What decisions should always require human judgment?",
+    "Can AI be creative, or can it only imitate human creativity?"
+  ],
+  vocabulary: [
+    { word: "human judgment", phonetics: "/ˈhjuːmən ˈdʒʌdʒmənt/", meaning: "julgamento humano; decidir com base em experiência, valores, contexto e pensamento crítico", example: "A hiring decision should never be made without human judgment, because a CV cannot show character." },
+    { word: "overreliance", phonetics: "/ˌoʊvərɪˈlaɪəns/", meaning: "dependência excessiva de algo ou alguém", example: "Overreliance on navigation apps has weakened many drivers' sense of direction." },
+    { word: "ethical concern", phonetics: "/ˈeθɪkəl kənˈsɜːrn/", meaning: "preocupação ética; algo que levanta dúvida sobre o que é certo ou errado", example: "One ethical concern is that patients may not know an algorithm helped decide their treatment." },
+    { word: "bias", phonetics: "/ˈbaɪəs/", meaning: "viés; preferência injusta que pode influenciar decisões", example: "If the training data contains bias, the system may quietly reproduce old inequalities." },
+    { word: "accountability", phonetics: "/əˌkaʊntəˈbɪləti/", meaning: "responsabilidade pelas decisões, ações e suas consequências", example: "Accountability cannot be outsourced to a machine when a decision causes real harm." },
+    { word: "autonomy", phonetics: "/ɔːˈtɑːnəmi/", meaning: "autonomia; capacidade de tomar decisões independentes", example: "Students lose autonomy when they let a tool choose every word for them." },
+    { word: "critical thinking", phonetics: "/ˈkrɪtɪkəl ˈθɪŋkɪŋ/", meaning: "pensamento crítico; analisar informações antes de aceitá-las", example: "Critical thinking means questioning a confident answer instead of simply copying it." },
+    { word: "trade-off", phonetics: "/ˈtreɪd ɔːf/", meaning: "compensação; ganhar um benefício aceitando uma desvantagem", example: "The main trade-off is speed: the tool is faster, but it understands far less context." }
+  ],
+  expressions: [
+    { phrase: "One ethical concern is...", meaning: "Uma preocupação ética é...", example: "One ethical concern is that candidates rejected by AI may never learn why." },
+    { phrase: "The main trade-off is...", meaning: "A principal compensação é...", example: "The main trade-off is convenience versus the gradual loss of independent thinking." },
+    { phrase: "AI should support human judgment by...", meaning: "A IA deveria apoiar o julgamento humano ao...", example: "AI should support human judgment by organising information, not by making the final call." },
+    { phrase: "There is a risk of overreliance when...", meaning: "Há risco de dependência excessiva quando...", example: "There is a risk of overreliance when people stop checking sources because answers sound confident." },
+    { phrase: "Humans should remain accountable because...", meaning: "Os humanos devem continuar responsáveis porque...", example: "Humans should remain accountable because only people can explain, apologise, and change a policy." }
+  ],
+  listeningScript: "Artificial intelligence is increasingly present in the way we work, study, communicate, and make decisions. In many situations, AI can be extremely useful: it processes large amounts of information, identifies patterns, and offers suggestions far faster than any human team could. However, the real question is not whether AI is useful. The question is how much judgment we are willing to delegate to it. One concern is overreliance. When an AI tool gives a confident answer, people may accept it without questioning the source, the context, or the limitations behind that answer. Over time, this weakens critical thinking, especially when users treat AI as an authority rather than a tool. Another concern is bias. AI systems are trained on data, and that data may contain human assumptions, social inequalities, or incomplete information. As a result, a recommendation can look neutral while still reflecting unfair patterns. This becomes especially serious in hiring, healthcare, education, and justice, where decisions deeply affect people's lives, opportunities, and rights. In my view, AI should support human judgment, not replace it. Humans should remain accountable for the way AI is used, particularly when the consequences are significant. The challenge is not simply to build more powerful technology; it is to use that technology responsibly, with transparency, critical thinking, and a clear understanding of where human judgment, autonomy, and accountability remain absolutely essential for everyone involved.",
+  listeningQuestions: [
+    { q: "What is the speaker's main concern about AI?", options: ["AI is never useful for complex tasks", "People may accept AI suggestions without enough critical thinking", "AI will immediately replace all human decision-making"], answer: "People may accept AI suggestions without enough critical thinking" },
+    { q: "Why does the speaker mention bias?", options: ["To show that AI systems can reflect problems in the data they are trained on", "To argue that humans are always more objective than machines", "To suggest that bias only exists in human decisions"], answer: "To show that AI systems can reflect problems in the data they are trained on" },
+    { q: "What does the speaker suggest about responsibility?", options: ["AI systems should be responsible for all final decisions", "Human beings should remain accountable for how AI is used", "Responsibility becomes irrelevant when technology is advanced"], answer: "Human beings should remain accountable for how AI is used" }
+  ],
+  speakingPrompt: "MISSION — Ethical Decision Debate: Choose one real situation: (1) a company uses AI to screen job candidates before a human interview, (2) a hospital uses AI to help doctors prioritise patients, or (3) a school uses AI tools to evaluate students' written assignments. Record a 2-minute argument explaining whether AI should be used in that decision. Include your position, one possible benefit, one ethical concern, who should be accountable, and one rule or limit you would create. Example: 'In my view, AI may organise applications, but a human must make the final decision, because one ethical concern is hidden bias...'"
+},
+{
+  id: "c1-l2", level: "C1", number: 52, title: "Digital Well-being and Attention Economy", iconName: "Heart",
+  objective: "Discuss digital well-being, screen habits, the attention economy, algorithms, and the impact of technology on focus and mental health, proposing realistic policies.",
+  warmupQuestions: [
+    "How often do you feel that your attention is being pulled in different directions?",
+    "Do you think people control their digital habits, or do apps control people's attention?",
+    "What makes it so difficult to disconnect from digital platforms?",
+    "Can technology companies be held responsible for users' screen habits?"
+  ],
+  vocabulary: [
+    { word: "digital well-being", phonetics: "/ˈdɪdʒɪtəl ˈwel biːɪŋ/", meaning: "bem-estar digital; usar tecnologia de forma saudável, equilibrada e intencional", example: "Digital well-being is not about deleting every app, but about regaining control of your attention." },
+    { word: "attention economy", phonetics: "/əˈtenʃən ɪˈkɑːnəmi/", meaning: "economia da atenção; sistema em que empresas competem pela atenção das pessoas", example: "In the attention economy, your focus is the product being sold to advertisers." },
+    { word: "algorithm", phonetics: "/ˈælɡərɪðəm/", meaning: "algoritmo; conjunto de regras que decide o conteúdo que o usuário vê", example: "The algorithm keeps showing me travel videos because I watched one until the end." },
+    { word: "dopamine loop", phonetics: "/ˈdoʊpəmiːn luːp/", meaning: "ciclo de dopamina; recompensa e expectativa que fazem a pessoa verificar o app sem parar", example: "Notifications create a dopamine loop: you check, you feel rewarded, and soon you check again." },
+    { word: "mindless scrolling", phonetics: "/ˈmaɪndləs ˈskroʊlɪŋ/", meaning: "rolagem automática, sem propósito nem consciência", example: "Ten minutes of mindless scrolling before bed often becomes an hour." },
+    { word: "self-regulation", phonetics: "/ˌself ˌreɡjəˈleɪʃən/", meaning: "autorregulação; controlar comportamento, emoções e hábitos", example: "Self-regulation is much harder when every app is engineered to interrupt you." },
+    { word: "cognitive load", phonetics: "/ˈkɑːɡnətɪv loʊd/", meaning: "carga cognitiva; esforço mental para processar informações", example: "Constant notifications increase cognitive load and make deep work almost impossible." },
+    { word: "intentional use", phonetics: "/ɪnˈtenʃənəl juːs/", meaning: "uso intencional; usar tecnologia com propósito claro, não no automático", example: "Intentional use means opening an app to do one thing, then closing it." }
+  ],
+  expressions: [
+    { phrase: "The attention economy encourages people to...", meaning: "A economia da atenção incentiva as pessoas a...", example: "The attention economy encourages people to stay online longer than they planned." },
+    { phrase: "One consequence of mindless scrolling is...", meaning: "Uma consequência da rolagem automática é...", example: "One consequence of mindless scrolling is that fragmented attention becomes your normal state." },
+    { phrase: "Digital well-being depends on...", meaning: "O bem-estar digital depende de...", example: "Digital well-being depends on both personal habits and honest platform design." },
+    { phrase: "Algorithms can shape our behavior by...", meaning: "Os algoritmos podem moldar nosso comportamento ao...", example: "Algorithms can shape our behavior by rewarding outrage more than calm, thoughtful content." },
+    { phrase: "A healthier digital habit would be...", meaning: "Um hábito digital mais saudável seria...", example: "A healthier digital habit would be checking messages at fixed times instead of all day." }
+  ],
+  listeningScript: "Digital well-being is no longer just a personal lifestyle issue. It has become a serious question about how technology is designed, how attention is monetised, and how much control users actually have over their own habits. Many digital platforms operate within what is often called the attention economy. In this model, attention is valuable because the more time users spend on a platform, the more data, engagement, and advertising revenue the platform can generate. This does not necessarily mean that technology is harmful by nature. Digital tools help us learn, communicate, work, and stay informed. The problem appears when platforms are designed to keep us scrolling, clicking, and checking for as long as possible. Algorithms play a central role in this process: they decide what content appears next, which notifications feel urgent, and what keeps users emotionally engaged. Over time, this can influence not only what people watch, but also how they think, what they believe, and how they feel. Mindless scrolling is one visible consequence, as people open an app for a few minutes and realise much later that they have lost time, focus, and mental energy. A healthier relationship with technology requires intentional use: asking why we are opening an app and whether it supports or distracts from our real priorities. Ultimately, digital well-being is both an individual responsibility and a design responsibility.",
+  listeningQuestions: [
+    { q: "What does the speaker say about the attention economy?", options: ["It helps people avoid distractions and focus more deeply", "It is based on capturing and keeping users' attention", "It only affects people who work in technology"], answer: "It is based on capturing and keeping users' attention" },
+    { q: "Why does the speaker mention algorithms?", options: ["To explain how platforms can influence what people see and how long they stay online", "To argue that algorithms are always neutral and harmless", "To suggest that users have complete control over all digital content"], answer: "To explain how platforms can influence what people see and how long they stay online" },
+    { q: "What does the speaker suggest as a healthier approach?", options: ["Avoiding all technology permanently", "Using digital tools with more awareness and intention", "Letting platforms decide how people should spend their time"], answer: "Using digital tools with more awareness and intention" }
+  ],
+  speakingPrompt: "MISSION — Digital Well-being Policy: Imagine a school, a company, or a social media platform wants to improve digital well-being, and you have been hired to create a responsible policy. Record a 2-minute proposal presenting your policy idea, the problem it solves, one possible benefit, one possible limitation, and how success should be measured. Example: 'Our school will keep phones in lockers during lessons, because the attention economy encourages people to check notifications constantly; we will measure success by students' focus and self-reported stress after one term...'"
+},
+{
+  id: "c1-l3", level: "C1", number: 53, title: "Social Media, Identity and Validation", iconName: "Users",
+  objective: "Discuss how social media influences identity, self-esteem, validation, and authentic self-expression, using nuanced opinions and examples.",
+  warmupQuestions: [
+    "How has social media changed the way people present themselves?",
+    "Why do people seek validation online? Is it always negative?",
+    "Do you think social media helps or hurts self-esteem more?",
+    "Can someone be authentic on social media? Why or why not?"
+  ],
+  vocabulary: [
+    { word: "curated", phonetics: "/kjʊˈreɪtɪd/", meaning: "cuidadosamente selecionado e organizado para criar certa impressão", example: "Her profile is so carefully curated that her life looks permanently perfect." },
+    { word: "self-image", phonetics: "/ˌself ˈɪmɪdʒ/", meaning: "autoimagem; a forma como alguém se vê e pensa sobre si", example: "Constant comparison can quietly damage a teenager's self-image." },
+    { word: "validation", phonetics: "/ˌvælɪˈdeɪʃən/", meaning: "validação; aprovação que faz a pessoa se sentir aceita", example: "Likes offer quick validation, but the feeling rarely lasts very long." },
+    { word: "social comparison", phonetics: "/ˈsoʊʃəl kəmˈpærɪsən/", meaning: "comparação social; comparar-se aos outros em aparência, sucesso ou status", example: "Social comparison is almost unavoidable when everyone's highlights are one tap away." },
+    { word: "FOMO (fear of missing out)", phonetics: "/ˈfoʊmoʊ/", meaning: "medo de ficar de fora de experiências gratificantes dos outros", example: "FOMO pushes people to check their phones even during dinner with friends." },
+    { word: "online persona", phonetics: "/ˈɑːnlaɪn pərˈsoʊnə/", meaning: "persona online; a identidade que alguém cria ou apresenta na internet", example: "His online persona is confident and funny, although he is quite shy in person." },
+    { word: "boundaries", phonetics: "/ˈbaʊndəriz/", meaning: "limites para proteger tempo, energia, privacidade e bem-estar", example: "Setting boundaries might mean never posting about your children or your relationship." },
+    { word: "authenticity", phonetics: "/ˌɔːθenˈtɪsəti/", meaning: "autenticidade; ser fiel aos próprios valores, sentimentos e identidade", example: "Authenticity online is not sharing everything; it is refusing to perform a false version of yourself." }
+  ],
+  expressions: [
+    { phrase: "Social media can influence identity by...", meaning: "As redes sociais podem influenciar a identidade ao...", example: "Social media can influence identity by rewarding only the most polished version of a person." },
+    { phrase: "One problem is that people often...", meaning: "Um problema é que as pessoas frequentemente...", example: "One problem is that people often compare their ordinary days to someone else's best moments." },
+    { phrase: "Validation becomes unhealthy when...", meaning: "A validação se torna prejudicial quando...", example: "Validation becomes unhealthy when your mood depends on how a post performs." },
+    { phrase: "A culture of comparison can lead to...", meaning: "Uma cultura de comparação pode levar a...", example: "A culture of comparison can lead to insecurity, even among people who seem successful." },
+    { phrase: "A healthier approach would be to...", meaning: "Uma abordagem mais saudável seria...", example: "A healthier approach would be to follow accounts that genuinely add value to your life." }
+  ],
+  listeningScript: "Social media has changed the way people present themselves and the way they understand their own identity. It allows people to express opinions, share achievements, build communities, and stay connected across distance. However, it also encourages constant comparison and a growing desire for validation. One important point is that social media rarely shows life as it actually is. Most people share selected moments, edited images, celebrations, or opinions that support a particular image of who they are. In other words, online identity is often carefully curated. This can create real pressure: when users compare their everyday reality to someone else's highlights, they may feel inadequate, unsuccessful, or less attractive, even when they know the comparison is unfair. Validation is another powerful factor. Likes, comments, shares, and followers can make people feel noticed and appreciated, and that is not necessarily wrong, because human beings naturally want connection and recognition. The problem begins when a person's self-worth becomes too dependent on external approval. Algorithms can intensify this process by showing content that keeps users emotionally engaged, including content that triggers comparison, insecurity, or fear of missing out. A healthier relationship with social media does not always require deleting every app. It may involve setting boundaries, being intentional about what we consume, and remembering that an online persona is not the whole person. Authenticity, in the end, means making conscious choices that reflect your values rather than performing for approval.",
+  listeningQuestions: [
+    { q: "What is the speaker's main point about social media?", options: ["It only creates negative experiences for users", "It can be helpful, but it strongly influences identity and self-perception", "It is not powerful enough to affect real self-esteem"], answer: "It can be helpful, but it strongly influences identity and self-perception" },
+    { q: "Why does the speaker mention validation?", options: ["To explain why approval online can become addictive", "To argue that people should stop caring about others' opinions", "To suggest that validation only happens offline"], answer: "To explain why approval online can become addictive" },
+    { q: "What does the speaker suggest as a healthier approach?", options: ["Spending more time online with positive content", "Setting boundaries, being intentional, and focusing on real connections", "Avoiding social media completely"], answer: "Setting boundaries, being intentional, and focusing on real connections" }
+  ],
+  speakingPrompt: "MISSION — Healthy Social Media Framework: A school has asked you to record a short audio guide for students on using social media in a healthier, more intentional way. Present your framework in about 2 minutes, including one boundary users should set, one type of content to avoid, one type of content to follow, one way to protect self-esteem, and one reminder about online identity. Example: 'First, decide your boundaries before you open the app; validation becomes unhealthy when a number on a screen decides how you feel about yourself...'"
+},
+{
+  id: "c1-l4", level: "C1", number: 54, title: "Procrastination, Motivation and Self-Discipline", iconName: "Calendar",
+  objective: "Discuss procrastination, motivation, emotional avoidance, and the role of self-discipline in long-term achievement.",
+  warmupQuestions: [
+    "Why do people procrastinate even when they know a task matters?",
+    "Is procrastination mainly a time-management problem or an emotional problem?",
+    "Do you think motivation is necessary before taking action?",
+    "What is the difference between discipline and pressure?"
+  ],
+  vocabulary: [
+    { word: "procrastination", phonetics: "/prəˌkræstɪˈneɪʃən/", meaning: "procrastinação; adiar uma tarefa mesmo esperando consequências negativas", example: "Procrastination gave her one calm evening and three stressful nights." },
+    { word: "self-discipline", phonetics: "/ˌself ˈdɪsəplɪn/", meaning: "autodisciplina; agir de forma consistente mesmo com pouca motivação", example: "Self-discipline is doing the small task today instead of promising a heroic effort tomorrow." },
+    { word: "emotional avoidance", phonetics: "/ɪˈmoʊʃənəl əˈvɔɪdəns/", meaning: "evitação emocional; fugir de tarefa que gera desconforto, medo ou ansiedade", example: "His emotional avoidance looked like laziness, but he was actually afraid of failing." },
+    { word: "perfectionism", phonetics: "/pərˈfekʃənɪzəm/", meaning: "perfeccionismo; acreditar que o trabalho precisa ser impecável para ser aceitável", example: "Perfectionism kept her rewriting the first paragraph for an entire week." },
+    { word: "willpower", phonetics: "/ˈwɪlpaʊər/", meaning: "força de vontade; esforço mental para controlar impulsos", example: "Willpower alone is a fragile strategy when you are tired and stressed." },
+    { word: "accountability", phonetics: "/əˌkaʊntəˈbɪləti/", meaning: "responsabilidade por cumprir ações e compromissos assumidos", example: "Telling a friend about her deadline created the accountability she needed." },
+    { word: "momentum", phonetics: "/moʊˈmentəm/", meaning: "impulso; sensação de progresso que facilita continuar", example: "Once she started, momentum carried her through the whole report." },
+    { word: "delayed gratification", phonetics: "/dɪˈleɪd ˌɡrætɪfɪˈkeɪʃən/", meaning: "gratificação adiada; aceitar desconforto de curto prazo por resultado melhor depois", example: "Saving money every month is delayed gratification in its purest form." }
+  ],
+  expressions: [
+    { phrase: "Procrastination often happens when...", meaning: "A procrastinação geralmente acontece quando...", example: "Procrastination often happens when a task feels too big to start." },
+    { phrase: "The underlying issue may be...", meaning: "A questão por trás disso pode ser...", example: "The underlying issue may be fear of criticism, not poor organisation." },
+    { phrase: "Self-discipline requires...", meaning: "A autodisciplina exige...", example: "Self-discipline requires systems that make the right action the easy action." },
+    { phrase: "One way to build momentum is...", meaning: "Uma forma de criar impulso é...", example: "One way to build momentum is to work for just ten minutes without judging the result." },
+    { phrase: "Delayed gratification matters because...", meaning: "A gratificação adiada importa porque...", example: "Delayed gratification matters because most meaningful goals pay off slowly." }
+  ],
+  listeningScript: "Procrastination is often misunderstood. Many people assume it is simply a sign of laziness or poor time management, but in many cases it is more closely connected to emotional discomfort. When a task feels too difficult, too boring, too uncertain, or too important, people may avoid it because starting creates anxiety. The problem is that avoidance brings short-term relief while usually creating far more stress later. Perfectionism can make this worse. If someone believes their work must be excellent from the very beginning, they may delay starting because the first attempt will probably feel imperfect. In that situation, procrastination becomes a way to avoid the discomfort of not meeting unrealistic standards. Motivation is also unreliable. Some people wait until they feel inspired, focused, or confident before they act, yet motivation often appears after we begin, not before. A more effective strategy is to reduce the size of the first step. Instead of saying, 'I need to finish the whole project,' someone might say, 'I will work on this for ten minutes.' Small actions can create momentum, and momentum often makes discipline feel easier. Self-discipline is not about being harsh with yourself all the time; it is the ability to act according to your values even when the immediate feeling is resistance. In the long run, discipline depends less on willpower and more on systems, environment, accountability, and tolerating temporary discomfort for a meaningful goal.",
+  listeningQuestions: [
+    { q: "What does the speaker suggest about procrastination?", options: ["It is usually caused by laziness alone", "It often involves avoiding uncomfortable emotions", "It can only be solved by working longer hours"], answer: "It often involves avoiding uncomfortable emotions" },
+    { q: "Why does the speaker mention perfectionism?", options: ["To show that unrealistic standards can make people delay starting", "To argue that perfectionism always improves performance", "To suggest that mistakes should be avoided at all costs"], answer: "To show that unrealistic standards can make people delay starting" },
+    { q: "What does the speaker recommend?", options: ["Waiting until motivation appears naturally", "Starting with small actions that create momentum", "Ignoring long-term goals completely"], answer: "Starting with small actions that create momentum" }
+  ],
+  speakingPrompt: "MISSION — Self-Discipline Strategy: A friend keeps procrastinating on an important goal — for example, studying English, finishing a thesis, or starting a business — and asks for your help. Record a 2-minute coaching message creating a strategy for them. Include the goal they are avoiding, the emotion behind the procrastination, one small first step, one environment change, and one way to stay accountable. Example: 'The underlying issue may be perfectionism, so forget the whole project: one way to build momentum is to study for ten minutes after breakfast, with your phone in another room...'"
+},
+{
+  id: "c1-l5", level: "C1", number: 55, title: "Decision Making Under Pressure", iconName: "Star",
+  objective: "Discuss how people make decisions under pressure and deal with risk, uncertainty, cognitive bias, and long-term consequences.",
+  warmupQuestions: [
+    "How do you usually react when you need to make a decision quickly?",
+    "Do you trust your intuition when you are under pressure?",
+    "What kinds of decisions become harder when emotions are involved?",
+    "Is it better to make a decision quickly or delay it until you feel certain?"
+  ],
+  vocabulary: [
+    { word: "high-stakes decision", phonetics: "/haɪ steɪks dɪˈsɪʒən/", meaning: "decisão de alto risco, com consequências sérias ou importantes", example: "Choosing a business partner is a high-stakes decision that deserves slow thinking." },
+    { word: "uncertainty", phonetics: "/ʌnˈsɜːrtənti/", meaning: "incerteza; situação em que o resultado não é claro nem previsível", example: "Good leaders can act despite uncertainty without pretending it does not exist." },
+    { word: "cognitive bias", phonetics: "/ˈkɑːɡnətɪv ˈbaɪəs/", meaning: "viés cognitivo; atalho mental que distorce o julgamento", example: "Confirmation bias is a cognitive bias that makes us notice only evidence we already agree with." },
+    { word: "risk assessment", phonetics: "/rɪsk əˈsesmənt/", meaning: "avaliação de riscos; identificar riscos e avaliar sua gravidade", example: "A quick risk assessment would have revealed that the deadline was unrealistic." },
+    { word: "intuition", phonetics: "/ˌɪntuˈɪʃən/", meaning: "intuição; julgamento rápido, sem raciocínio consciente detalhado", example: "Her intuition warned her about the contract, and later she found the hidden clause." },
+    { word: "impulse", phonetics: "/ˈɪmpʌls/", meaning: "impulso; desejo repentino de agir sem pensar com cuidado", example: "Buying the car was pure impulse, and he regretted it within a month." },
+    { word: "trade-off", phonetics: "/ˈtreɪd ɔːf/", meaning: "compensação; escolher uma opção aceitando uma desvantagem", example: "Every career move involves a trade-off between security and growth." },
+    { word: "regret", phonetics: "/rɪˈɡret/", meaning: "arrependimento; sentimento negativo sobre decisão passada", example: "Fear of regret can paralyse people more than the decision itself." }
+  ],
+  expressions: [
+    { phrase: "Under pressure, people tend to...", meaning: "Sob pressão, as pessoas tendem a...", example: "Under pressure, people tend to choose whatever brings immediate relief." },
+    { phrase: "One possible bias is...", meaning: "Um possível viés é...", example: "One possible bias is overvaluing the most recent information we heard." },
+    { phrase: "The main trade-off is...", meaning: "A principal compensação é...", example: "The main trade-off is speed now versus quality later." },
+    { phrase: "A high-stakes decision requires...", meaning: "Uma decisão de alto risco exige...", example: "A high-stakes decision requires clarity about what you are willing to sacrifice." },
+    { phrase: "The long-term consequence could be...", meaning: "A consequência de longo prazo poderia ser...", example: "The long-term consequence could be losing the team's trust completely." }
+  ],
+  listeningScript: "Making decisions under pressure is difficult because pressure changes the way we process information. When time is limited or the consequences feel serious, people often focus on immediate relief rather than long-term outcomes. This does not mean that quick decisions are always bad. In some situations, speed is genuinely necessary: a leader, a doctor, or a team member may need to act before all the information is available. The challenge is to avoid confusing speed with impulse. One problem is cognitive bias. Under stress, people may give too much importance to recent information, fear losses more than they value gains, or look only for evidence that confirms what they already believe. Emotions also play a role, because fear, excitement, embarrassment, or pressure from others can make one option feel far more urgent than it really is. A useful strategy is to pause briefly, even if only for a moment, and ask a few questions: What problem am I actually trying to solve? What are the possible consequences? What trade-off am I accepting? And what would I think about this decision tomorrow? In high-stakes situations, perfect certainty is rarely possible. The goal is not to remove all risk, but to make the most responsible choice with the information available. Good decision-making under pressure requires both clarity and humility: clarity to act when action is needed, and humility to recognise uncertainty, limitations, and possible blind spots.",
+  listeningQuestions: [
+    { q: "What does the speaker say pressure can do?", options: ["It always improves decision-making", "It can make people focus only on short-term relief", "It removes all emotional influence from decisions"], answer: "It can make people focus only on short-term relief" },
+    { q: "Why does the speaker mention cognitive bias?", options: ["To show that people may not evaluate options as objectively as they think", "To argue that bias only affects inexperienced people", "To suggest that emotions should always guide decisions"], answer: "To show that people may not evaluate options as objectively as they think" },
+    { q: "What strategy does the speaker recommend?", options: ["Making decisions immediately to avoid doubt", "Pausing, identifying trade-offs, and considering long-term consequences", "Ignoring risks and trusting the fastest option"], answer: "Pausing, identifying trade-offs, and considering long-term consequences" }
+  ],
+  speakingPrompt: "MISSION — Pressure Decision Scenario: Choose one situation and record a 2-minute explanation of how you would decide under pressure: (1) a manager must decide whether to launch a product on time despite quality concerns, (2) a student must choose between a safe opportunity and a risky one that could lead to greater growth, or (3) a team leader must respond quickly after a serious mistake affects the whole group. Include your decision, the main risk, one possible bias, the trade-off involved, and the long-term consequence. Example: 'Under pressure, people tend to protect the deadline, but a high-stakes decision requires asking what the long-term consequence could be for our reputation...'"
+},
+{
+  id: "c1-l6", level: "C1", number: 56, title: "The Future of Work and Human Skills", iconName: "Briefcase",
+  objective: "Discuss how automation, AI, hybrid work, and changing industries are reshaping the workplace and increasing the value of human skills.",
+  warmupQuestions: [
+    "Which jobs do you think are most vulnerable to automation?",
+    "What human skills are difficult for technology to replace?",
+    "Has remote or hybrid work changed people's relationship with work?",
+    "Do you think AI will create more opportunities or more insecurity?"
+  ],
+  vocabulary: [
+    { word: "automation", phonetics: "/ˌɔːtəˈmeɪʃən/", meaning: "automação; uso de tecnologia para tarefas com pouca ou nenhuma intervenção humana", example: "Automation has transformed warehouses, but humans still handle the unexpected problems." },
+    { word: "reskilling", phonetics: "/ˌriːˈskɪlɪŋ/", meaning: "requalificação; aprender novas habilidades para outra função ou área", example: "Reskilling allowed the factory worker to move into equipment maintenance." },
+    { word: "upskilling", phonetics: "/ʌpˈskɪlɪŋ/", meaning: "aperfeiçoamento; melhorar habilidades atuais para continuar relevante", example: "Upskilling in data analysis made her far more valuable to her team." },
+    { word: "job displacement", phonetics: "/dʒɑːb dɪsˈpleɪsmənt/", meaning: "deslocamento de empregos; perda de postos por tecnologia ou reestruturação", example: "Job displacement hits hardest when workers receive no support to retrain." },
+    { word: "hybrid work", phonetics: "/ˈhaɪbrɪd wɜːrk/", meaning: "trabalho híbrido; modelo que combina remoto e presencial", example: "Hybrid work gives flexibility, but it can weaken informal collaboration." },
+    { word: "human skills", phonetics: "/ˈhjuːmən skɪlz/", meaning: "habilidades humanas como empatia, criatividade, comunicação, liderança e julgamento", example: "Human skills matter most precisely where rules run out and context begins." },
+    { word: "adaptability", phonetics: "/əˌdæptəˈbɪləti/", meaning: "adaptabilidade; ajustar-se a novas situações, ferramentas ou expectativas", example: "Adaptability is now mentioned in almost every job advertisement." },
+    { word: "job security", phonetics: "/dʒɑːb sɪˈkjʊrəti/", meaning: "segurança no emprego; sensação ou realidade de estabilidade", example: "Job security can no longer depend on doing the same task for thirty years." }
+  ],
+  expressions: [
+    { phrase: "The future of work may require...", meaning: "O futuro do trabalho pode exigir...", example: "The future of work may require learning continuously, not just once at university." },
+    { phrase: "One skill that is hard to automate is...", meaning: "Uma habilidade difícil de automatizar é...", example: "One skill that is hard to automate is negotiating with an emotional client." },
+    { phrase: "Automation could lead to...", meaning: "A automação poderia levar a...", example: "Automation could lead to shorter working weeks, or simply to fewer jobs." },
+    { phrase: "The main concern for workers is...", meaning: "A principal preocupação dos trabalhadores é...", example: "The main concern for workers is being replaced faster than they can retrain." },
+    { phrase: "Companies should invest in...", meaning: "As empresas deveriam investir em...", example: "Companies should invest in training before they invest in replacing people." }
+  ],
+  listeningScript: "The future of work is not only about machines replacing people. It is also about how technology changes the value of different skills. Automation and artificial intelligence can make companies more efficient: they handle repetitive tasks, process data quickly, and support decision-making. For businesses, this can reduce costs and increase productivity. However, these changes also create uncertainty. Some roles may disappear, while others may be transformed, and workers may feel constant pressure to keep learning, adapt quickly, and prove that their skills are still relevant. This is where human skills become increasingly important. Abilities such as communication, empathy, leadership, creativity, ethical judgment, and complex problem-solving are difficult to automate because they depend on context, relationships, and emotional intelligence. Technical skills still matter, but they may become outdated more quickly than before. For that reason, reskilling and upskilling are becoming essential: workers need to learn new tools, but they also need to develop the ability to keep learning throughout their careers. Companies also have a responsibility. If technology changes the nature of work, organisations should not simply expect employees to adapt alone; they can offer training, mentoring, flexible learning opportunities, and clearer career pathways. In my view, the future of work will not be shaped only by technology. It will also be shaped by the choices we make about people: how we train them, protect them, and help them contribute meaningfully in a changing economy.",
+  listeningQuestions: [
+    { q: "What does the speaker say about automation?", options: ["It will only affect low-skilled jobs", "It can increase efficiency but may also create job insecurity", "It will completely remove the need for human workers"], answer: "It can increase efficiency but may also create job insecurity" },
+    { q: "Why does the speaker mention human skills?", options: ["To suggest that technical skills are no longer useful", "To explain why abilities like judgment, empathy, and communication may become more valuable", "To argue that technology cannot support workers in any way"], answer: "To explain why abilities like judgment, empathy, and communication may become more valuable" },
+    { q: "What does the speaker recommend?", options: ["Waiting until jobs disappear before learning new skills", "Developing adaptability, reskilling, and lifelong learning habits", "Avoiding technology in order to protect traditional jobs"], answer: "Developing adaptability, reskilling, and lifelong learning habits" }
+  ],
+  speakingPrompt: "MISSION — Future-Ready Worker Profile: A career podcast has invited you to describe a professional who is truly prepared for the future of work. Record a 2-minute profile including their main technical skill, two human skills, one habit for continuous learning, one risk they need to prepare for, and one way their company could support them. Example: 'The future of work may require constant upskilling, but one skill that is hard to automate is ethical judgment, so companies should invest in mentoring, not only in software...'"
+},
+{
+  id: "c1-l7", level: "C1", number: 57, title: "Professional Identity and Personal Branding", iconName: "Star",
+  objective: "Discuss professional identity, personal branding, reputation, authenticity, and self-promotion in modern careers.",
+  warmupQuestions: [
+    "How do people build a professional image today?",
+    "Is personal branding useful, or does it make people seem artificial?",
+    "How important is online presence for career opportunities?",
+    "Can someone promote themselves and still remain authentic?"
+  ],
+  vocabulary: [
+    { word: "professional identity", phonetics: "/prəˈfeʃənəl aɪˈdentəti/", meaning: "identidade profissional; como alguém se entende e se apresenta profissionalmente", example: "Her professional identity is built on calm problem-solving under pressure." },
+    { word: "personal branding", phonetics: "/ˈpɜːrsənəl ˈbrændɪŋ/", meaning: "marca pessoal; apresentação intencional de habilidades, valores e reputação", example: "Personal branding helped the independent consultant attract clients without advertising." },
+    { word: "reputation", phonetics: "/ˌrepjəˈteɪʃən/", meaning: "reputação; opinião geral dos outros baseada em ações e comunicação", example: "A reputation takes years to build and one careless post to damage." },
+    { word: "self-promotion", phonetics: "/ˌself prəˈmoʊʃən/", meaning: "autopromoção; falar das próprias conquistas, habilidades ou valor", example: "Self-promotion feels uncomfortable for people raised to be modest about success." },
+    { word: "credibility", phonetics: "/ˌkredəˈbɪləti/", meaning: "credibilidade; qualidade de ser confiável e acreditado", example: "Credibility grows when your claims are consistently supported by results." },
+    { word: "authenticity", phonetics: "/ˌɔːθenˈtɪsəti/", meaning: "autenticidade; ser genuíno e consistente com valores e personalidade", example: "Authenticity does not mean sharing everything; it means not pretending to be someone else." },
+    { word: "networking", phonetics: "/ˈnetwɜːrkɪŋ/", meaning: "networking; construir relações profissionais que geram oportunidades", example: "Networking works best when you offer help before asking for favours." },
+    { word: "visibility", phonetics: "/ˌvɪzəˈbɪləti/", meaning: "visibilidade; grau em que alguém é notado e lembrado profissionalmente", example: "Visibility without substance attracts attention but rarely earns trust." }
+  ],
+  expressions: [
+    { phrase: "A strong professional identity is based on...", meaning: "Uma identidade profissional forte se baseia em...", example: "A strong professional identity is based on consistent values, not slogans." },
+    { phrase: "Personal branding becomes artificial when...", meaning: "A marca pessoal se torna artificial quando...", example: "Personal branding becomes artificial when image matters more than actual work." },
+    { phrase: "Credibility is built through...", meaning: "A credibilidade se constrói por meio de...", example: "Credibility is built through evidence, consistency, and how you treat people." },
+    { phrase: "Self-promotion can be useful if...", meaning: "A autopromoção pode ser útil se...", example: "Self-promotion can be useful if it helps others understand the value you offer." },
+    { phrase: "Authenticity matters because...", meaning: "A autenticidade importa porque...", example: "Authenticity matters because audiences eventually notice a performance." }
+  ],
+  listeningScript: "Personal branding has become a common part of modern professional life. People are often encouraged to build a strong online presence, share their achievements, and communicate their value clearly. For some people, this feels empowering: it gives them more control over how they are perceived and can help them access opportunities that might not appear through traditional paths. For others, personal branding feels deeply uncomfortable. It can seem artificial, self-centred, or even exhausting, especially when it becomes a constant performance rather than a genuine expression of professional identity. The key question is not whether people should have a personal brand. In reality, everyone already has some kind of reputation. The real question is whether that reputation is intentional, accurate, and supported by real evidence. Credibility is built over time through consistency. It is not enough to claim that you are reliable, creative, strategic, or experienced; people need to see examples of your work, your decisions, your communication style, and the way you treat others. Self-promotion can be useful when it helps others understand what you do and what value you can offer. However, it becomes a problem when image becomes more important than substance. In my view, authentic personal branding is not about pretending to be impressive all the time. It is about communicating your strengths, values, and professional direction honestly, while continuing to develop the skills that make your reputation meaningful.",
+  listeningQuestions: [
+    { q: "What does the speaker say personal branding should not be?", options: ["A way to communicate value clearly", "A performance based on exaggeration", "A tool for professional visibility"], answer: "A performance based on exaggeration" },
+    { q: "Why does the speaker mention credibility?", options: ["To show that reputation depends on consistency, skills, and trust", "To argue that confidence is more important than ability", "To suggest that people should avoid showing their work"], answer: "To show that reputation depends on consistency, skills, and trust" },
+    { q: "What does the speaker recommend?", options: ["Copying other professionals' online identities", "Building visibility through honest communication and real evidence", "Promoting yourself as much as possible regardless of substance"], answer: "Building visibility through honest communication and real evidence" }
+  ],
+  speakingPrompt: "MISSION — Professional Brand Statement: You are introducing yourself at a professional networking event, or presenting a fictional professional you admire. Record a 2-minute brand statement including the professional area, one key strength, one value you want to communicate, one piece of evidence, and one way to build visibility without losing authenticity. Example: 'A strong professional identity is based on trust, so credibility is built through results: last year I led a project that... and I share what I learn so others can benefit too.'"
+},
+{
+  id: "c1-l8", level: "C1", number: 58, title: "Lifelong Learning in a Fast-Changing World", iconName: "BookOpen",
+  objective: "Discuss lifelong learning, adaptability, critical thinking, skill obsolescence, and self-directed learning in a rapidly changing world.",
+  warmupQuestions: [
+    "Why has lifelong learning become more important today?",
+    "What skills can become outdated quickly in modern careers?",
+    "Do you prefer structured learning or self-directed learning?",
+    "How can people stay motivated to keep learning after formal education?"
+  ],
+  vocabulary: [
+    { word: "lifelong learning", phonetics: "/ˈlaɪflɔːŋ ˈlɜːrnɪŋ/", meaning: "aprendizagem ao longo da vida; desenvolvimento contínuo de conhecimento e habilidades", example: "Lifelong learning is now a career requirement, not a personal hobby." },
+    { word: "skill obsolescence", phonetics: "/skɪl ˌɑːbsəˈlesəns/", meaning: "obsolescência de habilidades; uma habilidade perde utilidade com mudanças tecnológicas ou sociais", example: "Skill obsolescence can quietly turn twenty years of experience into a disadvantage." },
+    { word: "self-directed learning", phonetics: "/ˌself dəˈrektɪd ˈlɜːrnɪŋ/", meaning: "aprendizagem autodirigida; guiada pelos objetivos e escolhas do próprio aluno", example: "Self-directed learning works when learners set clear goals and seek feedback." },
+    { word: "adaptability", phonetics: "/əˌdæptəˈbɪləti/", meaning: "adaptabilidade; ajustar-se a novas condições, ferramentas ou expectativas", example: "Adaptability protects experienced professionals when their industry changes direction." },
+    { word: "critical thinking", phonetics: "/ˈkrɪtɪkəl ˈθɪŋkɪŋ/", meaning: "pensamento crítico; avaliar informações e fazer julgamentos fundamentados", example: "Critical thinking helps learners separate reliable knowledge from fashionable nonsense." },
+    { word: "learning curve", phonetics: "/ˈlɜːrnɪŋ kɜːrv/", meaning: "curva de aprendizagem; processo de melhorar gradualmente em algo novo", example: "The learning curve is steep at first, then progress suddenly accelerates." },
+    { word: "intellectual humility", phonetics: "/ˌɪntəˈlektʃuəl hjuːˈmɪləti/", meaning: "humildade intelectual; reconhecer limites do próprio conhecimento e seguir aberto a aprender", example: "Intellectual humility allows experts to say 'I don't know yet' without shame." },
+    { word: "feedback literacy", phonetics: "/ˈfiːdbæk ˈlɪtərəsi/", meaning: "capacidade de entender, avaliar e usar feedback de forma eficaz", example: "Feedback literacy turns criticism from a threat into useful information." }
+  ],
+  expressions: [
+    { phrase: "Lifelong learning matters because...", meaning: "A aprendizagem contínua importa porque...", example: "Lifelong learning matters because knowledge now expires faster than careers do." },
+    { phrase: "One skill that may become outdated is...", meaning: "Uma habilidade que pode se tornar obsoleta é...", example: "One skill that may become outdated is memorising information that AI retrieves instantly." },
+    { phrase: "Self-directed learning requires...", meaning: "A aprendizagem autodirigida exige...", example: "Self-directed learning requires discipline, curiosity, and honest self-assessment." },
+    { phrase: "A steep learning curve can...", meaning: "Uma curva de aprendizagem íngreme pode...", example: "A steep learning curve can discourage beginners unless they receive good feedback early." },
+    { phrase: "Intellectual humility helps people...", meaning: "A humildade intelectual ajuda as pessoas a...", example: "Intellectual humility helps people update their opinions instead of defending old mistakes." }
+  ],
+  listeningScript: "In the past, many people imagined education as a stage of life: you studied, graduated, found a career, and then applied what you had learned for many years. That model is becoming less realistic. Technology, industries, and social expectations are changing so quickly that knowledge can become outdated faster than people expect. This does not mean that experience has no value. Experience can provide judgment, perspective, and confidence; however, experience becomes less useful when it turns into resistance to new ideas. One challenge today is skill obsolescence. A tool, method, or professional routine that was valuable a few years ago may no longer be enough, and workers may need to reskill, update their knowledge, or rethink how they solve problems. Lifelong learning requires more than taking occasional courses. It involves curiosity, self-direction, feedback, and intellectual humility, which means recognising that you do not know everything and that your current knowledge may need to change. Feedback is also essential: it can reveal blind spots and help people improve faster, but only if they are willing to listen and apply it. In my view, the most valuable professionals are not necessarily those who already know the most. They are the ones who can keep learning, question assumptions, adapt to change, and remain open without losing depth or critical thinking. In a fast-changing world, the ability to learn may be the skill that protects all the others.",
+  listeningQuestions: [
+    { q: "What does the speaker say about learning today?", options: ["It mainly ends after school or university", "It has become a continuous process throughout life", "It is only necessary for people in technical careers"], answer: "It has become a continuous process throughout life" },
+    { q: "Why does the speaker mention intellectual humility?", options: ["To show that learning requires recognizing what we do not know", "To argue that confidence is unnecessary", "To suggest that experienced people do not need feedback"], answer: "To show that learning requires recognizing what we do not know" },
+    { q: "What does the speaker recommend?", options: ["Avoiding new tools until they become easy", "Developing learning habits, adaptability, and openness to feedback", "Focusing only on one skill for an entire career"], answer: "Developing learning habits, adaptability, and openness to feedback" }
+  ],
+  speakingPrompt: "MISSION — Lifelong Learning Roadmap: A colleague worries about becoming professionally irrelevant and asks you to design a learning roadmap for them. Record a 2-minute plan including one skill to develop, one reason it matters, one learning method, one source of feedback, and one habit to maintain progress. Example: 'Lifelong learning matters because your current software skills may become outdated, so self-directed learning requires a weekly routine: two focused sessions, plus feedback from a mentor who will tell you the truth...'"
+},
+{
+  id: "c1-l9", level: "C1", number: 59, title: "Feedback, Criticism and Emotional Intelligence", iconName: "Heart",
+  objective: "Discuss how people give and receive feedback, manage criticism, regulate emotions, and use emotional intelligence for growth.",
+  warmupQuestions: [
+    "Why do people often react defensively to feedback?",
+    "What is the difference between useful feedback and harmful criticism?",
+    "Do you find it easier to give feedback or receive it?",
+    "Can criticism be uncomfortable and still be valuable?"
+  ],
+  vocabulary: [
+    { word: "constructive feedback", phonetics: "/kənˈstrʌktɪv ˈfiːdbæk/", meaning: "feedback construtivo; específico, respeitoso e focado em melhoria", example: "Constructive feedback names the problem and suggests a concrete next step." },
+    { word: "destructive criticism", phonetics: "/dɪˈstrʌktɪv ˈkrɪtɪsɪzəm/", meaning: "crítica destrutiva; ataca a pessoa em vez de ajudá-la a melhorar", example: "Calling someone lazy is destructive criticism, not useful information." },
+    { word: "emotional intelligence", phonetics: "/ɪˈmoʊʃənəl ɪnˈtelɪdʒəns/", meaning: "inteligência emocional; entender, gerenciar e responder às emoções com eficácia", example: "Emotional intelligence helps leaders deliver hard truths without humiliating anyone." },
+    { word: "defensiveness", phonetics: "/dɪˈfensɪvnəs/", meaning: "postura defensiva; proteger-se em vez de ouvir abertamente", example: "Defensiveness often appears before we have even understood the criticism." },
+    { word: "self-awareness", phonetics: "/ˌself əˈwernəs/", meaning: "autoconsciência; perceber as próprias emoções, hábitos e reações", example: "Self-awareness lets you notice irritation before it becomes an argument." },
+    { word: "emotional regulation", phonetics: "/ɪˈmoʊʃənəl ˌreɡjəˈleɪʃən/", meaning: "regulação emocional; gerenciar reações emocionais antes de responder", example: "Emotional regulation is pausing to breathe instead of replying in anger." },
+    { word: "blind spot", phonetics: "/blaɪnd spɑːt/", meaning: "ponto cego; algo sobre você que os outros percebem, mas você não vê facilmente", example: "Her blind spot was interrupting people whenever she felt enthusiastic." },
+    { word: "growth mindset", phonetics: "/ɡroʊθ ˈmaɪndset/", meaning: "mentalidade de crescimento; acreditar que habilidades melhoram com esforço e feedback", example: "A growth mindset treats a failed presentation as data, not as a verdict." }
+  ],
+  expressions: [
+    { phrase: "Constructive feedback should...", meaning: "O feedback construtivo deveria...", example: "Constructive feedback should describe behaviour, not attack personality." },
+    { phrase: "People become defensive when...", meaning: "As pessoas ficam defensivas quando...", example: "People become defensive when criticism feels like a judgment of their worth." },
+    { phrase: "One blind spot might be...", meaning: "Um ponto cego pode ser...", example: "One blind spot might be assuming silence in a meeting means agreement." },
+    { phrase: "Emotional intelligence helps people...", meaning: "A inteligência emocional ajuda as pessoas a...", example: "Emotional intelligence helps people pause before reacting and choose a mature response." },
+    { phrase: "Criticism becomes harmful when...", meaning: "A crítica se torna prejudicial quando...", example: "Criticism becomes harmful when it is vague, public, and offers no path forward." }
+  ],
+  listeningScript: "Feedback is one of the most important tools for growth, but it is also one of the most difficult things to receive well. Part of the difficulty is that feedback often challenges the way we see ourselves. If someone tells us that our presentation was unclear, our communication was too direct, or our work needs more structure, we may hear more than the actual message; we may hear, 'I am not good enough.' That is where defensiveness begins. Instead of listening, people may explain, justify, interrupt, or reject the comment immediately. This reaction is understandable, but it can prevent learning. Of course, not all criticism is useful. Constructive feedback is specific, respectful, and focused on behaviour or improvement, whereas destructive criticism attacks the person, uses vague judgment, or offers no path forward. Emotional intelligence matters because it helps people pause before reacting: a person with emotional awareness can notice discomfort without letting it control the entire conversation. A useful response is to ask: What part of this feedback is accurate? What can I learn from it? Is there a specific action I can take? Sometimes feedback reveals blind spots, patterns we do not notice in ourselves but that affect other people, and although this can be uncomfortable, it can also be extremely valuable. Receiving feedback well does not mean agreeing with everything; it means listening carefully, asking questions, separating your self-worth from your performance, and deciding what to improve.",
+  listeningQuestions: [
+    { q: "What does the speaker say about feedback?", options: ["It is only useful when it is positive", "It can feel uncomfortable because it challenges self-image", "It should always be ignored if it feels personal"], answer: "It can feel uncomfortable because it challenges self-image" },
+    { q: "Why does the speaker mention emotional regulation?", options: ["To show that people should suppress all emotions", "To explain how people can pause before reacting defensively", "To argue that emotions make feedback impossible"], answer: "To explain how people can pause before reacting defensively" },
+    { q: "What does the speaker recommend?", options: ["Rejecting criticism that feels uncomfortable", "Asking questions, looking for useful information, and responding calmly", "Agreeing with all feedback without thinking"], answer: "Asking questions, looking for useful information, and responding calmly" }
+  ],
+  speakingPrompt: "MISSION — Feedback Conversation Strategy: You must handle a difficult feedback conversation at work — either giving criticism to a colleague or receiving it from your manager. Record a 2-minute strategy describing the situation, the emotional challenge, one constructive phrase you will use, one question you will ask, and one action you will take after the conversation. Example: 'People become defensive when they feel attacked, so I will start with a specific observation: constructive feedback should focus on behaviour, and I will ask, what would help you most next time?'"
+},
+{
+  id: "c1-l10", level: "C1", number: 60, title: "Career Reinvention and the Fear of Starting Over", iconName: "Plane",
+  objective: "Discuss career reinvention, professional identity, risk, purpose, stability, and the emotional challenge of starting over.",
+  warmupQuestions: [
+    "Why do some people feel the need to reinvent their careers?",
+    "What makes starting over professionally so intimidating?",
+    "Is career stability still realistic in today's job market?",
+    "Would you rather stay in a safe career or take a risk for more purpose?"
+  ],
+  vocabulary: [
+    { word: "career reinvention", phonetics: "/kəˈrɪr ˌriːɪnˈvenʃən/", meaning: "reinvenção de carreira; mudar ou redefinir trajetória, identidade ou objetivos profissionais", example: "Career reinvention at forty-five felt terrifying, but staying felt worse." },
+    { word: "starting over", phonetics: "/ˈstɑːrtɪŋ ˈoʊvər/", meaning: "começar de novo, em nova área, muitas vezes com menos certeza ou status", example: "Starting over does not erase experience; it redirects it." },
+    { word: "transferable skills", phonetics: "/trænsˈfɜːrəbəl skɪlz/", meaning: "habilidades transferíveis; aplicáveis a diferentes funções, setores ou contextos", example: "Teaching gave her transferable skills in communication, patience, and planning." },
+    { word: "professional identity", phonetics: "/prəˈfeʃənəl aɪˈdentəti/", meaning: "identidade profissional; como alguém se vê e se apresenta em relação ao trabalho", example: "Leaving law meant grieving a professional identity she had built for decades." },
+    { word: "stability", phonetics: "/stəˈbɪləti/", meaning: "estabilidade; segurança e previsibilidade no trabalho ou na vida", example: "Stability matters more once you have children and a mortgage." },
+    { word: "purpose", phonetics: "/ˈpɜːrpəs/", meaning: "propósito; razão mais profunda por trás das escolhas ou do trabalho", example: "Purpose cannot pay the bills alone, but its absence has a cost too." },
+    { word: "opportunity cost", phonetics: "/ˌɑːpərˈtuːnəti kɔːst/", meaning: "custo de oportunidade; o que se abre mão ao escolher um caminho em vez de outro", example: "The opportunity cost of the safe job was ten more years of quiet frustration." },
+    { word: "resilience", phonetics: "/rɪˈzɪliəns/", meaning: "resiliência; recuperar-se, adaptar-se e continuar após contratempos ou incerteza", example: "Resilience grows when setbacks are treated as information, not identity." }
+  ],
+  expressions: [
+    { phrase: "Career reinvention often requires...", meaning: "A reinvenção de carreira geralmente exige...", example: "Career reinvention often requires accepting a temporary loss of status." },
+    { phrase: "The fear of starting over comes from...", meaning: "O medo de começar de novo vem de...", example: "The fear of starting over comes from imagining that previous years were wasted." },
+    { phrase: "A transferable skill could be...", meaning: "Uma habilidade transferível poderia ser...", example: "A transferable skill could be leading a team through a difficult change." },
+    { phrase: "The opportunity cost is...", meaning: "O custo de oportunidade é...", example: "The opportunity cost is the promotion you would probably receive next year." },
+    { phrase: "A meaningful career should...", meaning: "Uma carreira significativa deveria...", example: "A meaningful career should respect both your values and your financial reality." }
+  ],
+  listeningScript: "Career reinvention is not always about failure. Sometimes it happens because a person's values, goals, or circumstances have changed. From the outside, a career may look successful: someone may have a stable position, professional experience, and a clear identity in their field. But internally, they may feel disconnected from the work they are doing or from the future they are building. Starting over can feel frightening because work is not only a source of income; it is also connected to identity, status, routine, confidence, and how other people see us. One fear is the idea of losing progress, as people ask themselves, 'Did I waste years building this career?' or 'Will I have to begin from zero?' But starting over does not necessarily mean starting from zero. Many skills are transferable: communication, problem-solving, leadership, organisation, creativity, and emotional intelligence can be valuable across very different careers. At the same time, career reinvention should not be romanticised, because a major transition may involve financial risk, uncertainty, extra training, and temporary discomfort. That is why planning matters. Before changing paths, people can research the new field, speak to professionals, test small projects, identify transferable skills, and understand the opportunity cost. In my view, meaningful career change requires both courage and realism: courage helps people question a path that no longer fits, while realism helps them prepare for the consequences of choosing something new.",
+  listeningQuestions: [
+    { q: "What does the speaker say about career reinvention?", options: ["It is always a sign that someone failed in their previous career", "It can be a response to changing values, goals, or circumstances", "It should only happen when someone has no other option"], answer: "It can be a response to changing values, goals, or circumstances" },
+    { q: "Why does the speaker mention transferable skills?", options: ["To show that people may carry valuable experience into a new path", "To argue that previous experience becomes useless after a career change", "To suggest that career changes require no preparation"], answer: "To show that people may carry valuable experience into a new path" },
+    { q: "What is the speaker's main message?", options: ["Starting over means losing everything you built before", "Career reinvention is possible when people combine courage with planning", "Stability should always be chosen over purpose"], answer: "Career reinvention is possible when people combine courage with planning" }
+  ],
+  speakingPrompt: "MISSION — Career Reinvention Plan: A friend is considering a major professional change and asks for your advice. Record a 2-minute realistic plan including the career they want to leave, the new direction they are considering, two transferable skills, one risk to prepare for, and one first step to test the transition before quitting. Example: 'Career reinvention often requires patience, so do not resign yet: a transferable skill could be your project management, and the opportunity cost is smaller if you test the new field with one small project first...'"
+}
 ];
 
 // filter(Boolean): stray double commas create undefined holes in the
