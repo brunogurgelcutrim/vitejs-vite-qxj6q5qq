@@ -63,9 +63,15 @@ export const buildFallbackPersonalQuestions = (answers, lesson, studentName = ""
   const e = (i, fb) => exprs[i % Math.max(exprs.length, 1)] || fb;
   const topic = lesson.title || "this lesson";
 
-  const obj = lesson.objective || topic;
+  // Objective without the "MISSION:"/"FINAL MISSION:" label and truncated
+  // at a word boundary — questions must never dump the whole objective.
+  const objRaw = String(lesson.objective || topic)
+    .replace(/^\s*(final\s+)?mission\s*:\s*/i, "").trim();
+  const obj = objRaw.length > 110
+    ? `${objRaw.slice(0, 110).replace(/\s+\S*$/, "")}…`
+    : objRaw;
   return [
-    `In "${topic}" you learned to ${obj.charAt(0).toLowerCase() + obj.slice(1)} Start now: introduce yourself and your city (${name}).`,
+    `In "${topic}" you practiced this: ${obj} Start now: introduce yourself and your city (${name}).`,
     `Use "${v(0, "today's new word")}" from this lesson to talk about ${job}. What do you do there every day?`,
     `Using "${v(3, "today's word")}" from "${topic}", tell me about ${liveWith}. How would you introduce them to a new friend?`,
     `Use the expression "${e(0, "in my opinion")}" to talk about ${pets}. What is a funny thing that happened?`,
@@ -84,7 +90,7 @@ export const buildFallbackPersonalQuestions = (answers, lesson, studentName = ""
     `What was the hardest part of "${topic}" for you? Give an example from your life at ${job}.`,
     `Use "${e(0, "in my opinion")}" to describe your city or neighborhood. What do you love there?`,
     `Plan next weekend around ${hobby} or ${food}, using "${v(6, "today's word")}" from "${topic}". What will you do?`,
-    `Final challenge: teach me "${topic}" (${obj}) using your own life as the example.`
+    `Final challenge: teach me "${topic}" using your own life as the example. What can you do now that you could not do before?`
   ];
 };
 
@@ -136,12 +142,29 @@ Return ONLY valid JSON: {"questions": ["...", ...]} with exactly 20 strings.`;
         ...(lesson.expressions || []).map((x) => String(x.phrase || "").toLowerCase().replace(/'/g, "").replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim()),
         String(lesson.title || "").toLowerCase().replace(/[^a-z ]/g, " ").trim()
       ].filter((a) => a.length >= 3);
-      const locked = qs.slice(0, 20).map((question, i) => {
+      const normQ = (t) => String(t || "").toLowerCase().replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+      const isLocked = (question) => {
         const low = question.toLowerCase().replace(/'/g, "").replace(/[^a-z ]/g, " ").replace(/\s+/g, " ");
-        return anchors.some((a) => low.includes(a)) ? question : fallback[i];
+        return anchors.some((a) => low.includes(a));
+      };
+      // Lesson-lock + dedupe apply on EVERY path, including a partial
+      // 10-19 answer: off-lesson or repeated questions are dropped and
+      // the set is completed with fallback questions not already used.
+      const seen = new Set();
+      const kept = [];
+      qs.forEach((question) => {
+        const key = normQ(question);
+        if (!key || seen.has(key) || !isLocked(question)) return;
+        seen.add(key);
+        kept.push(question);
       });
-      if (qs.length >= 20) return { questions: locked, source: "gemini" };
-      if (qs.length >= 10) return { questions: [...qs, ...fallback].slice(0, 20), source: "gemini+fallback" };
+      if (kept.length >= 20) return { questions: kept.slice(0, 20), source: "gemini" };
+      if (qs.length >= 10 && kept.length >= 5) {
+        const fill = fallback.filter((f) => !seen.has(normQ(f)));
+        const questions = [...kept, ...fill].slice(0, 20);
+        if (questions.length === 20)
+          return { questions, source: kept.length === qs.length && kept.length >= 20 ? "gemini" : "gemini+fallback" };
+      }
     } catch (err) {
       // try next model, then fallback
     }

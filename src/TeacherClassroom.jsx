@@ -75,9 +75,15 @@ function StudentAnswer({ sub, emptyText, reply }) {
         <div className="pt-2 border-t border-amber-200 space-y-2">
           <p className="text-[11px] font-black text-[#0E234B]">👨‍🏫 Responder ao aluno aqui mesmo:</p>
           <div className="flex flex-wrap gap-2">
-            <button type="button" onClick={() => reply.onQuickVerdict(sub.id, "👏 Mandou bem! Great job!")}
+            <button type="button" onClick={() => {
+                const tip = (reply.replyingSubId === sub.id ? reply.noteText : "").trim();
+                reply.onQuickVerdict(sub.id, tip ? `👏 Mandou bem! Great job! ${tip}` : "👏 Mandou bem! Great job!");
+              }}
               className="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-extrabold hover:bg-emerald-700">👏 Mandou bem</button>
-            <button type="button" onClick={() => reply.onQuickVerdict(sub.id, "💪 Quase lá! Ouve a correção e tenta de novo.")}
+            <button type="button" onClick={() => {
+                const tip = (reply.replyingSubId === sub.id ? reply.noteText : "").trim();
+                reply.onQuickVerdict(sub.id, tip ? `💪 Quase lá! ${tip}` : "💪 Quase lá! Ouve a correção e tenta de novo.");
+              }}
               className="px-3 py-1.5 rounded-xl bg-amber-500 text-white text-xs font-extrabold hover:bg-amber-600">💪 Quase lá</button>
           </div>
           <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
@@ -145,6 +151,19 @@ export default function TeacherClassroom({
   // LIVE FOLLOW: mirror follows the student's screen (lesson + part 1-6)
   // as they move, in seconds, no reload. Bruno can pause to browse freely.
   const presence = student?.livePresence;
+  const [nowTick, setNowTick] = useState(Date.now());
+  useEffect(() => {
+    const t = setInterval(() => setNowTick(Date.now()), 5000);
+    return () => clearInterval(t);
+  }, []);
+  const presenceAgeMs = presence?.at ? nowTick - new Date(presence.at).getTime() : Infinity;
+  const presenceLive = presenceAgeMs < 30000;
+  const STUDIO_LABELS = { recorder: "Recorder", roleplay: "Role-Play", speed: "Speed Challenge", shadowing: "Shadowing Lab", fixit: "Daily Review" };
+  const presenceWhere = presence?.part
+    ? `parte ${TABS.find((t) => t.id === presence.part)?.label || presence.part}` +
+      (presence.part === "speaking" && presence.studioMode
+        ? ` · ${STUDIO_LABELS[presence.studioMode] || presence.studioMode}` : "")
+    : "";
   useEffect(() => {
     if (!followStudent || !presence?.lessonId) return;
     if (lessons.some((l) => l.id === presence.lessonId)) {
@@ -306,7 +325,9 @@ export default function TeacherClassroom({
         <div className="flex flex-wrap items-center justify-center gap-2">
           <span className="text-xs font-black uppercase tracking-widest text-[#0E234B]">
             📱 Tela do aluno — {student.name} está vendo isto
-            {presence?.part && <span className="normal-case tracking-normal text-emerald-700"> · ao vivo na parte {TABS.find((t) => t.id === presence.part)?.label || presence.part}</span>}
+            {presence?.part && (presenceLive
+              ? <span className="normal-case tracking-normal text-emerald-700"> · 🟢 ao vivo na {presenceWhere}</span>
+              : <span className="normal-case tracking-normal text-slate-500"> · última vez na {presenceWhere}{presence.at ? ` · ${new Date(presence.at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}` : ""}</span>)}
           </span>
           <button type="button" onClick={() => setFollowStudent((v) => !v)}
             className={`px-3 py-1.5 rounded-xl text-[11px] font-extrabold ${followStudent ? "bg-emerald-600 text-white" : "bg-slate-200 text-slate-700"}`}>

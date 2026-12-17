@@ -251,6 +251,26 @@ const clean = (v, fb) => {
   return s ? (s.length > 80 ? `${s.slice(0, 80)}…` : s) : fb;
 };
 
+// A shadowable sentence: a statement (never a question/instruction),
+// 6-16 words, unique in the set. Anything else is rejected — a whole
+// listening script or a 3-word fragment is not a shadowing sentence.
+export const isValidShadowSentence = (t) => {
+  const text = String(t || "").trim();
+  if (!text || text.includes("?")) return false;
+  if (/^(say|repeat|listen|try|use|create|imagine|tell me|describe|ask|answer)\b/i.test(text)) return false;
+  const words = text.split(/\s+/).filter(Boolean).length;
+  return words >= 6 && words <= 16;
+};
+const dedupeShadow = (list) => {
+  const seen = new Set();
+  return (list || []).filter((t) => {
+    const key = norm(t);
+    if (!isValidShadowSentence(t) || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+};
+
 export const buildFallbackShadowSentences = (answers, lesson, studentName = "") => {
   const a = answers || {};
   const name = clean(a.nameCity, studentName || "I");
@@ -269,15 +289,22 @@ export const buildFallbackShadowSentences = (answers, lesson, studentName = "") 
     `In my free time, ${hobby} makes me feel relaxed and happy.`,
     `One day, I want to travel to ${dream} and speak English with confidence.`
   ];
-  const out = [];
-  const seen = new Set();
-  [...examples, lesson.listeningScript, ...personal].forEach((s) => {
-    const t = String(s || "").trim();
-    if (t && !seen.has(norm(t)) && out.length < 8) { seen.add(norm(t)); out.push(t); }
-  });
-  let i = 0;
-  while (out.length < 8) out.push(personal[i++ % personal.length]);
-  return out.slice(0, 8);
+  // Split the listening script into single sentences — never shadow the
+  // whole passage as one "sentence".
+  const scriptSentences = String(lesson.listeningScript || "")
+    .split(/(?<=[.!])\s+/).map((x) => x.trim()).filter(Boolean);
+  const generic = [
+    "I practice English a little bit every single day.",
+    "Speaking slowly and clearly is better than speaking fast.",
+    "I feel more confident when I practice out loud.",
+    "Small steps every day make a very big difference.",
+    "I am learning to think in English more naturally.",
+    "My teacher helps me speak with rhythm and confidence.",
+    "I listen first, and then I repeat with the voice.",
+    "Every sentence I say makes the next one easier."
+  ];
+  const out = dedupeShadow([...examples, ...scriptSentences, ...personal, ...generic]).slice(0, 8);
+  return out;
 };
 
 export const generateShadowSentences = async ({ generate, answers, lesson, studentName }) => {
@@ -306,9 +333,12 @@ Return ONLY valid JSON: {"sentences": ["...", ...]} with exactly 8 strings.`;
       if (!res.ok) continue;
       const data = await res.json();
       const parsed = JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}");
-      const ss = (parsed.sentences || []).map((s) => String(s || "").trim()).filter(Boolean);
+      const ss = dedupeShadow((parsed.sentences || []).map((x) => String(x || "").trim()));
       if (ss.length >= 8) return { sentences: ss.slice(0, 8), source: "gemini" };
-      if (ss.length >= 4) return { sentences: [...ss, ...fallback].slice(0, 8), source: "gemini+fallback" };
+      if (ss.length >= 4) {
+        const fill = fallback.filter((f) => !ss.some((x) => norm(x) === norm(f)));
+        return { sentences: [...ss, ...fill].slice(0, 8), source: "gemini+fallback" };
+      }
     } catch (e) { /* next model, then fallback */ }
   }
   return { sentences: fallback, source: "fallback" };

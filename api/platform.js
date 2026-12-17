@@ -151,7 +151,7 @@ async function listStudents() {
   const data = await res.json();
   return (data.documents || []).map((doc) => {
     const parsed = fromFsDoc(doc);
-    return { ...parsed, id: parsed.id || doc.name.split("/").pop() };
+    return { ...parsed, id: parsed.id || doc.name.split("/").pop(), _updateTime: doc.updateTime || null };
   });
 }
 const publicStudent = (s) => {
@@ -273,20 +273,123 @@ module.exports = async (req, res) => {
 
     if (action === "save") {
       if (!auth.sid) return res.status(403).json({ error: "student-only" });
-      const fields = body.fields || {};
-      // A student can never change identity/credential fields.
-      delete fields.pin;
-      delete fields.teacherNotes;
-      delete fields.id;
-      delete fields.name;
-      const keys = Object.keys(fields);
+      // WHITELIST: a student save may only write their own learning
+      // progress. Identity, credentials, level, lesson locks/homework and
+      // teacher notes are teacher-only (direct Firestore) and are dropped
+      // here — a student can never auto-unlock a lesson or edit identity.
+      const STUDENT_WRITABLE = new Set([
+        "submissions", "activityLog", "mistakeBank", "reviewItems", "chunkSeedV1",
+        "xp", "weeklyXp", "weekKey", "streak", "streakFreezes", "lastPracticeDay",
+        "bestStreak", "lastActivityAt", "dailyGoalDay", "dailyGoalCount",
+        "completedLessons", "lessonGrades", "activeLessonId", "livePresence",
+        "profileAnswers", "profileUpdatedAt", "personalQuestions",
+        "shadowSentences", "pushSubscription",
+      ]);
+      const raw = body.fields || {};
+      const fields = {};
+      Object.keys(raw).forEach((k) => { if (STUDENT_WRITABLE.has(k)) fields[k] = raw[k]; });
+
+      // Current doc: needed for value guards + the updateTime precondition.
+      const curRes = await fsFetch(`/tb_students/${encodeURIComponent(auth.sid)}`);
+      if (!curRes.ok) return res.status(404).json({ error: "not-found" });
+      const curDoc = await curRes.json();
+      const cur = fromFsDoc(curDoc);
+      if (body.expectedUpdateTime && curDoc.updateTime &&
+          body.expectedUpdateTime !== curDoc.updateTime)
+        return res.status(409).json({ error: "conflict" });
+
+      const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : null);
+      // XP: client awards are small (<= ~50/save). Cap growth per save and
+      // never let a student save lower XP (teacher edits go direct).
+      if ("xp" in fields) {
+        const curXp = num(cur.xp) || 0;
+        const want = num(fields.xp);
+        fields.xp = want === null ? curXp : Math.max(curXp, Math.min(want, curXp + 200));
+      }
+      if ("weeklyXp" in fields) {
+        const sameWeek = fields.weekKey === undefined || fields.weekKey === cur.weekKey;
+        const curW = num(cur.weeklyXp) || 0;
+        const want = num(fields.weeklyXp);
+        fields.weeklyXp = want === null ? curW
+          : sameWeek ? Math.max(curW, Math.min(want, curW + 200))
+          : Math.max(0, Math.min(want, 200));
+      }
+      if ("streak" in fields) {
+        const curS = num(cur.streak) || 0;
+        const want = num(fields.streak);
+        fields.streak = want === null ? curS : Math.max(0, Math.min(want, curS + 1));
+      }
+      if ("bestStreak" in fields) {
+        const curB = num(cur.bestStreak) || 0;
+        const want = num(fields.bestStreak);
+        fields.bestStreak = want === null ? curB : Math.max(curB, Math.min(want, curB + 1));
+      }
+      if ("streakFreezes" in fields) {
+        const want = num(fields.streakFreezes);
+        fields.streakFreezes = want === null ? (num(cur.streakFreezes) || 0) : Math.max(0, Math.min(want, 2));
+      }
+      if ("dailyGoalCount" in fields) {
+        const want = num(fields.dailyGoalCount);
+        fields.dailyGoalCount = want === null ? 0 : Math.max(0, Math.min(want, 50));
+      }
+      if ("lessonGrades" in fields && fields.lessonGrades && typeof fields.lessonGrades === "object") {
+        const grades = {};
+        Object.entries(fields.lessonGrades).forEach(([k, v]) => {
+          const g = num(v);
+          if (g !== null) grades[k] = Math.max(0, Math.min(100, g));
+        });
+        fields.lessonGrades = grades;
+      }
+      // Completed lessons only ever grow from a student save.
+      if ("completedLessons" in fields && Array.isArray(fields.completedLessons)) {
+        fields.completedLessons = Array.from(new Set([
+          ...(Array.isArray(cur.completedLessons) ? cur.completedLessons : []),
+          ...fields.completedLessons.filter((x) => typeof x === "string"),
+        ]));
+      }
+      // Teacher feedback is Bruno's: a student save may only flip
+      // seenByStudent on feedback that already exists; it can never
+      // create, edit or delete teacherFeedback, and AI scores are clamped.
+      const guardItems = (incoming, current) => {
+        if (!Array.isArray(incoming)) return undefined;
+        const curById = Object.fromEntries(
+          (Array.isArray(current) ? current : []).filter((x) => x && x.id).map((x) => [x.id, x]));
+        return incoming.filter((x) => x && typeof x === "object").map((item) => {
+          const out = { ...item };
+          const before = curById[item.id];
+          if (before && before.teacherFeedback) {
+            out.teacherFeedback = {
+              ...before.teacherFeedback,
+              seenByStudent: out.teacherFeedback && out.teacherFeedback.seenByStudent === true
+                ? true : before.teacherFeedback.seenByStudent,
+            };
+          } else {
+            delete out.teacherFeedback;
+          }
+          if (out.aiEvaluation && typeof out.aiEvaluation === "object") {
+            const sc = num(out.aiEvaluation.score);
+            out.aiEvaluation = { ...out.aiEvaluation, score: sc === null ? 0 : Math.max(0, Math.min(100, Math.round(sc))) };
+          }
+          return out;
+        });
+      };
+      if ("submissions" in fields) fields.submissions = guardItems(fields.submissions, cur.submissions);
+      if ("activityLog" in fields) fields.activityLog = guardItems(fields.activityLog, cur.activityLog);
+      ["submissions", "activityLog", "mistakeBank", "reviewItems"].forEach((k) => {
+        if (k in fields && !Array.isArray(fields[k])) delete fields[k];
+      });
+
+      const keys = Object.keys(fields).filter((k) => fields[k] !== undefined);
       if (keys.length === 0) return res.status(200).json({ ok: true });
       const mask = keys.map((k) => `updateMask.fieldPaths=${encodeURIComponent(k)}`).join("&");
-      const r = await fsFetch(`/tb_students/${encodeURIComponent(auth.sid)}?${mask}`, {
+      const pre = body.expectedUpdateTime
+        ? `&currentDocument.updateTime=${encodeURIComponent(body.expectedUpdateTime)}` : "";
+      const r = await fsFetch(`/tb_students/${encodeURIComponent(auth.sid)}?${mask}${pre}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(toFsFields(fields)),
       });
+      if (r.status === 412 || r.status === 409) return res.status(409).json({ error: "conflict" });
       if (!r.ok) return res.status(502).json({ error: `save ${r.status}` });
       return res.status(200).json({ ok: true });
     }
@@ -294,6 +397,8 @@ module.exports = async (req, res) => {
     if (action === "audio-get" || action === "audio-put") {
       const ownerId = auth.sid || body.studentId;
       if (!ownerId || !body.audioId) return res.status(400).json({ error: "audio params" });
+      if (action === "audio-put" && auth.sid && /-teacher$/.test(String(body.audioId)))
+        return res.status(403).json({ error: "teacher-audio-only" });
       const path = `/tb_students/${encodeURIComponent(ownerId)}/audios/${encodeURIComponent(body.audioId)}`;
       if (action === "audio-get") {
         const r = await fsFetch(path);

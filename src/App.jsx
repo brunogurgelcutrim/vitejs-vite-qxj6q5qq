@@ -114,7 +114,6 @@ const LESSON_ICON_MAP = {
   Stethoscope: "🦷",
   Building2: "🏙️",
   Gift: "🎁",
-  Plane: "✈️",
   Wallet: "👛",
   GraduationCap: "🎓",
   Volume2: "🔊",
@@ -139,7 +138,14 @@ const LESSON_ICON_MAP = {
   GitFork: "🔀",
   BookOpen: "📖",
   HeartHandshake: "🤝",
-  Trophy: "🏆"
+  Trophy: "🏆",
+  Award: "🏅",
+  Calendar: "📅",
+  MapPin: "📍",
+  Mic: "🎙️",
+  RotateCcw: "↩️",
+  Star: "⭐",
+  Users: "👥"
 };
 
 
@@ -861,18 +867,15 @@ const fetchGeminiTtsUrl = async (text, voiceName = "Aoede", onProgress = null) =
 };
 
 
-const evaluateStudentAudioWithGemini = async (audioBlob, promptQuestion, level = "A1", mode = "answer", lessonContext = null) => {
+const clampScore = (v) => { const n = Number(v); return Number.isFinite(n) ? Math.max(0, Math.min(100, Math.round(n))) : null; };
+const graderError = () => ({
+  error: true, score: null, transcript: "", focusCorrections: [], correctedSentence: "",
+  whatWentWell: "",
+  feedback: "The AI grader could not evaluate this recording right now — no score was invented. Please tap Submit again to re-grade the same recording."
+});
+const evaluateStudentAudioWithGemini = async (audioBlob, promptQuestion, level = "A1", mode = "answer", lessonContext = null, referenceText = null) => {
   const key = resolveGeminiApiKey();
-  if (!key) {
-    return {
-      score: 85,
-      transcript: "Spoken response recorded.",
-      whatWentWell: "You spoke clearly and completed the speaking prompt with confidence!",
-      feedback:
-        "To make your answer even stronger, try adding one extra detail using 'because' or 'for example', and connect your ideas smoothly. Add your Gemini API key in Teacher Admin Settings for personalized word-by-word AI coaching.",
-      correctedSentence: "I really enjoy practicing English every day because it helps me communicate with confidence."
-    };
-  }
+  if (!key) return graderError();
   try {
     const wavBlob = await convertAudioBlobToUniversalWav(audioBlob);
     const base64Audio = await blobToBase64(wavBlob);
@@ -882,20 +885,35 @@ const evaluateStudentAudioWithGemini = async (audioBlob, promptQuestion, level =
       : "";
     const systemPrompt = mode === "shadow"
       ? `The ${level} student is SHADOWING this exact sentence: "${promptQuestion}". Grade how accurately and naturally they repeated it: exact words, rhythm, linking, intonation, fluency.
+CALIBRATION: a correct, natural repetition of the target sentence scores 90-100 (a light accent alone never drops it below 90). NEVER invent a correction for a correct repetition: feedback then praises the rhythm/melody, focusCorrections is empty, and correctedSentence is the target sentence exactly.
 Return ONLY JSON:
 - "score": 0-100 (word accuracy + rhythm/intonation match)
 - "transcript": exact words spoken
 - "whatWentWell": 1 short encouraging sentence about their rhythm/pronunciation
-- "feedback": 1-2 short sentences: the main rhythm/pronunciation fix and how to copy the native melody
+- "feedback": 1-2 short sentences: praise if correct; otherwise the main rhythm/pronunciation fix and how to copy the native melody
+- "focusCorrections": array of AT MOST 2 short corrections for REAL differences from the target; empty array if the repetition was correct
 - "correctedSentence": the target sentence again, exactly`
       : mode === "review"
       ? `The ${level} student is REVIEWING a past correction. Exercise: "${promptQuestion}". Grade whether they used the corrected pattern correctly and naturally in their own speech.
+CALIBRATION: using the target pattern/expression correctly and naturally scores 90-100, even in a short sentence and even if their sentence differs from any example. NEVER invent a correction for a correct execution: feedback then praises it, focusCorrections is empty, and correctedSentence echoes their own sentence (tiny polish at most).
 Return ONLY JSON:
 - "score": 0-100 (pattern used correctly + clarity/grammar)
 - "transcript": exact words spoken
 - "whatWentWell": 1 short encouraging sentence, specific
-- "feedback": 1-2 short sentences: whether the pattern landed, and the main fix if not
-- "correctedSentence": natural improved version of their sentence`
+- "feedback": 1-2 short sentences: praise if the pattern landed; otherwise the main fix
+- "focusCorrections": array of AT MOST 2 short corrections for REAL errors; empty array if already correct
+- "correctedSentence": natural version of THEIR OWN sentence, same meaning`
+      : mode === "retell"
+      ? `The ${level} student listened to a passage and was asked: "${promptQuestion}". Judge FIDELITY to the passage below: a faithful summary in their own words (main idea + key details, paraphrasing is great) OR an accurate reading aloud of the passage both count as correct execution and score 90-100. Do not require every detail, exact wording, or lesson vocabulary. Lower the score only for invented/contradicting facts, missing the main idea, or English errors that block meaning. NEVER invent a correction for a faithful retell.
+PASSAGE THE STUDENT HEARD (reference only — grade against this):
+"""${String(referenceText || "").slice(0, 4000)}"""
+Return ONLY JSON:
+- "score": 0-100 (fidelity to the passage + clarity/grammar)
+- "transcript": exact words spoken
+- "whatWentWell": 1 short encouraging sentence, specific
+- "feedback": 1-2 short sentences: praise a faithful retell; if they drifted from the passage, say plainly which part did not match what they heard
+- "focusCorrections": array of AT MOST 2 short corrections for REAL errors; empty array if faithful and natural
+- "correctedSentence": a natural version of THEIR OWN retell (same content), or their sentence as-is if already natural`
       : `Grade this ${level} student's spoken English answer to this EXACT question/prompt: "${promptQuestion}".${lessonLine}
 QUESTION LOCK — the single most important rule:
 - Judge ONLY whether the student answered THIS exact question, and how correct, clear and natural their English was in THAT answer.
@@ -903,7 +921,7 @@ QUESTION LOCK — the single most important rule:
 - A correct, natural answer to the question scores 90-100, even if it is short ("Yes, I do.") and even if it uses none of the lesson vocabulary.
 - Calibration example: question "Do you like coffee shops?" + answer "I love coffee shops. I think they're great." = CORRECT, score 95-100, NO correction. It is WRONG to correct it into "I'd like a coffee, please. How much is it?" — that answers a different question the student was never asked.
 - Correct ONLY real English errors or intelligibility problems inside the answer the student actually gave. Never invent a correction for a correct answer.
-- Only if the answer truly does not address the question at all may relevance lower the score — and then feedback must point back to THIS question, not to the lesson mission.
+- Only if the answer truly does not address the question at all may relevance lower the score — and then feedback MUST include a plain sentence saying their answer did not answer the question that was asked (quote that question) and invite them to answer that exact question; never point them to the lesson mission instead.
 Return ONLY JSON:
 - "score": 0-100 (answered THIS question + clarity, grammar, naturalness of the answer given)
 - "transcript": exact words spoken
@@ -944,8 +962,10 @@ Return ONLY JSON:
       const data = await res.json();
       const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}";
       const parsed = JSON.parse(rawText);
+      const score = clampScore(parsed.score);
+      if (score === null) continue; // unusable grade: try next model, never invent one
       return {
-        score: Number(parsed.score) || 86,
+        score,
         transcript: parsed.transcript || "Spoken response captured.",
         whatWentWell:
           parsed.whatWentWell || "Great effort speaking clearly and expressing your idea!",
@@ -959,26 +979,13 @@ Return ONLY JSON:
     }
     throw new Error("All Gemini evaluation models unavailable");
   } catch (e) {
-    return {
-      score: 86,
-      transcript: "Spoken response captured.",
-      whatWentWell: "Nice job speaking out loud and completing the challenge!",
-      feedback:
-        "To make your sentence even stronger, expand your answer with one specific example and practice speaking at a steady, relaxed rhythm.",
-      correctedSentence: ""
-    };
+    return graderError();
   }
 };
 
 const evaluateWrittenDraftWithGemini = async (draftText, promptQuestion, level = "A1", lessonContext = null) => {
   const key = resolveGeminiApiKey();
-  if (!key) {
-    return {
-      score: 88,
-      feedback: "Nice draft! Read it out loud once, then head to the Speaking Studio to record it.",
-      upgradedVersion: draftText
-    };
-  }
+  if (!key) return { error: true, score: null, feedback: "The AI coach is unavailable right now — no score was invented. Please tap Check Draft again.", upgradedVersion: draftText };
   try {
     const prompt = `You are Teacher Bruno, a supportive English coach for a ${level} student. The student wrote a draft response to this EXACT question/prompt: "${promptQuestion}".${lessonContext ? `\nLESSON BACKGROUND (context only, never a requirement): "${lessonContext.title}". The student is NOT required to use the lesson objective, mission, vocabulary or expressions unless the exact question asks for them; missing lesson content must never lower the score.` : ""}
 QUESTION LOCK: judge ONLY whether the draft answers THIS exact question and how correct, clear and natural the English is. A correct, natural answer scores 90-100 even if short. Correct only real errors in what they wrote; never invent a correction or demand content from another part of the lesson.
@@ -995,17 +1002,15 @@ Return ONLY valid JSON with keys:
     if (!res || !res.ok) throw new Error("Draft API error");
     const data = await res.json();
     const parsed = JSON.parse(data?.candidates?.[0]?.content?.parts?.[0]?.text || "{}");
+    const score = clampScore(parsed.score);
+    if (score === null) throw new Error("unusable draft grade");
     return {
-      score: Number(parsed.score) || 90,
+      score,
       feedback: parsed.feedback || "Great structure and vocabulary! Now practice speaking it aloud.",
       upgradedVersion: parsed.upgradedVersion || draftText
     };
   } catch (e) {
-    return {
-      score: 88,
-      feedback: "Well written! Try reading your sentences aloud smoothly before recording.",
-      upgradedVersion: draftText
-    };
+    return { error: true, score: null, feedback: "The AI coach could not check this draft right now — no score was invented. Please tap Check Draft again.", upgradedVersion: draftText };
   }
 };
 
@@ -1032,7 +1037,7 @@ NEGOTIATE MEANING (this is how speaking actually grows):
 - At least once every few turns, ask a genuine clarification question ("Do you mean Tuesday or Thursday?", "Sorry, can you say that again?") so the student must repair and reformulate.
 - If the student is stuck or makes a meaning-blocking mistake, give a HINT first (first word, or "Try starting with 'I'd like...'") and let them self-correct — do not just give the full answer. Escalate hint → model only if they stay stuck.
 - Correct only what blocks meaning or is this lesson's target; let small errors pass to keep fluency.
-CHUNK MISSION: the student must use at least 3 of the target expressions above during this conversation. If they have not yet, naturally create an opening for one and name it in coachTip.
+CHUNK MISSION: the student should use at least 3 of the target expressions above during this conversation. If they have not yet, YOUR partnerReply naturally creates an opening for one (a situation/question where that expression fits) — never name or demand the expression in coachTip; coachTip judges only the turn they just took.
 Conversation so far:
 ${historySummary}
 
@@ -1124,8 +1129,9 @@ const buildLessonRoleplayScenario = (lesson) => {
 
 const buildLessonSpeedPrompts = (lesson) => {
   const safe = lesson || {};
+  // Speed = warm-up questions ONLY. The full speaking mission is far too
+  // long for a 15-second reflex drill and must never appear here.
   const prompts = (safe.warmupQuestions || []).filter(Boolean).map((q) => `Quick! ${q}`);
-  if (safe.speakingPrompt) prompts.push(`Quick! ${safe.speakingPrompt}`);
   return prompts.length ? prompts : [`Quick! Talk about ${safe.title || "this lesson"} in two sentences.`];
 };
 
@@ -1291,11 +1297,11 @@ const LESSON_BLUEPRINTS = [
       { word: "Visit family", phonetics: "/ˈvɪz.ɪt ˈfæm.əl.i/", meaning: "To go and see people in your family", example: "On Sunday, I want to visit my family." }
     ],
     expressions: [
-      { phrase: "This weekend, I want to relax.", meaning: "Say your plan for Saturday and Sunday", example: "This weekend, I want to relax. I do not want to be very busy." },
-      { phrase: "On Saturday morning, I want to sleep more.", meaning: "Say your Saturday morning plan", example: "On Saturday morning, I want to sleep more and have a good breakfast." },
-      { phrase: "I want to go to the park.", meaning: "Say a place you want to visit", example: "After breakfast, I want to go to the park. I like walking in the park." },
-      { phrase: "I want to meet my friend.", meaning: "Say you want to see a friend", example: "In the afternoon, I want to meet my friend. We want to go to a café." },
-      { phrase: "On Sunday, I want to visit my family.", meaning: "Say your Sunday plan", example: "On Sunday, I want to visit my family. We usually have lunch together." }
+      { phrase: "This weekend, I want to relax.", meaning: "Say your plan for Saturday and Sunday", example: "After a busy week, I want a slow Saturday at home with my family." },
+      { phrase: "On Saturday morning, I want to sleep more.", meaning: "Say your Saturday morning plan", example: "No alarm clock tomorrow — breakfast can wait until ten." },
+      { phrase: "I want to go to the park.", meaning: "Say a place you want to visit", example: "The trees near my house are beautiful in the morning." },
+      { phrase: "I want to meet my friend.", meaning: "Say you want to see a friend", example: "We can drink coffee and talk about the game." },
+      { phrase: "On Sunday, I want to visit my family.", meaning: "Say your Sunday plan", example: "My mother makes lunch and everybody talks a lot." }
     ],
     listeningScript: "This weekend, I want to relax. On Saturday morning, I want to sleep a little more. Then I want to have a good breakfast. After breakfast, I want to go to the park. I like walking in the park. The air is fresh. The trees are beautiful. In the afternoon, I want to meet my friend. We want to go to a café. We want to drink coffee and talk. On Saturday night, I want to watch a movie at home. On Sunday, I want to visit my family. We usually have lunch together. I like simple weekends. I do not want to be very busy. I want to rest, eat good food, and talk to people I like.",
     listeningQuestions: [
@@ -7864,8 +7870,55 @@ const INITIAL_STUDENTS = [
 // ============================================================================
 // SPEAKING RECORDER CARD COMPONENT
 // ============================================================================
-const buildSpeakingTipForPrompt = (promptQuestion, level = "A1", lesson = null) => {
+// Pre-recording guidance. QUESTION LOCK applies here too: a warm-up tip
+// must help the student answer THAT exact question in 1-3 sentences — it
+// must never push lesson vocabulary, expressions or the speaking mission
+// (that made students answer a different question than the one asked).
+// Branch order matters: the specific exercise shapes (speed / vocabulary /
+// expression / listening retell / warm-up) are matched BEFORE any topical
+// or lesson-mission guidance, so each card gets its own correct tip.
+const buildSpeakingTipForPrompt = (promptQuestion, level = "A1", lesson = null, promptTitle = "") => {
   const q = String(promptQuestion || "").toLowerCase();
+  const title = String(promptTitle || "").toLowerCase();
+  // Speed challenge: brevity above all — answer the exact question fast.
+  if (title.includes("speed") || q.startsWith("quick!")) {
+    return {
+      tip: "Speed round: answer this exact question right away in 1–2 short sentences. Short and clear wins — do not stop to build a long answer.",
+      starter: "Yes, I do. For example, ..."
+    };
+  }
+  // Vocabulary card: say the word, then use it.
+  if (q.includes('say "') && q.includes("use it in your own sentence")) {
+    const match = promptQuestion.match(/Say "([^"]+)"/);
+    const targetWord = match ? match[1] : "the word";
+    return {
+      tip: `Pronounce "${targetWord}" slowly and clearly first, pause for one second, then put it inside a complete everyday sentence.`,
+      starter: `${targetWord}. In my daily life, I use "${targetWord}" when I talk about my routine with friends.`
+    };
+  }
+  // Expression card: use that expression in a real sentence.
+  if (q.includes("spoken sentence using")) {
+    const match = promptQuestion.match(/using "([^"]+)"/);
+    const targetExpr = match ? match[1] : "the expression";
+    return {
+      tip: `Imagine a real situation with a friend or coworker and weave "${targetExpr}" naturally into a 1–2 sentence story.`,
+      starter: `Yesterday I was talking to my friend, and I told them, "${targetExpr}" because it fit the moment perfectly!`
+    };
+  }
+  // Listening retell: 'Summarize the "..." listening ...' must land here.
+  if (q.includes("summarize")) {
+    return {
+      tip: "Retell what you heard in your own words: the main idea plus 1 or 2 key details. You do not need every word — faithful and clear is perfect.",
+      starter: "In the listening, the speaker talked about ... and mentioned ..."
+    };
+  }
+  // Warm-up: answer the exact question, 1-3 sentences, nothing else.
+  if (title.includes("warm-up") || title.includes("warmup")) {
+    return {
+      tip: `Answer this exact question in 1–3 clear sentences (${level}). Just your own true answer — you do not need lesson vocabulary, expressions or the speaking mission here.`,
+      starter: "In my case, ..."
+    };
+  }
   if (q.includes("introduce yourself")) {
     return {
       tip: "Start with a warm greeting, state your name and hometown, mention your job or studies, and finish with one hobby you love.",
@@ -7896,34 +7949,14 @@ const buildSpeakingTipForPrompt = (promptQuestion, level = "A1", lesson = null) 
       starter: "When you leave my front door, turn right and walk straight for two blocks. The café is right next to the park—you can't miss it!"
     };
   }
-  if (q.includes("say \"") && q.includes("use it in your own sentence")) {
-    const match = promptQuestion.match(/Say "([^"]+)"/);
-    const targetWord = match ? match[1] : "the word";
-    return {
-      tip: `Pronounce "${targetWord}" slowly and clearly first, pause for one second, then put it inside a complete everyday sentence.`,
-      starter: `${targetWord}. In my daily life, I use "${targetWord}" when I talk about my routine with friends.`
-    };
-  }
-  if (q.includes("spoken sentence using")) {
-    const match = promptQuestion.match(/using "([^"]+)"/);
-    const targetExpr = match ? match[1] : "the expression";
-    return {
-      tip: `Imagine a real situation with a friend or coworker and weave "${targetExpr}" naturally into a 1–2 sentence story.`,
-      starter: `Yesterday I was talking to my friend, and I told them, "${targetExpr}" because it fit the moment perfectly!`
-    };
-  }
-  if (q.includes("summarize what you heard")) {
-    return {
-      tip: "Don't worry about memorizing every single word—share the main idea, who was speaking, and 1 or 2 key details you remember.",
-      starter: "In the audio, the speaker talked about their daily plans and mentioned two important details..."
-    };
-  }
   if (q.includes("if i could")) {
     return {
       tip: "Use the structure 'If I could [verb], I would [verb]...' and give one vivid reason why that dream would be exciting.",
       starter: "If I could travel anywhere right now, I would fly to Japan because I've always wanted to try authentic street food there."
     };
   }
+  // Lesson mission cards (Guided Answer / Speaking Studio recorder): here
+  // the lesson language IS the task, so pointing at it is correct.
   if (lesson) {
     const words = (lesson.vocabulary || []).map((v) => v.word).slice(0, 3).join(", ");
     const expr = (lesson.expressions || [])[0]?.phrase;
@@ -7933,8 +7966,8 @@ const buildSpeakingTipForPrompt = (promptQuestion, level = "A1", lesson = null) 
     };
   }
   return {
-    tip: `Aim for 2–3 clear, complete sentences at a calm, steady pace (${level} level). Use linking words like 'because', 'for example', and 'also' to sound natural!`,
-    starter: "In my opinion, this is really interesting because... For example, in my daily life I usually..."
+    tip: `Answer the question in 1–3 clear, complete sentences at a calm, steady pace (${level} level).`,
+    starter: "In my case, ... because ..."
   };
 };
 
@@ -7952,7 +7985,9 @@ const SpeakingRecorderCard = ({
   xpReward = 30,
   submissionKind = null,
   reviewItemId = null,
-  onGraded = null
+  onGraded = null,
+  graderReference = null,
+  onRecorded = null
 }) => {
   const myPreviousAnswers = (existingSubmissions || []).filter(
     (s) => s.promptQuestion === promptQuestion && s.promptTitle === promptTitle
@@ -7963,10 +7998,11 @@ const SpeakingRecorderCard = ({
   const [recordedBlob, setRecordedBlob] = useState(null);
   const [isEvaluating, setIsEvaluating] = useState(false);
   const [submittedResult, setSubmittedResult] = useState(null);
+  const [evalError, setEvalError] = useState(null);
 
   const guidance = useMemo(
-    () => buildSpeakingTipForPrompt(promptQuestion, level, LESSONS.find((l) => l.id === lessonId)),
-    [promptQuestion, level, lessonId]
+    () => buildSpeakingTipForPrompt(promptQuestion, level, LESSONS.find((l) => l.id === lessonId), promptTitle),
+    [promptQuestion, level, lessonId, promptTitle]
   );
 
   const mediaRecorderRef = useRef(null);
@@ -7981,6 +8017,7 @@ const SpeakingRecorderCard = ({
 
   useEffect(() => {
     setSubmittedResult(null);
+    setEvalError(null);
     setRecordedUrl(null);
     setRecordedBlob(null);
     setRecordSeconds(0);
@@ -8005,6 +8042,7 @@ const SpeakingRecorderCard = ({
         setRecordedBlob(blob);
         setRecordedUrl(URL.createObjectURL(blob));
         stream.getTracks().forEach((t) => t.stop());
+        if (onRecorded) onRecorded();
       };
       mediaRecorderRef.current = mr;
       mr.start();
@@ -8060,9 +8098,18 @@ const SpeakingRecorderCard = ({
       promptQuestion,
       level,
       evaluationMode,
-      lessonContextForGrader(LESSONS.find((l) => l.id === lessonId))
+      lessonContextForGrader(LESSONS.find((l) => l.id === lessonId)),
+      graderReference
     );
     setIsEvaluating(false);
+    if (!aiEvaluation || aiEvaluation.error || clampScore(aiEvaluation.score) === null) {
+      // No invented grade, no XP, nothing saved — keep the recording so
+      // the student can simply submit the same audio again.
+      setEvalError((aiEvaluation && aiEvaluation.feedback) ||
+        "The AI grader could not evaluate this recording — please submit again.");
+      return;
+    }
+    setEvalError(null);
     // Re-record cycle: XP rewards IMPROVEMENT over the student's previous
     // best on this same prompt, not just the first score.
     const prevBest = myPreviousAnswers.reduce(
@@ -8215,6 +8262,11 @@ const SpeakingRecorderCard = ({
           </div>
         )}
 
+        {evalError && !isRecording && (
+          <p className="w-full max-w-md text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3.5 py-2.5">
+            ⚠️ {evalError}
+          </p>
+        )}
         {!isRecording && recordedUrl && (
           <div className="w-full space-y-4">
             <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200">
@@ -8599,8 +8651,19 @@ export default function App() {
   // students with unsaved/failed changes (poll must not overwrite them),
   // and a per-student queue so saves never race each other.
   const syncedBaselineRef = useRef({});
-  const pendingSaveRef = useRef(new Set());
+  // Pending saves as a COUNTER per student (not a Set): two queued saves
+  // for the same student must both finish before the poll may replace
+  // state — a Set let the first finisher clear the flag for both.
+  const pendingSaveRef = useRef(new Map());
+  const pendingSaveTotal = () =>
+    Array.from(pendingSaveRef.current.values()).reduce((a, b) => a + b, 0);
   const persistQueueRef = useRef({});
+  // Save versioning: every persist call bumps the student's version. A
+  // retry of an older snapshot that has been superseded by a newer save
+  // is discarded instead of re-applying stale state over fresh work.
+  const saveVersionRef = useRef({});
+  const studentsRef = useRef([]);
+  const syncInFlightRef = useRef(false);
   const [saveToast, setSaveToast] = useState(null);
   useEffect(() => {
     if (!saveToast) return;
@@ -8766,13 +8829,17 @@ export default function App() {
   const [submissionsScope, setSubmissionsScope] = useState("selected"); // 'selected' | 'all'
   const [replyingSubId, setReplyingSubId] = useState(null);
   const [isTeacherRecording, setIsTeacherRecording] = useState(false);
-  const [teacherNoteText, setTeacherNoteText] = useState("");
+  const [teacherNoteText, setTeacherNoteTextState] = useState("");
+  const teacherNoteTextRef = useRef("");
+  const setTeacherNoteText = (v) => { teacherNoteTextRef.current = v; setTeacherNoteTextState(v); };
   const teacherRecorderRef = useRef(null);
   const teacherChunksRef = useRef([]);
 
   const [replyingActivityId, setReplyingActivityId] = useState(null);
   const [isTeacherActivityRecording, setIsTeacherActivityRecording] = useState(false);
-  const [teacherActivityNoteText, setTeacherActivityNoteText] = useState("");
+  const [teacherActivityNoteText, setTeacherActivityNoteTextState] = useState("");
+  const teacherActivityNoteTextRef = useRef("");
+  const setTeacherActivityNoteText = (v) => { teacherActivityNoteTextRef.current = v; setTeacherActivityNoteTextState(v); };
   const teacherActivityRecorderRef = useRef(null);
   const teacherActivityChunksRef = useRef([]);
 
@@ -8804,7 +8871,9 @@ export default function App() {
   const [showShadowText, setShowShadowText] = useState(true);
   const [generatingShadowFor, setGeneratingShadowFor] = useState(null);
   const [reviewExpandedId, setReviewExpandedId] = useState(null);
+  const [chunkRevealedIds, setChunkRevealedIds] = useState([]);
 
+  studentsRef.current = students;
   const activeStudent = useMemo(
     () => students.find((s) => s.id === selectedStudentId) || students[0],
     [students, selectedStudentId]
@@ -8854,19 +8923,25 @@ export default function App() {
   // they are, in seconds, with no reload on either side.
   useEffect(() => {
     if (authSession !== "student" || !activeStudent?.id) return undefined;
-    const t = setTimeout(() => {
+    const report = () => {
       setStudents((prev) => prev.map((s) => {
         if (s.id !== activeStudent.id) return s;
-        if (s.livePresence?.lessonId === currentLessonId && s.livePresence?.part === activeTab) return s;
         const updated = { ...s, activeLessonId: currentLessonId,
-          livePresence: { lessonId: currentLessonId, part: activeTab, at: new Date().toISOString() } };
+          livePresence: { lessonId: currentLessonId, part: activeTab,
+            studioMode: activeTab === "speaking" ? studioMode : null,
+            at: new Date().toISOString() } };
         persistStudentToCloud(updated);
         return updated;
       }));
-    }, 1200);
-    return () => clearTimeout(t);
+    };
+    const t = setTimeout(report, 1200);
+    // Heartbeat: presence "at" must stay fresh while the student sits on
+    // the same part, otherwise the teacher side cannot tell live (<30s)
+    // from "last seen" — it used to claim "ao vivo" forever.
+    const beat = setInterval(report, 15000);
+    return () => { clearTimeout(t); clearInterval(beat); };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [authSession, activeStudent?.id, currentLessonId, activeTab]);
+  }, [authSession, activeStudent?.id, currentLessonId, activeTab, studioMode]);
 
   const filteredLessons = useMemo(
     () => LESSONS.filter((l) => l.level === selectedLevelFilter),
@@ -8936,7 +9011,7 @@ export default function App() {
   const applyStudentSync = (student, league) => {
     if (!student) return;
     if (league) setLeagueStudents(league);
-    if (persistInFlightRef.current === 0 && pendingSaveRef.current.size === 0) {
+    if (persistInFlightRef.current === 0 && pendingSaveTotal() === 0) {
       syncedBaselineRef.current[student.id] = extractAudios(student).clean;
       setStudents([fillAudiosFromCache(student)]);
       hydrateStudentAudios(student).then((hydrated) => mergeHydratedAudios([hydrated]));
@@ -8973,6 +9048,10 @@ export default function App() {
   useEffect(() => {
     let isMounted = true;
     const syncFromCloud = async () => {
+      // In-flight guard: a slow poll must never stack up overlapping
+      // syncs that then apply out of order.
+      if (syncInFlightRef.current) return;
+      syncInFlightRef.current = true;
       try {
         if (platformAuth.teacherIdToken || platformAuth.teacherRefreshToken) {
           const settingsRes = await firestoreFetch(FIRESTORE_ADMIN_URL);
@@ -8989,7 +9068,7 @@ export default function App() {
                 const docId = doc.name.split("/").pop();
                 return { ...parsed, id: parsed.id || docId };
               });
-              if (persistInFlightRef.current === 0 && pendingSaveRef.current.size === 0) {
+              if (persistInFlightRef.current === 0 && pendingSaveTotal() === 0) {
                 loaded.forEach((s) => { syncedBaselineRef.current[s.id] = extractAudios(s).clean; });
                 // Fill audios from cache BEFORE replacing state so players
                 // on screen never unmount/flicker during the poll.
@@ -9062,6 +9141,8 @@ export default function App() {
         }
       } catch (err) {
         if (isMounted) setCloudSyncStatus("offline");
+      } finally {
+        syncInFlightRef.current = false;
       }
     };
     if (authSession) {
@@ -9200,22 +9281,48 @@ export default function App() {
     const remoteNew = remote.filter((x) => !baseById[x.id] && !localIds.has(x.id));
     return [...remoteNew, ...mergedLocal];
   };
-  const mergeStudentDocs = (base, local, remote) => {
+  // Union merge for the no-baseline case: items from BOTH sides survive
+  // (by id; local fields win, remote teacherFeedback is never lost).
+  const mergeArrayUnion = (localArr, remoteArr) => {
+    const local = Array.isArray(localArr) ? localArr : [];
+    const remote = Array.isArray(remoteArr) ? remoteArr : [];
+    if (![...local, ...remote].every((x) => x && x.id)) return local.length ? local : remote;
+    const remoteById = Object.fromEntries(remote.map((x) => [x.id, x]));
+    const localIds = new Set(local.map((x) => x.id));
+    const mergedLocal = local.map((x) => {
+      const r = remoteById[x.id];
+      if (!r) return x;
+      const out = { ...r, ...x };
+      if (!x.teacherFeedback && r.teacherFeedback) out.teacherFeedback = r.teacherFeedback;
+      return out;
+    });
+    return [...remote.filter((x) => !localIds.has(x.id)), ...mergedLocal];
+  };
+  const mergeStudentDocs = (base, local, remote, opts = {}) => {
     if (!remote) return local;
-    const b = base || {};
+    // NO BASELINE (first save before any sync snapshot): remote becomes
+    // the baseline, arrays/sets merge as a UNION and XP takes the max —
+    // a local snapshot must never erase work the cloud already has.
+    const noBaseline = !base;
+    const b = base || remote;
     const out = { ...remote };
+    // Fields a STUDENT save may never move (teacher controls them); the
+    // API enforces the same whitelist server-side.
+    const studentProtected = ["unlockedLessons", "homeworkLessons", "name", "level", "pin", "teacherNotes"];
     const keys = new Set([...Object.keys(local), ...Object.keys(remote)]);
     keys.forEach((k) => {
+      if (k === "_updateTime") return;
+      if (opts.asStudent && studentProtected.includes(k)) { out[k] = remote[k]; return; }
       if (["submissions", "activityLog", "mistakeBank", "reviewItems", "teacherNotes"].includes(k)) {
-        out[k] = mergeArrayById(b[k], local[k], remote[k]);
+        out[k] = noBaseline ? mergeArrayUnion(local[k], remote[k]) : mergeArrayById(b[k], local[k], remote[k]);
       } else if (["unlockedLessons", "completedLessons", "homeworkLessons"].includes(k)) {
-        // 3-way set merge: additions from either side survive, but a
-        // REMOVAL vs baseline also wins — a plain union made the
-        // teacher's "Bloquear aula" silently revert (remote still had
-        // the lesson, so the union re-added it on every save/poll).
-        if (!Array.isArray(b[k])) {
-          out[k] = [...(local[k] || [])];
+        if (noBaseline || !Array.isArray(b[k])) {
+          out[k] = Array.from(new Set([...(remote[k] || []), ...(local[k] || [])]));
         } else {
+          // 3-way set merge: additions from either side survive, but a
+          // REMOVAL vs baseline also wins — a plain union made the
+          // teacher's "Bloquear aula" silently revert (remote still had
+          // the lesson, so the union re-added it on every save/poll).
           const baseSet = new Set(b[k]);
           const localSet = new Set(local[k] || []);
           const remoteSet = new Set(remote[k] || []);
@@ -9234,9 +9341,11 @@ export default function App() {
         });
         out[k] = grades;
       } else if (k === "xp") {
+        if (noBaseline) {
+          out.xp = Math.max(Number(local.xp || 0), Number(remote.xp || 0));
+        } else if (Number(remote.xp || 0) === Number(b.xp || 0)) out.xp = Number(local.xp || 0);
         // Only we changed it (incl. teacher manually lowering XP): ours wins.
         // Both sides changed: apply our delta on top of remote's.
-        if (Number(remote.xp || 0) === Number(b.xp || 0)) out.xp = Number(local.xp || 0);
         else if (Number(local.xp || 0) === Number(b.xp || 0)) out.xp = Number(remote.xp || 0);
         else out.xp = Number(remote.xp || 0) + (Number(local.xp || 0) - Number(b.xp || 0));
       } else if (!stableEq(local[k], b[k])) {
@@ -9244,11 +9353,13 @@ export default function App() {
       }
     });
     out.id = local.id;
+    delete out._updateTime;
     return out;
   };
 
-  const persistStudentOnce = async (studentObj) => {
+  const persistStudentOnce = async (studentObj, isSuperseded = () => false) => {
     const { clean, audios } = extractAudios(studentObj);
+    delete clean._updateTime;
     const asStudent = Boolean(platformAuth.sessionToken && platformAuth.studentId === studentObj.id);
     for (const a of audios) {
       if (audioDocCacheRef.current[a.audioId] === a.audioDataUrl) continue;
@@ -9270,42 +9381,68 @@ export default function App() {
       }
       audioDocCacheRef.current[a.audioId] = a.audioDataUrl;
     }
+    // Read -> merge -> PATCH guarded by the document updateTime we read
+    // (currentDocument.updateTime precondition). If the other side wrote
+    // in between, Firestore/API answers conflict and we re-read + re-merge
+    // instead of silently overwriting their newer work.
+    let merged = null;
     let remote = null;
-    if (asStudent) {
-      const { ok, status, data } = await platformApi("me");
-      if (!ok) throw new Error(`student read failed: ${status}`);
-      remote = { ...data.student, id: studentObj.id };
-    } else {
-      const docUrl = `${FIRESTORE_STUDENTS_URL}/${encodeURIComponent(studentObj.id)}`;
-      const getRes = await firestoreFetch(docUrl);
-      if (getRes.ok) remote = { ...fromFirestoreDocument(await getRes.json()), id: studentObj.id };
-      else if (getRes.status !== 404) throw new Error(`student read failed: ${getRes.status}`);
-    }
-    const merged = mergeStudentDocs(syncedBaselineRef.current[studentObj.id], clean, remote);
-    const changed = remote
-      ? Object.keys(merged).filter((k) => !stableEq(merged[k], remote[k]))
-      : Object.keys(merged);
-    if (changed.length > 0) {
+    for (let conflictAttempt = 0; conflictAttempt < 4; conflictAttempt++) {
+      if (isSuperseded()) throw new Error("superseded");
+      remote = null;
+      let remoteUpdateTime = null;
+      if (asStudent) {
+        const { ok, status, data } = await platformApi("me");
+        if (!ok) throw new Error(`student read failed: ${status}`);
+        remote = { ...data.student, id: studentObj.id };
+        remoteUpdateTime = data.student._updateTime || null;
+        delete remote._updateTime;
+      } else {
+        const docUrl = `${FIRESTORE_STUDENTS_URL}/${encodeURIComponent(studentObj.id)}`;
+        const getRes = await firestoreFetch(docUrl);
+        if (getRes.ok) {
+          const docJson = await getRes.json();
+          remote = { ...fromFirestoreDocument(docJson), id: studentObj.id };
+          remoteUpdateTime = docJson.updateTime || null;
+        } else if (getRes.status !== 404) throw new Error(`student read failed: ${getRes.status}`);
+      }
+      merged = mergeStudentDocs(syncedBaselineRef.current[studentObj.id], clean, remote, { asStudent });
+      const changed = remote
+        ? Object.keys(merged).filter((k) => !stableEq(merged[k], remote[k]))
+        : Object.keys(merged);
+      if (changed.length === 0) break;
+      if (isSuperseded()) throw new Error("superseded");
       const body = {};
       changed.forEach((k) => { body[k] = merged[k]; });
+      let conflict = false;
       if (asStudent) {
-        const { ok, status } = await platformApi("save", { fields: body });
-        if (!ok) throw new Error(`student save failed: ${status}`);
+        const { ok, status } = await platformApi("save", {
+          fields: body,
+          expectedUpdateTime: remoteUpdateTime || undefined
+        });
+        if (status === 409) conflict = true;
+        else if (!ok) throw new Error(`student save failed: ${status}`);
       } else {
         const docUrl = `${FIRESTORE_STUDENTS_URL}/${encodeURIComponent(studentObj.id)}`;
         const mask = changed.map((k) => `updateMask.fieldPaths=${encodeURIComponent(k)}`).join("&");
-        const res = await firestoreFetch(remote ? `${docUrl}?${mask}` : docUrl, {
+        const pre = remote && remoteUpdateTime
+          ? `&currentDocument.updateTime=${encodeURIComponent(remoteUpdateTime)}` : "";
+        const res = await firestoreFetch(remote ? `${docUrl}?${mask}${pre}` : docUrl, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify(toFirestoreFields(body))
         });
-        if (!res.ok) throw new Error(`student save failed: ${res.status}`);
+        if (res.status === 412 || res.status === 409) conflict = true;
+        else if (!res.ok) throw new Error(`student save failed: ${res.status}`);
       }
+      if (!conflict) break;
+      if (conflictAttempt === 3) throw new Error("student save conflict");
+      // loop: re-read fresh remote and re-merge against the same baseline
     }
     syncedBaselineRef.current[studentObj.id] = merged;
     // Bring in anything the other side added (new submissions/feedback)
     // without clobbering local audio data URLs.
-    if (remote && (!stableEq(merged.submissions, clean.submissions) || !stableEq(merged.activityLog, clean.activityLog))) {
+    if (remote && merged && (!stableEq(merged.submissions, clean.submissions) || !stableEq(merged.activityLog, clean.activityLog))) {
       setStudents((prev) => prev.map((s) => {
         if (s.id !== studentObj.id) return s;
         const localById = Object.fromEntries((s.submissions || []).map((x) => [x.id, x]));
@@ -9323,30 +9460,52 @@ export default function App() {
     return true;
   };
 
-  const persistStudentToCloud = (studentObj) => {
+  const persistStudentToCloud = (studentObj, opts = {}) => {
     const id = studentObj.id;
-    pendingSaveRef.current.add(id);
+    const version = (saveVersionRef.current[id] || 0) + 1;
+    saveVersionRef.current[id] = version;
+    const isSuperseded = () => saveVersionRef.current[id] !== version;
+    if (!opts._retry) pendingSaveRef.current.set(id, (pendingSaveRef.current.get(id) || 0) + 1);
+    const releasePending = () => {
+      const left = (pendingSaveRef.current.get(id) || 0) - 1;
+      if (left <= 0) pendingSaveRef.current.delete(id);
+      else pendingSaveRef.current.set(id, left);
+    };
     const run = async () => {
+      // A newer save for this student is queued behind us and carries the
+      // freshest state — this stale snapshot must not write at all.
+      if (isSuperseded()) { releasePending(); return false; }
       persistInFlightRef.current += 1;
       const delays = [0, 1200, 3000, 7000];
       try {
         for (let attempt = 0; attempt < delays.length; attempt++) {
           if (delays[attempt]) await new Promise((r) => setTimeout(r, delays[attempt]));
+          if (isSuperseded()) { releasePending(); return false; }
           try {
-            await persistStudentOnce(studentObj);
-            pendingSaveRef.current.delete(id);
+            // Retry with the CURRENT state, never the snapshot captured
+            // when this save was first queued.
+            const fresh = studentsRef.current.find((x) => x.id === id) || studentObj;
+            await persistStudentOnce(attempt === 0 ? studentObj : fresh, isSuperseded);
+            releasePending();
             setCloudSyncStatus("synced");
             if (attempt > 0) setSaveToast("✅ Salvo! Tudo sincronizado.");
             return true;
           } catch (e) {
+            if (e && e.message === "superseded") { releasePending(); return false; }
             if (attempt === 0) setSaveToast("⚠️ Não salvou ainda — tentando de novo, não feche a página…");
           }
         }
         setCloudSyncStatus("offline");
         setSaveToast("⚠️ Não consegui salvar agora. Suas alterações estão nesta tela e vou continuar tentando.");
-        // Keep retrying in the background; pending flag blocks the poll
-        // from overwriting unsaved local work meanwhile.
-        setTimeout(() => { persistStudentToCloud(studentObj); }, 15000);
+        // Keep retrying in the background with the LATEST state; the
+        // pending count stays held (transferred to the retry) so the
+        // poll cannot overwrite unsaved local work meanwhile. If a newer
+        // save superseded us by then, the retry is discarded.
+        setTimeout(() => {
+          if (isSuperseded()) { releasePending(); return; }
+          const fresh = studentsRef.current.find((x) => x.id === id) || studentObj;
+          persistStudentToCloud(fresh, { _retry: true });
+        }, 15000);
         return false;
       } finally {
         persistInFlightRef.current = Math.max(0, persistInFlightRef.current - 1);
@@ -9414,6 +9573,14 @@ export default function App() {
     }
   };
 
+  // Cap a newest-first list WITHOUT ever dropping an item that carries
+  // teacher feedback (the student's record of Bruno's replies).
+  const capKeepingFeedback = (list, cap) => {
+    const arr = list || [];
+    if (arr.length <= cap) return arr;
+    return [...arr.slice(0, cap), ...arr.slice(cap).filter((x) => x && x.teacherFeedback)];
+  };
+
   const awardStudentXp = (points, label, activityMeta = null) => {
     if (!activeStudent) return;
     setXpToast({ points, label });
@@ -9439,8 +9606,9 @@ export default function App() {
                 ...activityMeta
               },
               ...(s.activityLog || [])
-            ].slice(0, 80)
+            ]
           : s.activityLog || [];
+        const cappedLog = capKeepingFeedback(nextLog, 300);
         const gamified = applyXpAward(s, points);
         const { _freezeUsed, _freezeEarned, ...gamifiedFields } = gamified;
         if (_freezeEarned) {
@@ -9451,7 +9619,7 @@ export default function App() {
         const updated = {
           ...s,
           ...gamifiedFields,
-          activityLog: nextLog
+          activityLog: cappedLog
         };
         persistStudentToCloud(updated);
         return updated;
@@ -9472,8 +9640,9 @@ export default function App() {
             timestamp: new Date().toLocaleString(), timestampIso: new Date().toISOString(),
             xp: 0, ...activityMeta },
           ...(s.activityLog || [])
-        ].slice(0, 80)
+        ]
       };
+      updated.activityLog = capKeepingFeedback(updated.activityLog, 300);
       persistStudentToCloud(updated);
       return updated;
     }));
@@ -9644,7 +9813,7 @@ export default function App() {
   // Save Student Speaking Submission + Update Fix-It Mistake Bank & Lesson Grade
   const handleSaveStudentSubmission = (submissionObj) => {
     const targetLessonId = submissionObj.lessonId || currentLesson.id;
-    const evalScore = Number(submissionObj.aiEvaluation?.score) || 88;
+    const evalScore = clampScore(submissionObj.aiEvaluation?.score) ?? 0;
     awardStudentXp(Number(submissionObj.xpReward) || 30, "Speaking Submission & AI Evaluation", {
       type: "speaking",
       lessonId: targetLessonId,
@@ -9759,7 +9928,7 @@ export default function App() {
             ...prevGrades,
             [targetLessonId]: bestLessonGrade
           },
-          submissions: [
+          submissions: capKeepingFeedback([
             submissionObj,
             ...existingSubs.filter(
               (old) =>
@@ -9769,7 +9938,7 @@ export default function App() {
                   old.promptTitle === submissionObj.promptTitle
                 )
             )
-          ].slice(0, 1500),
+          ], 2000),
           mistakeBank: [...newMistake, ...existingMistakes].slice(0, 20),
           reviewItems: seededReview,
           chunkSeedV1: true
@@ -9998,7 +10167,7 @@ export default function App() {
                     ...sub,
                     teacherFeedback: {
                       audioDataUrl: dataUrl,
-                      note: teacherNoteText.trim() || "Listen to Teacher Bruno's pronunciation & grammar tip!",
+                      note: teacherNoteTextRef.current.trim() || "Listen to Teacher Bruno's pronunciation & grammar tip!",
                       sentAt: new Date().toLocaleDateString(),
                       sentAtISO: new Date().toISOString(),
                       seenByStudent: false
@@ -10041,6 +10210,7 @@ export default function App() {
       const updatedStu = { ...stu, submissions: (stu.submissions || []).map((sub) =>
         sub.id === subId ? { ...sub, teacherFeedback: {
           ...(sub.teacherFeedback?.audioDataUrl ? { audioDataUrl: sub.teacherFeedback.audioDataUrl } : {}),
+          ...(sub.teacherFeedback?.audioRef ? { audioRef: sub.teacherFeedback.audioRef } : {}),
           note, sentAt: new Date().toLocaleDateString(),
           sentAtISO: new Date().toISOString(), seenByStudent: false } } : sub) };
       persistStudentToCloud(updatedStu).then((ok) => {
@@ -10080,7 +10250,7 @@ export default function App() {
                     teacherFeedback: {
                       audioDataUrl: dataUrl,
                       note:
-                        teacherActivityNoteText.trim() ||
+                        teacherActivityNoteTextRef.current.trim() ||
                         "Ouça o áudio do Teacher Bruno com dicas de melhoria para esta questão!",
                       sentAt: new Date().toLocaleDateString(),
                       sentAtISO: new Date().toISOString(),
@@ -12893,12 +13063,14 @@ export default function App() {
                   <div ref={preListeningRecorderRef} className="pt-2">
                     <SpeakingRecorderCard
                       promptTitle="Listening Retell & Pronunciation Echo"
-                      promptQuestion={`Summarize the "${currentLesson.title}" listening in your own words, using this lesson's vocabulary, or read the passage aloud with natural rhythm!`}
+                      promptQuestion={`Summarize the "${currentLesson.title}" listening in your own words, or read the passage aloud with natural rhythm!`}
                       lessonId={currentLesson.id}
                       level={currentLesson.level}
                       onSaveSubmission={handleSaveStudentSubmission}
                       onPlayVoice={playNaturalVoice}
                         existingSubmissions={(activeStudent.submissions || []).filter((s) => s.lessonId === currentLesson.id)}
+                      evaluationMode="retell"
+                      graderReference={currentLesson.listeningScript}
                     />
                   </div>
                 </div>
@@ -12947,7 +13119,7 @@ export default function App() {
                         setPracticeCompleted(false);
                         setPracticeAiFeedback(null);
                       }}
-                      placeholder="Write 2–4 natural sentences using today's vocabulary and expressions..."
+                      placeholder="Write your answer here in your own words..."
                       className="w-full p-3.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-[#0E234B]"
                     />
                     <div className="flex flex-wrap items-center justify-between gap-3">
@@ -12965,7 +13137,7 @@ export default function App() {
                           );
                           setIsCheckingDraft(false);
                           setPracticeAiFeedback(res);
-                          if (!practiceCompleted) {
+                          if (!res.error && clampScore(res.score) !== null && !practiceCompleted) {
                             setPracticeCompleted(true);
                             awardStudentXp(20, "AI Draft Review Completed!", {
                               type: "draft",
@@ -13002,7 +13174,7 @@ export default function App() {
                       <div className="mt-3 p-4 rounded-2xl bg-white border border-emerald-200 space-y-2">
                         <div className="flex items-center justify-between">
                           <span className="text-xs font-black text-emerald-700">
-                            ✨ AI Writing & Fluency Score: {practiceAiFeedback.score}/100
+                            {practiceAiFeedback.error ? "⚠️ AI coach unavailable — tap Check Draft again" : `✨ AI Writing & Fluency Score: ${practiceAiFeedback.score}/100`}
                           </span>
                           <button
                             type="button"
@@ -13480,10 +13652,12 @@ export default function App() {
                                   </>
                                 )}
                                 <div className="flex flex-wrap gap-2 pt-1">
+                                  {(ex.kind !== "chunk" || chunkRevealedIds.includes(`${item.id}-${item.reps || 0}`)) && (
                                   <button type="button" onClick={() => playNaturalVoice(ex.speakText, `rev-${item.id}`)}
                                     className="px-3.5 py-2 rounded-xl bg-[#0E234B] text-[#FFC72C] text-xs font-extrabold inline-flex items-center gap-1.5">
                                     <Volume2 className="w-3.5 h-3.5" /> Listen
                                   </button>
+                                  )}
                                   <button type="button" aria-expanded={expanded}
                                     onClick={() => setReviewExpandedId(expanded ? null : item.id)}
                                     className="px-3.5 py-2 rounded-xl bg-[#FFC72C] text-[#0E234B] text-xs font-black">
@@ -13493,10 +13667,16 @@ export default function App() {
                               </div>
                               {expanded && (
                                 <div className="px-4 pb-4 space-y-2">
-                                  <p className="text-xs font-bold text-slate-700 bg-slate-50 border border-slate-200 rounded-xl p-3">{ex.prompt}</p>
+                                  {ex.kind === "chunk" && !chunkRevealedIds.includes(`${item.id}-${item.reps || 0}`) ? (
+                                    <p className="text-xs font-bold text-slate-700 bg-slate-50 border border-slate-200 rounded-xl p-3">
+                                      🧠 From memory, no script: say an expression meaning “{item.cue || item.lessonTitle}” in your own true sentence (1–2 sentences). Record first — the expression and Listen button appear after you record.
+                                    </p>
+                                  ) : (
+                                    <p className="text-xs font-bold text-slate-700 bg-slate-50 border border-slate-200 rounded-xl p-3">{ex.prompt}</p>
+                                  )}
                                   <SpeakingRecorderCard
                                     promptTitle={`Review • ${item.pattern}`}
-                                    promptQuestion={ex.prompt}
+                                    promptQuestion={ex.kind === "shadow" ? item.corrected : ex.prompt}
                                     lessonId={item.lessonId || currentLesson.id}
                                     level={activeStudent.level || currentLesson.level}
                                     onSaveSubmission={handleSaveStudentSubmission}
@@ -13504,11 +13684,15 @@ export default function App() {
                                     existingSubmissions={[]}
                                     hideGuidance
                                     hidePrompt
-                                    evaluationMode="review"
+                                    evaluationMode={ex.kind === "shadow" ? "shadow" : "review"}
                                     xpReward={15}
                                     submissionKind="review"
                                     reviewItemId={item.id}
                                     onGraded={handleReviewGraded(item)}
+                                    onRecorded={() => {
+                                      if (ex.kind === "chunk")
+                                        setChunkRevealedIds((prev) => { const k = `${item.id}-${item.reps || 0}`; return prev.includes(k) ? prev : [...prev, k]; });
+                                    }}
                                   />
                                 </div>
                               )}
