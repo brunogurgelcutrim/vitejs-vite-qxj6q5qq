@@ -7473,4 +7473,14 @@ async function handler(req, res) {
 safe-buffer/index.js:
   (*! safe-buffer. MIT License. Feross Aboukhadijeh <https://feross.org/opensource> *)
 */
-module.exports.config = { api: { bodyParser: false } };
+// Web-standard handler (raw body): malformed JSON returns our 400.
+module.exports.POST = async (request) => {
+  const raw = await request.text();
+  let status = 200; let data = {};
+  const req = { method: request.method,
+    headers: Object.fromEntries(request.headers.entries()), body: raw };
+  const res = { status: (code) => { status = code; return { json: (d) => { data = d; } }; } };
+  await handler(req, res);
+  return new Response(JSON.stringify(data),
+    { status, headers: { "Content-Type": "application/json" } });
+};

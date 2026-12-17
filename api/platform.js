@@ -238,7 +238,7 @@ async function readJsonBody(req) {
   return raw || {};
 }
 
-module.exports = async (req, res) => {
+const platformHandler = async (req, res) => {
   try {
     if (req.method !== "POST") return res.status(405).json({ error: "method" });
     let body = await readJsonBody(req);
@@ -527,4 +527,17 @@ module.exports = async (req, res) => {
     return res.status(500).json({ error: String((e && e.message) || e) });
   }
 };
-module.exports.config = { api: { bodyParser: false } };
+module.exports = platformHandler;
+// Web-standard handler: Vercel routes POST here with the RAW body, so
+// malformed JSON reaches our parser and returns 400 (the legacy Node
+// handler's pre-parser returned 500 before our code ran).
+module.exports.POST = async (request) => {
+  const raw = await request.text();
+  let status = 200; let data = {};
+  const req = { method: request.method,
+    headers: Object.fromEntries(request.headers.entries()), body: raw };
+  const res = { status: (code) => { status = code; return { json: (d) => { data = d; } }; } };
+  await platformHandler(req, res);
+  return new Response(JSON.stringify(data),
+    { status, headers: { "Content-Type": "application/json" } });
+};
