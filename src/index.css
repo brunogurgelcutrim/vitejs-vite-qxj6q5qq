@@ -127,3 +127,74 @@ header {
     width: 100% !important;
   }
 }
+
+/* ============================================================
+   DESIGN SYSTEM v2 — preview 17/12/2026 (não publicado)
+   Um sistema só: tokens, tipografia, toque, contraste, movimento.
+   Identidade intacta: navy #0E234B, amarelo #FFC72C, Nunito.
+   ============================================================ */
+:root {
+  --tb-space-1: 4px; --tb-space-2: 8px; --tb-space-3: 12px;
+  --tb-space-4: 16px; --tb-space-5: 24px; --tb-space-6: 32px;
+  --tb-radius-sm: 12px; --tb-radius-md: 16px; --tb-radius-lg: 24px;
+  --tb-shadow: 0 6px 24px rgba(14, 35, 75, 0.08);
+  --tb-shadow-lg: 0 16px 44px rgba(14, 35, 75, 0.16);
+  --tb-ink: #13233f;
+  --tb-muted: #47597a; /* contraste AA sobre branco e sobre #f4f7fc */
+  --tb-line: #dbe4f2;
+  --tb-touch: 48px;
+}
+body { line-height: 1.55; color: var(--tb-ink); overflow-x: clip; }
+h1 { font-size: clamp(28px, 6vw, 40px); line-height: 1.12; letter-spacing: -0.01em; }
+h2 { font-size: clamp(22px, 4.6vw, 30px); line-height: 1.18; }
+h3 { font-size: clamp(17px, 3.6vw, 20px); line-height: 1.25; }
+p, li { text-wrap: pretty; }
+
+/* Contraste: cinzas claros do Tailwind escurecidos p/ leitura no sol */
+.text-slate-400, .text-gray-400 { color: #52637d !important; }
+.text-slate-500, .text-gray-500 { color: #42536f !important; }
+.text-slate-300 { color: #c8d4ec !important; } /* só sobre navy */
+
+/* Toque: alvo mínimo confortável no celular */
+@media (max-width: 768px) {
+  button, [role="button"], select { min-height: var(--tb-touch); }
+  input:not([type="checkbox"]):not([type="radio"]), textarea { min-height: var(--tb-touch); }
+}
+button:disabled { opacity: 0.45; cursor: not-allowed; transform: none !important; }
+
+/* Press feedback + hover com propósito (só onde há mouse) */
+@media (hover: hover) {
+  button:not(:disabled):hover { filter: brightness(1.04); }
+}
+button:not(:disabled):active { transform: scale(0.97); }
+
+/* Entrada suave de tela/seção */
+@keyframes tb-fade-up { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+main, section { animation: tb-fade-up 0.28s ease both; }
+
+/* XP ganho: pulso curto, sem confete */
+@keyframes tb-xp-pop { 0% { transform: scale(1); } 40% { transform: scale(1.14); } 100% { transform: scale(1); } }
+.tb-xp-pop { animation: tb-xp-pop 0.45s ease; display: inline-block; }
+
+/* Skeleton de carregamento */
+@keyframes tb-shimmer { to { background-position: -200% 0; } }
+.tb-skeleton {
+  border-radius: var(--tb-radius-md); min-height: 18px;
+  background: linear-gradient(90deg, #e6edf8, #f7faff, #e6edf8);
+  background-size: 200% 100%; animation: tb-shimmer 1.2s infinite;
+}
+
+/* Empty state que ensina o próximo passo */
+.tb-empty {
+  display: flex; flex-direction: column; align-items: center; gap: var(--tb-space-3);
+  text-align: center; padding: var(--tb-space-6) var(--tb-space-5);
+  border: 2px dashed var(--tb-line); border-radius: var(--tb-radius-lg);
+  color: var(--tb-muted); font-weight: 700; background: #fff;
+}
+
+/* Barra de progresso sempre animada ao mudar */
+[role="progressbar"] > *, .progress i { transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1); }
+
+/* Área segura (notch / barra do iPhone) */
+body { padding-bottom: env(safe-area-inset-bottom); }
+img, video, canvas { max-width: 100%; height: auto; }
