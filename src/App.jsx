@@ -9180,11 +9180,17 @@ export default function App() {
                     // replaced the old submission — drop the stale local
                     // one so the mirror shows the newest answer only.
                     const fresh = (cloudArr || []).filter((x) => !ids.has(x.id));
-                    const replacedKeys = new Set(fresh.map((x) => `${x.lessonId}|${x.promptQuestion || x.promptTitle || x.title || ""}`));
+                    const keyOf = (x) => `${x.lessonId}|${x.promptQuestion || x.promptTitle || x.title || ""}`;
+                    const freshByKey = Object.fromEntries(fresh.map((x) => [keyOf(x), x]));
+                    // Re-recorded answer replaces the old one and carries
+                    // Bruno's feedback with it — keeping the old copy too
+                    // showed a duplicate and a later save resurrected it.
+                    // Keep the old copy only if the fresh one somehow
+                    // arrived WITHOUT the feedback.
                     const kept = (localArr || []).filter((x) =>
                       cloudById[x.id] ||
-                      !replacedKeys.has(`${x.lessonId}|${x.promptQuestion || x.promptTitle || x.title || ""}`) ||
-                      x.teacherFeedback);
+                      !freshByKey[keyOf(x)] ||
+                      (x.teacherFeedback && !freshByKey[keyOf(x)].teacherFeedback));
                     const keptIds = new Set(kept.map((x) => x.id));
                     const updated = kept.map((x) => {
                       const c = cloudById[x.id];
@@ -9363,7 +9369,13 @@ export default function App() {
     const baseById = Object.fromEntries(base.map((x) => [x.id, x]));
     const remoteById = Object.fromEntries(remote.map((x) => [x.id, x]));
     const localIds = new Set(local.map((x) => x.id));
-    const mergedLocal = local.map((x) => mergeItemById(baseById[x.id], x, remoteById[x.id]));
+    // Remote DELETION wins when we did not touch the item since baseline:
+    // otherwise a stale save (e.g. the student's presence heartbeat)
+    // resurrects a recording the teacher just deleted. An item we DID
+    // change survives (edit beats delete — never lose fresh work).
+    const mergedLocal = local
+      .filter((x) => !(baseById[x.id] && !remoteById[x.id] && stableEq(x, baseById[x.id])))
+      .map((x) => mergeItemById(baseById[x.id], x, remoteById[x.id]));
     // Items the other side created since baseline (not deletions of ours):
     const remoteNew = remote.filter((x) => !baseById[x.id] && !localIds.has(x.id));
     return [...remoteNew, ...mergedLocal];
@@ -9638,6 +9650,20 @@ export default function App() {
 
   const removeStudentFromCloud = async (studentId) => {
     try {
+      // Firestore does NOT cascade: delete the audios subcollection first,
+      // or the student's recordings survive the "excluir definitivamente".
+      const audiosUrl = `${FIRESTORE_STUDENTS_URL}/${encodeURIComponent(studentId)}/audios`;
+      let pageToken = "";
+      do {
+        const listRes = await firestoreFetch(`${audiosUrl}?pageSize=100${pageToken ? `&pageToken=${encodeURIComponent(pageToken)}` : ""}`);
+        if (!listRes.ok) break;
+        const listData = await listRes.json().catch(() => ({}));
+        for (const doc of listData.documents || []) {
+          const audioId = doc.name.split("/").pop();
+          await firestoreFetch(`${audiosUrl}/${encodeURIComponent(audioId)}`, { method: "DELETE" });
+        }
+        pageToken = listData.nextPageToken || "";
+      } while (pageToken);
       const res = await firestoreFetch(`${FIRESTORE_STUDENTS_URL}/${encodeURIComponent(studentId)}`, {
         method: "DELETE"
       });
@@ -10280,7 +10306,7 @@ export default function App() {
                     awaitingTeacherReply: false,
                     teacherFeedback: {
                       audioDataUrl: dataUrl,
-                      note: teacherNoteTextRef.current.trim() || "Listen to Teacher Bruno's pronunciation & grammar tip!",
+                      note: teacherNoteTextRef.current.trim() || sub.teacherFeedback?.note || "Listen to Teacher Bruno's pronunciation & grammar tip!",
                       sentAt: new Date().toLocaleDateString(),
                       sentAtISO: new Date().toISOString(),
                       seenByStudent: false
@@ -10291,7 +10317,7 @@ export default function App() {
             const updatedStu = { ...stu, submissions: updatedSubs };
             persistStudentToCloud(updatedStu).then((ok) => {
               setSaveToast(ok ? "✅ Voice reply sent to your student!" : "⚠️ Could not save — check connection and try again.");
-              if (ok) sendPushToStudent(activeStudent, "Teacher Bruno replied! 🎧", "You have a new voice message waiting in the app.");
+              if (ok) sendPushToStudent(updatedStu, "Teacher Bruno replied! 🎧", "You have a new voice message waiting in the app.");
               setTimeout(() => setSaveToast(null), 5000);
             });
             return updatedStu;
@@ -10366,6 +10392,7 @@ export default function App() {
                       audioDataUrl: dataUrl,
                       note:
                         teacherActivityNoteTextRef.current.trim() ||
+                        act.teacherFeedback?.note ||
                         "Ouça o áudio do Teacher Bruno com dicas de melhoria para esta questão!",
                       sentAt: new Date().toLocaleDateString(),
                       sentAtISO: new Date().toISOString(),
@@ -10377,7 +10404,7 @@ export default function App() {
             const updatedStu = { ...stu, activityLog: updatedLogs };
             persistStudentToCloud(updatedStu).then((ok) => {
               setSaveToast(ok ? "✅ Voice reply sent to your student!" : "⚠️ Could not save — check connection and try again.");
-              if (ok) sendPushToStudent(activeStudent, "Teacher Bruno replied! 🎧", "You have a new voice message waiting in the app.");
+              if (ok) sendPushToStudent(updatedStu, "Teacher Bruno replied! 🎧", "You have a new voice message waiting in the app.");
               setTimeout(() => setSaveToast(null), 5000);
             });
             return updatedStu;

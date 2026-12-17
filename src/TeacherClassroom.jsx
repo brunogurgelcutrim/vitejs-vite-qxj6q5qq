@@ -172,7 +172,14 @@ export default function TeacherClassroom({
       if (lvl) setLevelFilter(lvl);
     }
     if (TABS.some((t) => t.id === presence.part)) setPart(presence.part);
-  }, [followStudent, presence?.lessonId, presence?.part]); // eslint-disable-line react-hooks/exhaustive-deps
+    // Part 5 sub-mode too: student Recorder->Role-Play/Speed/Shadowing/
+    // Daily Review must move the mirror (their "fixit" is our "review").
+    if (presence.part === "speaking" && presence.studioMode) {
+      const mode = presence.studioMode === "fixit" ? "review" : presence.studioMode;
+      if (["recorder", "roleplay", "speed", "shadowing", "review"].includes(mode))
+        setStudioMode(mode);
+    }
+  }, [followStudent, presence?.lessonId, presence?.part, presence?.studioMode]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!timerOn) return undefined;
