@@ -104,7 +104,42 @@ const LESSON_ICON_MAP = {
   ShoppingBag: "🛍️",
   Music: "🎵",
   Home: "🏠",
-  Sun: "☀️"
+  Sun: "☀️",
+  Landmark: "🏦",
+  Car: "🚗",
+  WifiOff: "📴",
+  Dumbbell: "🏋️",
+  Map: "🗺️",
+  RefreshCcw: "🔄",
+  Stethoscope: "🦷",
+  Building2: "🏙️",
+  Gift: "🎁",
+  Plane: "✈️",
+  Wallet: "👛",
+  GraduationCap: "🎓",
+  Volume2: "🔊",
+  Laptop: "💻",
+  Baby: "👶",
+  PiggyBank: "🐷",
+  Truck: "🚚",
+  Newspaper: "📰",
+  TrendingUp: "📈",
+  CalendarClock: "🗓️",
+  Shirt: "👕",
+  Smartphone: "📱",
+  Store: "🏪",
+  ThermometerSun: "🌡️",
+  ShieldCheck: "🛡️",
+  Bike: "🚲",
+  Scale: "⚖️",
+  Hand: "✋",
+  Drama: "🎭",
+  History: "🕰️",
+  Sparkles: "✨",
+  GitFork: "🔀",
+  BookOpen: "📖",
+  HeartHandshake: "🤝",
+  Trophy: "🏆"
 };
 
 
@@ -1037,7 +1072,7 @@ Listen carefully to the student's latest spoken audio reply. Return ONLY valid J
 };
 
 // ============================================================================
-// CURRICULUM DATA: 60 LESSONS ACROSS A1, A2, B1, B2 & C1
+// CURRICULUM DATA: 100 LESSONS ACROSS A1, A2, B1, B2 & C1
 // ============================================================================
 const TTS_VOICES = [
   { id: "Aoede", label: "Clara (Warm Natural Female)" },
@@ -1921,7 +1956,1227 @@ const LESSON_BLUEPRINTS = [
     speakingPrompt: "Imagine a friend tells you they feel tired, stressed, and have a headache, and asks for your help. Give simple, kind advice with should and if: talk about rest, water, healthy food, breathing slowly, and talking to someone. Example: You should drink some water and sleep early. If you are tired, take a break. If you are stressed, breathe slowly and relax. Health is not only about the body. It is also about feelings and balance."
   },
   // B1 (10 book lessons, full A1 standard)
-{ id: "b1-l1", level: "B1", number: 31, title: "Talking About Life Experiences", iconName: "Plane", objective: "Talk about past experiences and personal growth, discuss challenges and important life lessons, and explain what an experience taught you.",
+{
+  "id": "a2-l11",
+  "level": "A2",
+  "number": 31,
+  "title": "At the Bank",
+  "iconName": "Landmark",
+  "objective": "Open an account, ask about fees and cards, and solve a simple bank problem in English.",
+  "warmupQuestions": [
+    "Do you use a bank app or go to the bank?",
+    "What do you usually pay with: card, cash, or Pix?",
+    "Have you ever lost your bank card?",
+    "What is hard about banks for you?"
+  ],
+  "vocabulary": [
+    {
+      "word": "account",
+      "phonetics": "/əˈkaʊnt/",
+      "meaning": "a place at a bank where you keep money",
+      "example": "I want to open an account today."
+    },
+    {
+      "word": "fee",
+      "phonetics": "/fiː/",
+      "meaning": "money you pay for a service",
+      "example": "Is there a monthly fee?"
+    },
+    {
+      "word": "balance",
+      "phonetics": "/ˈbæləns/",
+      "meaning": "the money in your account",
+      "example": "My balance is two hundred reais."
+    },
+    {
+      "word": "withdraw",
+      "phonetics": "/wɪðˈdrɔː/",
+      "meaning": "take money out of your account",
+      "example": "I need to withdraw some cash."
+    },
+    {
+      "word": "deposit",
+      "phonetics": "/dɪˈpɑːzɪt/",
+      "meaning": "put money into your account",
+      "example": "She made a deposit this morning."
+    },
+    {
+      "word": "branch",
+      "phonetics": "/bræntʃ/",
+      "meaning": "a local bank office",
+      "example": "The branch closes at four."
+    },
+    {
+      "word": "password",
+      "phonetics": "/ˈpæswɜːrd/",
+      "meaning": "a secret word or number to enter",
+      "example": "I forgot my password."
+    },
+    {
+      "word": "statement",
+      "phonetics": "/ˈsteɪtmənt/",
+      "meaning": "a list of money in and out",
+      "example": "Please check your statement."
+    }
+  ],
+  "expressions": [
+    {
+      "phrase": "I'd like to open an account.",
+      "meaning": "I want to start a new bank account.",
+      "example": "Hello, I'd like to open an account."
+    },
+    {
+      "phrase": "Is there a monthly fee?",
+      "meaning": "Do I pay every month?",
+      "example": "Is there a monthly fee for this account?"
+    },
+    {
+      "phrase": "My card isn't working.",
+      "meaning": "My card has a problem.",
+      "example": "Excuse me, my card isn't working."
+    },
+    {
+      "phrase": "Can you check my balance?",
+      "meaning": "Please tell me how much money I have.",
+      "example": "Can you check my balance, please?"
+    },
+    {
+      "phrase": "I need to change my password.",
+      "meaning": "I want a new secret number.",
+      "example": "I need to change my password today."
+    }
+  ],
+  "listeningScript": "Good morning. I need some help with my account. I live in Mossoró and I usually use the bank app, but today my card is not working at the supermarket. I tried three times, and the machine said, “Try again later.” I have money in my account because my salary arrived yesterday. Can you check my balance, please? Also, I want to know about the monthly fee. Last month, the bank took fifteen reais, and I do not understand why. Is that normal? I also need a new password for the app because I changed my phone last week. I have my ID and my CPF here. How long does it take to fix everything? I need to pay my electricity bill today, so I am a little worried. Thank you for your patience, because I know the branch is very busy today.",
+  "listeningQuestions": [
+    {
+      "q": "Why did the person go to the bank?",
+      "options": [
+        "The card is not working",
+        "To buy a house",
+        "To travel abroad"
+      ],
+      "answer": "The card is not working"
+    },
+    {
+      "q": "When did the salary arrive?",
+      "options": [
+        "Last week",
+        "Yesterday",
+        "Next month"
+      ],
+      "answer": "Yesterday"
+    },
+    {
+      "q": "What does the person need to pay today?",
+      "options": [
+        "The electricity bill",
+        "A car",
+        "School books"
+      ],
+      "answer": "The electricity bill"
+    }
+  ],
+  "speakingPrompt": "Mission: You are at a bank in Brazil and your card is not working. Explain the problem, ask about your balance and a fee, and ask for a new password. Do not read a script. Record yourself, listen, then record again fixing ONE thing, like a word, a verb, or your speed."
+},
+{
+  "id": "a2-l12",
+  "level": "A2",
+  "number": 32,
+  "title": "Renting a Car",
+  "iconName": "Car",
+  "objective": "Rent a car, ask about price, insurance and return time, and check the car before leaving.",
+  "warmupQuestions": [
+    "Have you ever rented a car?",
+    "Do you prefer a small car or a big car?",
+    "Where do you want to drive on vacation?",
+    "What documents do you need to rent a car?"
+  ],
+  "vocabulary": [
+    {
+      "word": "rent",
+      "phonetics": "/rent/",
+      "meaning": "pay to use something for a time",
+      "example": "We want to rent a car for three days."
+    },
+    {
+      "word": "insurance",
+      "phonetics": "/ɪnˈʃʊrəns/",
+      "meaning": "protection if something bad happens",
+      "example": "Does the price include insurance?"
+    },
+    {
+      "word": "license",
+      "phonetics": "/ˈlaɪsns/",
+      "meaning": "official card that says you can drive",
+      "example": "Here is my driver's license."
+    },
+    {
+      "word": "fuel",
+      "phonetics": "/ˈfjuːəl/",
+      "meaning": "gasoline or ethanol for a car",
+      "example": "The car needs fuel."
+    },
+    {
+      "word": "return",
+      "phonetics": "/rɪˈtɜːrn/",
+      "meaning": "bring something back",
+      "example": "Return the car on Monday."
+    },
+    {
+      "word": "damage",
+      "phonetics": "/ˈdæmɪdʒ/",
+      "meaning": "harm or a broken part",
+      "example": "There is small damage on the door."
+    },
+    {
+      "word": "automatic",
+      "phonetics": "/ˌɔːtəˈmætɪk/",
+      "meaning": "a car that changes gears by itself",
+      "example": "I prefer an automatic car."
+    },
+    {
+      "word": "pick up",
+      "phonetics": "/pɪk ʌp/",
+      "meaning": "go and get something",
+      "example": "We pick up the car at nine."
+    }
+  ],
+  "expressions": [
+    {
+      "phrase": "I'd like to rent a car for three days.",
+      "meaning": "I want a car for three days.",
+      "example": "I'd like to rent a car for three days, please."
+    },
+    {
+      "phrase": "Does that include insurance?",
+      "meaning": "Is insurance in the price?",
+      "example": "Does that include insurance and taxes?"
+    },
+    {
+      "phrase": "When do I need to return it?",
+      "meaning": "What is the last time to bring it back?",
+      "example": "When do I need to return it on Sunday?"
+    },
+    {
+      "phrase": "Can I pay at pick-up?",
+      "meaning": "Can I pay when I get the car?",
+      "example": "Can I pay at pick-up with my card?"
+    },
+    {
+      "phrase": "There is a scratch here.",
+      "meaning": "I see a small mark on the car.",
+      "example": "Look, there is a scratch here on the door."
+    }
+  ],
+  "listeningScript": "Hello, I have a reservation to rent a car for the weekend. My name is on the list, and here is my driver's license and credit card. I asked for a small automatic car because we are driving to the beach with my family. Does the price include insurance, taxes, and car washing? I do not want surprises later. Also, what about protection for tires and glass? The roads near the beach are not always good. We plan to pick up the car today at nine and return it on Monday at nine. Is that okay? Before we leave, can we walk around the car together and take photos? I see a small scratch on the back door, and I want you to write it down, please. After that, we can start our trip calmly and enjoy the weekend with no stress.",
+  "listeningQuestions": [
+    {
+      "q": "Where is the family driving?",
+      "options": [
+        "To the beach",
+        "To work",
+        "To the airport"
+      ],
+      "answer": "To the beach"
+    },
+    {
+      "q": "What kind of car did the person ask for?",
+      "options": [
+        "A big truck",
+        "A small automatic car",
+        "A motorcycle"
+      ],
+      "answer": "A small automatic car"
+    },
+    {
+      "q": "Why take photos before leaving?",
+      "options": [
+        "For Instagram",
+        "To show a scratch",
+        "To sell the car"
+      ],
+      "answer": "To show a scratch"
+    }
+  ],
+  "speakingPrompt": "Mission: Rent a car for a weekend trip. Ask about the total price, insurance, fuel, and return time, and point out one scratch. Do not read a script. Record yourself, listen, then record again fixing ONE thing, like a question form or a clear price."
+},
+{
+  "id": "a2-l13",
+  "level": "A2",
+  "number": 33,
+  "title": "The Internet Is Down",
+  "iconName": "WifiOff",
+  "objective": "Explain an internet problem, answer support questions, and ask for a technician or a discount.",
+  "warmupQuestions": [
+    "What do you do when the internet stops?",
+    "Do you work or study online?",
+    "How many people use Wi-Fi at your home?",
+    "Is your internet fast or slow?"
+  ],
+  "vocabulary": [
+    {
+      "word": "down",
+      "phonetics": "/daʊn/",
+      "meaning": "not working",
+      "example": "The internet is down again."
+    },
+    {
+      "word": "router",
+      "phonetics": "/ˈruːtər/",
+      "meaning": "the box that gives Wi-Fi at home",
+      "example": "Restart the router, please."
+    },
+    {
+      "word": "connection",
+      "phonetics": "/kəˈnekʃn/",
+      "meaning": "the link to the internet",
+      "example": "My connection is very slow."
+    },
+    {
+      "word": "restart",
+      "phonetics": "/ˌriːˈstɑːrt/",
+      "meaning": "turn off and on again",
+      "example": "I restarted the router twice."
+    },
+    {
+      "word": "technician",
+      "phonetics": "/tekˈnɪʃn/",
+      "meaning": "a person who fixes technical problems",
+      "example": "A technician will come tomorrow."
+    },
+    {
+      "word": "signal",
+      "phonetics": "/ˈsɪɡnəl/",
+      "meaning": "the strength of Wi-Fi or phone service",
+      "example": "The signal is weak in my bedroom."
+    },
+    {
+      "word": "bill",
+      "phonetics": "/bɪl/",
+      "meaning": "paper or message asking for payment",
+      "example": "My internet bill is due tomorrow."
+    },
+    {
+      "word": "urgent",
+      "phonetics": "/ˈɜːrdʒənt/",
+      "meaning": "very important and needs help now",
+      "example": "This is urgent because I work online."
+    }
+  ],
+  "expressions": [
+    {
+      "phrase": "The internet is down.",
+      "meaning": "The internet is not working.",
+      "example": "Hello, the internet is down at my house."
+    },
+    {
+      "phrase": "I already restarted the router.",
+      "meaning": "I turned it off and on before calling.",
+      "example": "I already restarted the router twice."
+    },
+    {
+      "phrase": "There is a red light.",
+      "meaning": "I see a red light on the box.",
+      "example": "There is a red light on the router."
+    },
+    {
+      "phrase": "When can a technician come?",
+      "meaning": "What day and time can help arrive?",
+      "example": "When can a technician come to my house?"
+    },
+    {
+      "phrase": "Can I get a discount?",
+      "meaning": "Can I pay less because of the problem?",
+      "example": "We had no internet for two days. Can I get a discount?"
+    }
+  ],
+  "listeningScript": "Hello, I am calling because the internet is down at my apartment. It stopped yesterday at seven in the evening, right in the middle of my online English class. I already restarted the router two times, and I checked all the cables. There is a red light on the box, and my phone says “no connection.” My neighbors in the building have the same problem, so I think it is not only my house. I work from home, and tomorrow I have an important meeting at nine. This is urgent for me. When can a technician come? Also, my bill is due this week. Can I get a discount for the days without internet? Please send me a protocol number before we finish this call. Thank you for checking the problem in my area and for your help today.",
+  "listeningQuestions": [
+    {
+      "q": "When did the internet stop?",
+      "options": [
+        "Yesterday at seven",
+        "This morning",
+        "Last week"
+      ],
+      "answer": "Yesterday at seven"
+    },
+    {
+      "q": "What color is the light on the router?",
+      "options": [
+        "Green",
+        "Blue",
+        "Red"
+      ],
+      "answer": "Red"
+    },
+    {
+      "q": "What does the person ask for at the end?",
+      "options": [
+        "A new phone",
+        "A protocol number",
+        "A free computer"
+      ],
+      "answer": "A protocol number"
+    }
+  ],
+  "speakingPrompt": "Mission: Call internet support. Explain when the problem started, what you already tried, why it is urgent, and ask for a technician and a discount. Do not read a script. Record yourself, listen, then record again fixing ONE thing, like past tense verbs or clear times."
+},
+{
+  "id": "a2-l14",
+  "level": "A2",
+  "number": 34,
+  "title": "A Job Interview (First Steps)",
+  "iconName": "Briefcase",
+  "objective": "Introduce yourself, talk about experience and skills, and ask simple questions in a first interview.",
+  "warmupQuestions": [
+    "What job do you want in the future?",
+    "What are you good at?",
+    "Do you like working with people?",
+    "What time do you like to start work?"
+  ],
+  "vocabulary": [
+    {
+      "word": "experience",
+      "phonetics": "/ɪkˈspɪriəns/",
+      "meaning": "work or practice you have done",
+      "example": "I have two years of experience."
+    },
+    {
+      "word": "skill",
+      "phonetics": "/skɪl/",
+      "meaning": "something you can do well",
+      "example": "Speaking English is a useful skill."
+    },
+    {
+      "word": "team",
+      "phonetics": "/tiːm/",
+      "meaning": "people who work together",
+      "example": "I like working in a team."
+    },
+    {
+      "word": "schedule",
+      "phonetics": "/ˈskedʒuːl/",
+      "meaning": "times for work or activities",
+      "example": "What is the work schedule?"
+    },
+    {
+      "word": "salary",
+      "phonetics": "/ˈsæləri/",
+      "meaning": "money you get for your job",
+      "example": "They pay the salary every month."
+    },
+    {
+      "word": "responsible",
+      "phonetics": "/rɪˈspɑːnsəbl/",
+      "meaning": "careful and trusted to do work",
+      "example": "I am responsible and organized."
+    },
+    {
+      "word": "strength",
+      "phonetics": "/streŋθ/",
+      "meaning": "a good quality or skill",
+      "example": "My strength is communication."
+    },
+    {
+      "word": "available",
+      "phonetics": "/əˈveɪləbl/",
+      "meaning": "free to work or start",
+      "example": "I am available next Monday."
+    }
+  ],
+  "expressions": [
+    {
+      "phrase": "Thank you for this opportunity.",
+      "meaning": "Thanks for the chance to talk.",
+      "example": "Thank you for this opportunity to meet you."
+    },
+    {
+      "phrase": "I have experience with customers.",
+      "meaning": "I worked with customers before.",
+      "example": "I have experience with customers and sales."
+    },
+    {
+      "phrase": "I am good at working in a team.",
+      "meaning": "I work well with other people.",
+      "example": "I am good at working in a team."
+    },
+    {
+      "phrase": "Could you tell me about the schedule?",
+      "meaning": "Please explain the work times.",
+      "example": "Could you tell me about the schedule?"
+    },
+    {
+      "phrase": "I can start next week.",
+      "meaning": "I am ready to begin next week.",
+      "example": "If you choose me, I can start next week."
+    }
+  ],
+  "listeningScript": "Good morning, and thank you for this opportunity. My name is Ana, and I live here in Mossoró. I worked in a clothing store for two years, so I have experience with customers, sales, and the cash register. I am responsible, organized, and I like working in a team. Now I am studying English because I want to help more customers and grow in my career. My strength is communication. I listen carefully and I stay calm when the store is busy. I am available to work in the morning or afternoon, and I can start next week. Could you tell me about the schedule and the training? Also, when will you decide about the job? I am very interested, and I would love to work here. Thank you again for your time, and I hope to hear from you soon.",
+  "listeningQuestions": [
+    {
+      "q": "Where did Ana work before?",
+      "options": [
+        "In a clothing store",
+        "In a hospital",
+        "In a bank"
+      ],
+      "answer": "In a clothing store"
+    },
+    {
+      "q": "What is Ana's strength?",
+      "options": [
+        "Cooking",
+        "Communication",
+        "Driving"
+      ],
+      "answer": "Communication"
+    },
+    {
+      "q": "When can Ana start?",
+      "options": [
+        "Next week",
+        "Next year",
+        "Yesterday"
+      ],
+      "answer": "Next week"
+    }
+  ],
+  "speakingPrompt": "Mission: You are in a first job interview. Introduce yourself, talk about experience and one strength, say when you can start, and ask about the schedule. Do not read a script. Record yourself, listen, then record again fixing ONE thing, like “I have” sentences or a polite question."
+},
+{
+  "id": "a2-l15",
+  "level": "A2",
+  "number": 35,
+  "title": "At the Gym",
+  "iconName": "Dumbbell",
+  "objective": "Ask about gym plans, classes and equipment, and talk about a simple exercise routine.",
+  "warmupQuestions": [
+    "Do you exercise every week?",
+    "Do you prefer walking, running, or the gym?",
+    "What time is good for exercise?",
+    "Do you exercise alone or with a friend?"
+  ],
+  "vocabulary": [
+    {
+      "word": "membership",
+      "phonetics": "/ˈmembərʃɪp/",
+      "meaning": "being a member and paying to use a place",
+      "example": "How much is the membership?"
+    },
+    {
+      "word": "workout",
+      "phonetics": "/ˈwɜːrkaʊt/",
+      "meaning": "exercise time",
+      "example": "My workout is forty minutes."
+    },
+    {
+      "word": "treadmill",
+      "phonetics": "/ˈtredmɪl/",
+      "meaning": "a machine for walking or running inside",
+      "example": "I walk on the treadmill."
+    },
+    {
+      "word": "weights",
+      "phonetics": "/weɪts/",
+      "meaning": "heavy objects you lift for exercise",
+      "example": "He lifts weights three times a week."
+    },
+    {
+      "word": "stretch",
+      "phonetics": "/stretʃ/",
+      "meaning": "move your body slowly to get ready",
+      "example": "Stretch before your workout."
+    },
+    {
+      "word": "trainer",
+      "phonetics": "/ˈtreɪnər/",
+      "meaning": "a person who helps you exercise",
+      "example": "The trainer made my plan."
+    },
+    {
+      "word": "sore",
+      "phonetics": "/sɔːr/",
+      "meaning": "painful after exercise",
+      "example": "My legs are sore today."
+    },
+    {
+      "word": "goal",
+      "phonetics": "/ɡoʊl/",
+      "meaning": "something you want to achieve",
+      "example": "My goal is to feel stronger."
+    }
+  ],
+  "expressions": [
+    {
+      "phrase": "How much is the monthly plan?",
+      "meaning": "What is the price every month?",
+      "example": "How much is the monthly plan for students?"
+    },
+    {
+      "phrase": "Can I try one class first?",
+      "meaning": "Can I test a class before I join?",
+      "example": "Can I try one class first this week?"
+    },
+    {
+      "phrase": "Is this machine free?",
+      "meaning": "Can I use this machine now?",
+      "example": "Excuse me, is this machine free?"
+    },
+    {
+      "phrase": "How many times a week?",
+      "meaning": "How often each week?",
+      "example": "How many times a week should I come?"
+    },
+    {
+      "phrase": "I want to get stronger.",
+      "meaning": "My goal is more strength.",
+      "example": "I want to get stronger and sleep better."
+    }
+  ],
+  "listeningScript": "Hi, I want information about the gym. I live near here, and I want to exercise before work. How much is the monthly plan, and is there a sign-up fee? I do not want a long contract right now. Can I try one class first? I like walking on the treadmill, but I also want to learn how to use weights safely. My goal is to get stronger, sleep better, and have more energy. I can come three times a week, on Monday, Wednesday, and Friday. What time is the gym busy? I prefer quiet times. Also, does a trainer help new students with a first workout plan? I am a beginner, so I need simple exercises and clear instructions, please. Thank you for the information, and I hope to start my new routine soon.",
+  "listeningQuestions": [
+    {
+      "q": "How often can the person come?",
+      "options": [
+        "Once a month",
+        "Three times a week",
+        "Every day"
+      ],
+      "answer": "Three times a week"
+    },
+    {
+      "q": "What is one goal?",
+      "options": [
+        "To get stronger",
+        "To buy a car",
+        "To learn to cook"
+      ],
+      "answer": "To get stronger"
+    },
+    {
+      "q": "What does the person want before joining?",
+      "options": [
+        "A free year",
+        "To try one class",
+        "A new job"
+      ],
+      "answer": "To try one class"
+    }
+  ],
+  "speakingPrompt": "Mission: Visit a gym and ask about the monthly plan, busy times, a trial class, and help from a trainer. Say your goal and routine. Do not read a script. Record yourself, listen, then record again fixing ONE thing, like “How much is...?” or days of the week."
+},
+{
+  "id": "a2-l16",
+  "level": "A2",
+  "number": 36,
+  "title": "Planning a Road Trip",
+  "iconName": "Map",
+  "objective": "Plan a road trip with friends: route, stops, costs, food, and what to bring.",
+  "warmupQuestions": [
+    "Do you like road trips?",
+    "Where do you want to go by car in Brazil?",
+    "Who do you travel with?",
+    "What snacks do you take on a trip?"
+  ],
+  "vocabulary": [
+    {
+      "word": "route",
+      "phonetics": "/ruːt/",
+      "meaning": "the way you travel from place to place",
+      "example": "This route is faster."
+    },
+    {
+      "word": "stop",
+      "phonetics": "/stɑːp/",
+      "meaning": "a short break during a trip",
+      "example": "Let's make a stop for coffee."
+    },
+    {
+      "word": "gas station",
+      "phonetics": "/ɡæs ˈsteɪʃn/",
+      "meaning": "a place to buy fuel",
+      "example": "There is a gas station ahead."
+    },
+    {
+      "word": "snack",
+      "phonetics": "/snæk/",
+      "meaning": "small food between meals",
+      "example": "Bring a snack for the road."
+    },
+    {
+      "word": "share",
+      "phonetics": "/ʃer/",
+      "meaning": "divide something with others",
+      "example": "We can share the cost."
+    },
+    {
+      "word": "map",
+      "phonetics": "/mæp/",
+      "meaning": "a picture that shows roads and places",
+      "example": "Check the map before we leave."
+    },
+    {
+      "word": "traffic",
+      "phonetics": "/ˈtræfɪk/",
+      "meaning": "many cars on the road",
+      "example": "Traffic is slow on Friday."
+    },
+    {
+      "word": "playlist",
+      "phonetics": "/ˈpleɪlɪst/",
+      "meaning": "a list of songs",
+      "example": "I made a playlist for the trip."
+    }
+  ],
+  "expressions": [
+    {
+      "phrase": "Let's leave early to avoid traffic.",
+      "meaning": "Start early so roads are not busy.",
+      "example": "Let's leave early to avoid traffic on Saturday."
+    },
+    {
+      "phrase": "We can share the cost.",
+      "meaning": "We divide the money to pay.",
+      "example": "We can share the cost of fuel and food."
+    },
+    {
+      "phrase": "How long is the drive?",
+      "meaning": "How many hours by car?",
+      "example": "How long is the drive to the beach?"
+    },
+    {
+      "phrase": "Let's stop for lunch here.",
+      "meaning": "We will eat lunch at this place.",
+      "example": "Let's stop for lunch here at noon."
+    },
+    {
+      "phrase": "Don't forget the charger.",
+      "meaning": "Remember to bring the charger.",
+      "example": "Don't forget the charger and water."
+    }
+  ],
+  "listeningScript": "Okay, let's plan our road trip for Saturday. We are driving from Mossoró to a small beach town, and the drive is about three hours. Let's leave early, at six in the morning, to avoid traffic and the hot sun. I checked the map, and this route is faster. We can stop at a gas station after one hour for coffee and the bathroom. I will bring water, fruit, and snacks, and you can bring a playlist with good music. We can share the cost of fuel, tolls, and lunch. For lunch, there is a simple restaurant near the beach with fish and rice. Don't forget sunscreen, a towel, and your phone charger. If we leave the beach at four, we arrive home before dinner. It will be a simple, happy day with good friends, good food, and beautiful views.",
+  "listeningQuestions": [
+    {
+      "q": "How long is the drive?",
+      "options": [
+        "About one hour",
+        "About three hours",
+        "About eight hours"
+      ],
+      "answer": "About three hours"
+    },
+    {
+      "q": "Why leave at six?",
+      "options": [
+        "To avoid traffic and hot sun",
+        "To go to work",
+        "To buy a car"
+      ],
+      "answer": "To avoid traffic and hot sun"
+    },
+    {
+      "q": "What will they share?",
+      "options": [
+        "Clothes",
+        "The cost of fuel, tolls, and lunch",
+        "A house"
+      ],
+      "answer": "The cost of fuel, tolls, and lunch"
+    }
+  ],
+  "speakingPrompt": "Mission: Plan a road trip with a friend. Say where and when you go, the route, one stop, food, music, and how you share costs. Do not read a script. Record yourself, listen, then record again fixing ONE thing, like future plans with “will” or “let's.”"
+},
+{
+  "id": "a2-l17",
+  "level": "A2",
+  "number": 37,
+  "title": "Returning a Product",
+  "iconName": "RefreshCcw",
+  "objective": "Return or exchange a product, explain the problem, and ask for a refund or a new item.",
+  "warmupQuestions": [
+    "Have you ever returned something to a store?",
+    "Do you keep receipts?",
+    "What product do you want to change?",
+    "Do you prefer a refund or a new product?"
+  ],
+  "vocabulary": [
+    {
+      "word": "return",
+      "phonetics": "/rɪˈtɜːrn/",
+      "meaning": "bring a product back to the store",
+      "example": "I want to return these shoes."
+    },
+    {
+      "word": "exchange",
+      "phonetics": "/ɪksˈtʃeɪndʒ/",
+      "meaning": "change one product for another",
+      "example": "Can I exchange this shirt?"
+    },
+    {
+      "word": "refund",
+      "phonetics": "/ˈriːfʌnd/",
+      "meaning": "money back from the store",
+      "example": "I would like a refund."
+    },
+    {
+      "word": "receipt",
+      "phonetics": "/rɪˈsiːt/",
+      "meaning": "paper that proves you bought something",
+      "example": "Here is my receipt."
+    },
+    {
+      "word": "broken",
+      "phonetics": "/ˈbroʊkən/",
+      "meaning": "not working or damaged",
+      "example": "The screen is broken."
+    },
+    {
+      "word": "size",
+      "phonetics": "/saɪz/",
+      "meaning": "how big or small something is",
+      "example": "This size is too small."
+    },
+    {
+      "word": "warranty",
+      "phonetics": "/ˈwɔːrənti/",
+      "meaning": "a promise to fix or change a product",
+      "example": "The phone has a one-year warranty."
+    },
+    {
+      "word": "defect",
+      "phonetics": "/ˈdiːfekt/",
+      "meaning": "a problem in how a product was made",
+      "example": "This is a defect, not my fault."
+    }
+  ],
+  "expressions": [
+    {
+      "phrase": "I'd like to return this.",
+      "meaning": "I want to bring this product back.",
+      "example": "Hello, I'd like to return this blender."
+    },
+    {
+      "phrase": "It stopped working yesterday.",
+      "meaning": "It worked before, but now it does not.",
+      "example": "It stopped working yesterday morning."
+    },
+    {
+      "phrase": "Do you have a bigger size?",
+      "meaning": "Is there a larger one?",
+      "example": "Do you have a bigger size in blue?"
+    },
+    {
+      "phrase": "Can I get a refund?",
+      "meaning": "Can I have my money back?",
+      "example": "Can I get a refund to my card?"
+    },
+    {
+      "phrase": "Here is my receipt.",
+      "meaning": "This paper shows my purchase.",
+      "example": "Here is my receipt from last week."
+    }
+  ],
+  "listeningScript": "Good afternoon. I'd like to return this blender, please. I bought it here last Saturday, and here is my receipt. It worked well on Sunday when I made juice, but yesterday it stopped working. I checked the plug and tried another outlet in my kitchen, but nothing happened. There is no light and no sound. I think it has a defect. The box says it has a one-year warranty. I do not want to wait many weeks for a repair because I use it every morning. Can I exchange it for a new one today? If you do not have the same model, I would like a refund to my credit card. Please tell me what documents you need from me. Thank you for your help, because I really need this blender for my breakfast.",
+  "listeningQuestions": [
+    {
+      "q": "What product is the person returning?",
+      "options": [
+        "A blender",
+        "Shoes",
+        "A phone"
+      ],
+      "answer": "A blender"
+    },
+    {
+      "q": "When did the person buy it?",
+      "options": [
+        "Last Saturday",
+        "Yesterday",
+        "Last year"
+      ],
+      "answer": "Last Saturday"
+    },
+    {
+      "q": "What does the person want first?",
+      "options": [
+        "A repair in many weeks",
+        "An exchange for a new one",
+        "A bigger size"
+      ],
+      "answer": "An exchange for a new one"
+    }
+  ],
+  "speakingPrompt": "Mission: Return a broken product to a store. Explain when you bought it, what happened, show your receipt, and ask for an exchange or refund. Do not read a script. Record yourself, listen, then record again fixing ONE thing, like past tense or polite requests."
+},
+{
+  "id": "a2-l18",
+  "level": "A2",
+  "number": 38,
+  "title": "At the Dentist",
+  "iconName": "Stethoscope",
+  "objective": "Describe tooth pain, make an appointment, and understand simple dentist instructions.",
+  "warmupQuestions": [
+    "Do you go to the dentist every year?",
+    "Are you afraid of the dentist?",
+    "Do you brush your teeth twice a day?",
+    "Have you ever had a toothache?"
+  ],
+  "vocabulary": [
+    {
+      "word": "toothache",
+      "phonetics": "/ˈtuːθeɪk/",
+      "meaning": "pain in a tooth",
+      "example": "I have a bad toothache."
+    },
+    {
+      "word": "appointment",
+      "phonetics": "/əˈpɔɪntmənt/",
+      "meaning": "a planned time to see someone",
+      "example": "I need an appointment today."
+    },
+    {
+      "word": "cavity",
+      "phonetics": "/ˈkævəti/",
+      "meaning": "a small hole in a tooth",
+      "example": "You have a small cavity."
+    },
+    {
+      "word": "brush",
+      "phonetics": "/brʌʃ/",
+      "meaning": "clean your teeth with a toothbrush",
+      "example": "Brush your teeth after meals."
+    },
+    {
+      "word": "floss",
+      "phonetics": "/flɔːs/",
+      "meaning": "clean between teeth with special string",
+      "example": "Floss every night."
+    },
+    {
+      "word": "sensitive",
+      "phonetics": "/ˈsensətɪv/",
+      "meaning": "hurts easily with hot or cold",
+      "example": "My tooth is sensitive to cold water."
+    },
+    {
+      "word": "pain",
+      "phonetics": "/peɪn/",
+      "meaning": "a hurt feeling in your body",
+      "example": "The pain is on the left side."
+    },
+    {
+      "word": "checkup",
+      "phonetics": "/ˈtʃekʌp/",
+      "meaning": "a regular visit to check health",
+      "example": "I need a checkup every six months."
+    }
+  ],
+  "expressions": [
+    {
+      "phrase": "I have a toothache.",
+      "meaning": "My tooth hurts.",
+      "example": "Hello, I have a toothache since yesterday."
+    },
+    {
+      "phrase": "It hurts when I drink cold water.",
+      "meaning": "Cold water makes the pain worse.",
+      "example": "It hurts when I drink cold water."
+    },
+    {
+      "phrase": "Can I make an appointment?",
+      "meaning": "Can I plan a visit time?",
+      "example": "Can I make an appointment for tomorrow?"
+    },
+    {
+      "phrase": "Open your mouth, please.",
+      "meaning": "The dentist asks you to open wide.",
+      "example": "Open your mouth, please, and relax."
+    },
+    {
+      "phrase": "How often should I come back?",
+      "meaning": "When is my next visit?",
+      "example": "How often should I come back for a checkup?"
+    }
+  ],
+  "listeningScript": "Hello, I need an appointment with the dentist, please. I have a toothache since yesterday, and the pain is getting worse. It is on the left side, at the back. It hurts when I drink cold water and when I eat something sweet. Last night, I woke up two times because of the pain. I brush my teeth twice a day, but I do not floss every day. I know I need to change that. Do you have a time today in the afternoon? I work in the morning, but I can leave at two. Also, does my health plan cover this visit, or do I need to pay? Please tell me what documents to bring and how early I should arrive. Thank you very much, and please call me if the time changes for any reason.",
+  "listeningQuestions": [
+    {
+      "q": "Where is the pain?",
+      "options": [
+        "On the left side, at the back",
+        "In the ear",
+        "In the hand"
+      ],
+      "answer": "On the left side, at the back"
+    },
+    {
+      "q": "What makes it hurt?",
+      "options": [
+        "Cold water and sweet food",
+        "Walking",
+        "Reading"
+      ],
+      "answer": "Cold water and sweet food"
+    },
+    {
+      "q": "What time can the person leave work?",
+      "options": [
+        "At nine",
+        "At two",
+        "At six"
+      ],
+      "answer": "At two"
+    }
+  ],
+  "speakingPrompt": "Mission: Call a dentist. Describe your tooth pain, say when it started and what makes it worse, and ask for an appointment and price or health plan information. Do not read a script. Record yourself, listen, then record again fixing ONE thing, like “since yesterday” or pain words."
+},
+{
+  "id": "a2-l19",
+  "level": "A2",
+  "number": 39,
+  "title": "Moving to a New City",
+  "iconName": "Building2",
+  "objective": "Talk about moving, ask about a neighborhood, rent, transport, and making new friends.",
+  "warmupQuestions": [
+    "Have you ever moved to a new city?",
+    "What is important in a neighborhood?",
+    "Do you prefer a house or an apartment?",
+    "How do you make new friends?"
+  ],
+  "vocabulary": [
+    {
+      "word": "move",
+      "phonetics": "/muːv/",
+      "meaning": "go to live in a new place",
+      "example": "We move next month."
+    },
+    {
+      "word": "neighborhood",
+      "phonetics": "/ˈneɪbərhʊd/",
+      "meaning": "the area around your home",
+      "example": "This neighborhood is quiet."
+    },
+    {
+      "word": "rent",
+      "phonetics": "/rent/",
+      "meaning": "money you pay every month for a home",
+      "example": "The rent is fifteen hundred reais."
+    },
+    {
+      "word": "furnished",
+      "phonetics": "/ˈfɜːrnɪʃt/",
+      "meaning": "with furniture inside",
+      "example": "The apartment is furnished."
+    },
+    {
+      "word": "nearby",
+      "phonetics": "/ˌnɪrˈbaɪ/",
+      "meaning": "close to a place",
+      "example": "There is a market nearby."
+    },
+    {
+      "word": "landlord",
+      "phonetics": "/ˈlændlɔːrd/",
+      "meaning": "the owner of a rented home",
+      "example": "The landlord lives in the same building."
+    },
+    {
+      "word": "contract",
+      "phonetics": "/ˈkɑːntrækt/",
+      "meaning": "a written agreement",
+      "example": "Read the contract carefully."
+    },
+    {
+      "word": "lonely",
+      "phonetics": "/ˈloʊnli/",
+      "meaning": "sad because you are alone",
+      "example": "I felt lonely in the first weeks."
+    }
+  ],
+  "expressions": [
+    {
+      "phrase": "I'm moving for work.",
+      "meaning": "My job is the reason for the move.",
+      "example": "I'm moving for work next month."
+    },
+    {
+      "phrase": "Is the neighborhood safe?",
+      "meaning": "Is the area good and not dangerous?",
+      "example": "Is the neighborhood safe at night?"
+    },
+    {
+      "phrase": "What is included in the rent?",
+      "meaning": "What do I get for the monthly price?",
+      "example": "What is included in the rent: water or internet?"
+    },
+    {
+      "phrase": "How far is it from the center?",
+      "meaning": "What is the distance to downtown?",
+      "example": "How far is it from the center by bus?"
+    },
+    {
+      "phrase": "I want to meet new people.",
+      "meaning": "I want to make friends.",
+      "example": "I want to meet new people in my building."
+    }
+  ],
+  "listeningScript": "Next month, I am moving to a new city for work. I am excited, but also a little nervous. I found a small furnished apartment near my new office. The rent is a little high, but water and internet are included. The landlord seems friendly, and the contract is for twelve months. The neighborhood looks quiet, with a market, a pharmacy, and a bus stop nearby. How far is it from the center? About twenty minutes by bus, the landlord said. I do not know many people there yet, and I do not want to feel lonely. I plan to join a gym, take an English class, and talk to neighbors in the building. I hope this move is a good new start for me. Thank you to my family for helping me pack and for believing in this change.",
+  "listeningQuestions": [
+    {
+      "q": "Why is the person moving?",
+      "options": [
+        "For work",
+        "For vacation",
+        "For school only"
+      ],
+      "answer": "For work"
+    },
+    {
+      "q": "What is included in the rent?",
+      "options": [
+        "Food and a car",
+        "Water and internet",
+        "A gym and cinema"
+      ],
+      "answer": "Water and internet"
+    },
+    {
+      "q": "How will the person meet people?",
+      "options": [
+        "Stay home alone",
+        "Join a gym and take a class",
+        "Sleep all day"
+      ],
+      "answer": "Join a gym and take a class"
+    }
+  ],
+  "speakingPrompt": "Mission: Tell a friend you are moving to a new city. Explain why, describe the apartment and neighborhood, talk about rent and transport, and say how you will meet people. Do not read a script. Record yourself, listen, then record again fixing ONE thing, like “near/far” or future plans."
+},
+{
+  "id": "a2-l20",
+  "level": "A2",
+  "number": 40,
+  "title": "A Surprise for Mom",
+  "iconName": "Gift",
+  "objective": "Plan a surprise for your mom: gift, food, family help, budget, and a kind message.",
+  "warmupQuestions": [
+    "When is your mom's birthday?",
+    "What gift does your mom like?",
+    "Do you cook for your family?",
+    "Do you like surprises?"
+  ],
+  "vocabulary": [
+    {
+      "word": "surprise",
+      "phonetics": "/sərˈpraɪz/",
+      "meaning": "something unexpected and happy",
+      "example": "We planned a surprise for Mom."
+    },
+    {
+      "word": "gift",
+      "phonetics": "/ɡɪft/",
+      "meaning": "something you give to someone",
+      "example": "This gift is for you."
+    },
+    {
+      "word": "flowers",
+      "phonetics": "/ˈflaʊərz/",
+      "meaning": "beautiful plants people give as gifts",
+      "example": "She loves yellow flowers."
+    },
+    {
+      "word": "cake",
+      "phonetics": "/keɪk/",
+      "meaning": "sweet food for celebrations",
+      "example": "We ordered a chocolate cake."
+    },
+    {
+      "word": "decorate",
+      "phonetics": "/ˈdekəreɪt/",
+      "meaning": "make a place look beautiful",
+      "example": "Let's decorate the living room."
+    },
+    {
+      "word": "budget",
+      "phonetics": "/ˈbʌdʒɪt/",
+      "meaning": "money you plan to spend",
+      "example": "Our budget is three hundred reais."
+    },
+    {
+      "word": "secret",
+      "phonetics": "/ˈsiːkrət/",
+      "meaning": "something others must not know",
+      "example": "Keep it a secret, please."
+    },
+    {
+      "word": "hug",
+      "phonetics": "/hʌɡ/",
+      "meaning": "put your arms around someone with love",
+      "example": "Give Mom a big hug."
+    }
+  ],
+  "expressions": [
+    {
+      "phrase": "Let's keep it a secret.",
+      "meaning": "Do not tell her yet.",
+      "example": "Let's keep it a secret until Sunday."
+    },
+    {
+      "phrase": "She is going to love it.",
+      "meaning": "She will be very happy.",
+      "example": "She is going to love it, I know."
+    },
+    {
+      "phrase": "Can you help me decorate?",
+      "meaning": "Please help make the room beautiful.",
+      "example": "Can you help me decorate on Saturday?"
+    },
+    {
+      "phrase": "We can share the cost.",
+      "meaning": "We divide the money to pay.",
+      "example": "We can share the cost of the cake."
+    },
+    {
+      "phrase": "Thank you for everything, Mom.",
+      "meaning": "A kind message of gratitude.",
+      "example": "Thank you for everything, Mom. We love you."
+    }
+  ],
+  "listeningScript": "This Sunday is my mom's birthday, and we are planning a small surprise at home. Please keep it a secret. My sister is ordering a chocolate cake from the bakery near our house, and I am buying yellow flowers because Mom loves them. Our budget is three hundred reais, and we can share the cost. On Saturday afternoon, we will decorate the living room with balloons and photos of the family. My dad will take Mom for a walk in the park, so she does not see anything. When she opens the door, we will sing, give her a big hug, and give her a card. In the card, we wrote, “Thank you for everything, Mom.” She is going to love it. It is a simple plan, but it comes from our hearts and from our love.",
+  "listeningQuestions": [
+    {
+      "q": "When is Mom's birthday?",
+      "options": [
+        "This Sunday",
+        "Next month",
+        "Yesterday"
+      ],
+      "answer": "This Sunday"
+    },
+    {
+      "q": "What flowers is the person buying?",
+      "options": [
+        "Red roses",
+        "Yellow flowers",
+        "White flowers"
+      ],
+      "answer": "Yellow flowers"
+    },
+    {
+      "q": "What will Dad do?",
+      "options": [
+        "Cook the cake",
+        "Take Mom for a walk",
+        "Decorate alone"
+      ],
+      "answer": "Take Mom for a walk"
+    }
+  ],
+  "speakingPrompt": "Mission: Plan a surprise for your mom with a family member. Say the date, gift, cake, decorations, budget, and your secret plan, then say a kind message for her. Do not read a script. Record yourself, listen, then record again fixing ONE thing, like “will” plans or warm, clear pronunciation."
+},
+{ id: "b1-l1", level: "B1", number: 41, title: "Talking About Life Experiences", iconName: "Plane", objective: "Talk about past experiences and personal growth, discuss challenges and important life lessons, and explain what an experience taught you.",
     warmupQuestions: ["What is one interesting experience you have had?", "Have you ever traveled alone?", "Have you ever tried something new that was difficult?", "Do you think experiences are more important than things? Why?"],
     vocabulary: [
       { word: "Life experience", phonetics: "/laɪf ɪkˈspɪriəns/", meaning: "An important event or situation in your life", example: "Traveling alone was an important life experience for me." },
@@ -1947,7 +3202,7 @@ const LESSON_BLUEPRINTS = [
       { q: "According to the speaker, facing challenges can help us become...", options: ["Richer", "More mature", "More popular"], answer: "More mature" }
     ],
     speakingPrompt: "Your mission: tell a friend about an experience that changed you. Say what happened, where it happened, how you felt, what you learned, and how it changed you. Example: 'One experience that changed me was my first trip alone. At first, I felt nervous, but it helped me become more independent.'" },
-  { id: "b1-l2", level: "B1", number: 32, title: "Giving Opinions and Explaining Reasons", iconName: "BookOpen", objective: "Give opinions clearly, explain your reasons with because and one reason is, and support your ideas with examples.",
+  { id: "b1-l2", level: "B1", number: 42, title: "Giving Opinions and Explaining Reasons", iconName: "BookOpen", objective: "Give opinions clearly, explain your reasons with because and one reason is, and support your ideas with examples.",
     warmupQuestions: ["When do people give opinions in everyday life?", "Why is it useful to explain your opinion?", "What topics do you usually have strong opinions about?", "Why do examples help communication?"],
     vocabulary: [
       { word: "Opinion", phonetics: "/əˈpɪnjən/", meaning: "What you think about something", example: "Everyone has an opinion about something." },
@@ -1973,7 +3228,7 @@ const LESSON_BLUEPRINTS = [
       { q: "According to the audio, learning English is important because it can help people...", options: ["Cook and clean", "Travel, work, and communicate", "Sleep more"], answer: "Travel, work, and communicate" }
     ],
     speakingPrompt: "Your mission: convince a friend about learning English or online classes. Give your opinion, one or two reasons, and one example, then finish with a closing sentence. Example: 'In my opinion, online classes are practical. One reason is that they save time. For example, you don't need to travel to study.'" },
-  { id: "b1-l3", level: "B1", number: 33, title: "Work, Jobs and Responsibilities", iconName: "Briefcase", objective: "Talk about jobs and their responsibilities, describe the qualities of a good professional, and explain why a good job is not only about money.",
+  { id: "b1-l3", level: "B1", number: 43, title: "Work, Jobs and Responsibilities", iconName: "Briefcase", objective: "Talk about jobs and their responsibilities, describe the qualities of a good professional, and explain why a good job is not only about money.",
     warmupQuestions: ["What job would you like to have? Why?", "What responsibilities does a teacher have?", "What makes a good professional?", "Is money the most important part of a job? Why or why not?"],
     vocabulary: [
       { word: "Responsibility", phonetics: "/rɪˌspɑːnsəˈbɪləti/", meaning: "Something you must do as part of your job", example: "Every job has different responsibilities." },
@@ -1999,7 +3254,7 @@ const LESSON_BLUEPRINTS = [
       { q: "What can make work stressful?", options: ["Deadlines and difficult tasks", "Vacations and free time", "Online games"], answer: "Deadlines and difficult tasks" }
     ],
     speakingPrompt: "Your mission: present a job you admire to a partner. Say what the job is, its responsibilities, the important qualities for it, and why it is useful. Example: 'A teacher needs to prepare lessons and help students. In my opinion, a good teacher is organized and respectful.'" },
-  { id: "b1-l4", level: "B1", number: 34, title: "Technology in Everyday Life", iconName: "Star", objective: "Talk about how technology helps in everyday life, describe problems like losing focus, and explain how to use technology in a balanced way.",
+  { id: "b1-l4", level: "B1", number: 44, title: "Technology in Everyday Life", iconName: "Star", objective: "Talk about how technology helps in everyday life, describe problems like losing focus, and explain how to use technology in a balanced way.",
     warmupQuestions: ["How often do you use technology every day?", "What apps do you use the most?", "How does technology help you study or work?", "Do you think people spend too much time online? Why?"],
     vocabulary: [
       { word: "Everyday life", phonetics: "/ˈevrideɪ laɪf/", meaning: "Your normal daily activities", example: "Technology is part of almost everything we do in everyday life." },
@@ -2025,7 +3280,7 @@ const LESSON_BLUEPRINTS = [
       { q: "In the speaker's opinion, technology is useful when...", options: ["It is expensive", "It replaces all activities", "We control it"], answer: "We control it" }
     ],
     speakingPrompt: "Your mission: explain your technology habits to a friend and suggest one improvement. Say what you use, why you use it, one problem, and how to use it better. Example: 'I use my phone to talk to friends. One problem is losing focus, so I try to take breaks.'" },
-  { id: "b1-l5", level: "B1", number: 35, title: "Healthy Habits and Lifestyle", iconName: "Heart", objective: "Talk about healthy habits and lifestyle, explain why small realistic choices matter, and describe rest and mental health.",
+  { id: "b1-l5", level: "B1", number: 45, title: "Healthy Habits and Lifestyle", iconName: "Heart", objective: "Talk about healthy habits and lifestyle, explain why small realistic choices matter, and describe rest and mental health.",
     warmupQuestions: ["What healthy habit do you already have?", "What habits would you like to improve?", "What do you do to relax or rest?", "Do you think small habits can create big changes? Why?"],
     vocabulary: [
       { word: "Healthy habit", phonetics: "/ˈhelθi ˈhæbɪt/", meaning: "Something good you do regularly for your health", example: "A healthy habit is walking every day." },
@@ -2051,7 +3306,7 @@ const LESSON_BLUEPRINTS = [
       { q: "In the speaker's opinion, a healthy lifestyle should be...", options: ["Expensive and perfect", "Possible and realistic", "Only for athletes"], answer: "Possible and realistic" }
     ],
     speakingPrompt: "Your mission: build a realistic healthy plan for a busy friend. Include one habit they already have, one habit to improve, why it matters, and one realistic change for this week. Example: 'I try to walk for twenty minutes. It helps me have more energy.'" },
-  { id: "b1-l6", level: "B1", number: 36, title: "Travel Problems and Solutions", iconName: "MapPin", objective: "Talk about common travel problems, explain solutions for delays, lost luggage and getting lost, and say how to prepare before a trip.",
+  { id: "b1-l6", level: "B1", number: 46, title: "Travel Problems and Solutions", iconName: "MapPin", objective: "Talk about common travel problems, explain solutions for delays, lost luggage and getting lost, and say how to prepare before a trip.",
     warmupQuestions: ["What travel problems have you had before?", "What can people do if they get lost?", "Why is it useful to know some local language when traveling?", "What should people prepare before a trip?"],
     vocabulary: [
       { word: "Flight delayed", phonetics: "/flaɪt dɪˈleɪd/", meaning: "A plane leaving later than planned", example: "Your flight can be delayed when it leaves late." },
@@ -2077,7 +3332,7 @@ const LESSON_BLUEPRINTS = [
       { q: "What is a good thing to do before traveling?", options: ["Ignore transportation", "Save addresses and check transportation options", "Sleep at the bus station"], answer: "Save addresses and check transportation options" }
     ],
     speakingPrompt: "Your mission: help a friend whose trip went wrong. Describe the problem, what they should do, who can help, and the result you hope for. Example: 'If your flight is delayed, stay calm and check the next option. You can ask someone at the airport for help.'" },
-  { id: "b1-l7", level: "B1", number: 37, title: "Making Suggestions and Giving Advice", iconName: "Users", objective: "Make suggestions and give advice politely with should, could and why don't you, and explain what makes advice kind, clear and realistic.",
+  { id: "b1-l7", level: "B1", number: 47, title: "Making Suggestions and Giving Advice", iconName: "Users", objective: "Make suggestions and give advice politely with should, could and why don't you, and explain what makes advice kind, clear and realistic.",
     warmupQuestions: ["When do people usually ask for advice?", "What advice do you often give to friends?", "How can people give advice politely?", "Why should advice be realistic?"],
     vocabulary: [
       { word: "Suggestion", phonetics: "/səɡˈdʒestʃən/", meaning: "An idea you offer to help someone", example: "One suggestion for improving English is to practice a little every day." },
@@ -2103,7 +3358,7 @@ const LESSON_BLUEPRINTS = [
       { q: "Which expression is softer and more polite?", options: ["Do it now.", "Maybe you could try.", "You must do this."], answer: "Maybe you could try." }
     ],
     speakingPrompt: "Your mission: a friend is stressed and wants to improve their English. Give two suggestions using soft, polite expressions and explain why each one helps. Example: 'You should practice a little every day. Why don't you watch short videos in English?'" },
-  { id: "b1-l8", level: "B1", number: 38, title: "Talking About Future Plans", iconName: "Calendar", objective: "Talk about future plans and goals for studying, work and travel, and explain why plans need action, organization and patience.",
+  { id: "b1-l8", level: "B1", number: 48, title: "Talking About Future Plans", iconName: "Calendar", objective: "Talk about future plans and goals for studying, work and travel, and explain why plans need action, organization and patience.",
     warmupQuestions: ["What future plans do you have for next year?", "Why do people make plans for the future?", "What goals are important to you now?", "How can English help your future?"],
     vocabulary: [
       { word: "Future plans", phonetics: "/ˈfjuːtʃər plænz/", meaning: "Things you intend to do later", example: "People make future plans for many reasons." },
@@ -2129,7 +3384,7 @@ const LESSON_BLUEPRINTS = [
       { q: "What do plans need?", options: ["Luck only", "Action, organization, and patience", "Perfect conditions"], answer: "Action, organization, and patience" }
     ],
     speakingPrompt: "Your mission: present your most important future plan to a partner. Say your plan, why it matters, what actions you need this month, and the result you hope for. Example: 'Next year, I would like to take an English exam. I need to study regularly to feel more confident.'" },
-  { id: "b1-l9", level: "B1", number: 39, title: "Social Media and Online Habits", iconName: "Music", objective: "Talk about social media and online habits, describe problems like comparison and screen time, and explain healthy ways to stay connected.",
+  { id: "b1-l9", level: "B1", number: 49, title: "Social Media and Online Habits", iconName: "Music", objective: "Talk about social media and online habits, describe problems like comparison and screen time, and explain healthy ways to stay connected.",
     warmupQuestions: ["How often do you use social media?", "What do people usually do on social media?", "What are some good things about social media?", "How can people use social media in a better way?"],
     vocabulary: [
       { word: "Online habits", phonetics: "/ˈɑːnlaɪn ˈhæbɪts/", meaning: "Things you regularly do on the internet", example: "Healthy online habits are important." },
@@ -2155,7 +3410,7 @@ const LESSON_BLUEPRINTS = [
       { q: "In the speaker's opinion, social media should be...", options: ["Something that controls us", "A tool", "A competition"], answer: "A tool" }
     ],
     speakingPrompt: "Your mission: do a social media audit with a friend. Say what you usually do online, one positive habit, one habit to improve, and how social media affects you. Example: 'I use social media to talk to friends. A healthy habit is limiting screen time and taking breaks.'" },
-  { id: "b1-l10", level: "B1", number: 40, title: "Solving Problems in Daily Life", iconName: "Home", objective: "Talk about solving problems in daily life, explain the steps of staying calm and understanding the problem, and discuss decisions and conflicts politely.",
+  { id: "b1-l10", level: "B1", number: 50, title: "Solving Problems in Daily Life", iconName: "Home", objective: "Talk about solving problems in daily life, explain the steps of staying calm and understanding the problem, and discuss decisions and conflicts politely.",
     warmupQuestions: ["What small problems happen in daily life?", "Why is it important to stay calm when there is a problem?", "What do you usually do when you are late?", "How can people solve disagreements politely?"],
     vocabulary: [
       { word: "Calm", phonetics: "/kɑːm/", meaning: "Relaxed and not worried", example: "When we have a problem, the first step is to stay calm." },
@@ -2183,9 +3438,1229 @@ const LESSON_BLUEPRINTS = [
     speakingPrompt: "Your mission: solve a real daily problem with a partner. Describe the problem, what happened, two possible solutions, and the result you choose. Example: 'The first step is to stay calm. One possible solution is to send a message and explain the situation.'" },
   // B2 (10 book lessons, full A1 standard)
 {
+  "id": "b1-l11",
+  "level": "B1",
+  "number": 51,
+  "title": "The Trip That Went Wrong",
+  "iconName": "Plane",
+  "objective": "Tell a story about a trip problem in the past, explain what happened first, next and finally, and say how you solved it.",
+  "warmupQuestions": [
+    "Have you ever missed a bus, flight or train? What happened?",
+    "What is the worst problem you can have on a trip?",
+    "Do you prefer to plan every detail or decide during the trip? Why?",
+    "When something goes wrong while traveling, who do you usually call first?"
+  ],
+  "vocabulary": [
+    {
+      "word": "delay",
+      "phonetics": "/dɪˈleɪ/",
+      "meaning": "atraso; when something happens later than planned",
+      "example": "Our flight had a two-hour delay because of rain."
+    },
+    {
+      "word": "miss",
+      "phonetics": "/mɪs/",
+      "meaning": "perder (ônibus, voo); to arrive too late for transport",
+      "example": "We ran, but we still missed the last bus."
+    },
+    {
+      "word": "luggage",
+      "phonetics": "/ˈlʌɡɪdʒ/",
+      "meaning": "bagagem; bags you take on a trip",
+      "example": "My luggage arrived one day after me."
+    },
+    {
+      "word": "book",
+      "phonetics": "/bʊk/",
+      "meaning": "reservar; to reserve a hotel, ticket or table",
+      "example": "I booked a small hotel near the beach."
+    },
+    {
+      "word": "crowded",
+      "phonetics": "/ˈkraʊdɪd/",
+      "meaning": "lotado; full of people",
+      "example": "The station was crowded on Friday night."
+    },
+    {
+      "word": "refund",
+      "phonetics": "/ˈriːfʌnd/",
+      "meaning": "reembolso; money given back to you",
+      "example": "The airline gave us a full refund."
+    },
+    {
+      "word": "stuck",
+      "phonetics": "/stʌk/",
+      "meaning": "preso, travado; unable to move or continue",
+      "example": "We were stuck in traffic for three hours."
+    },
+    {
+      "word": "instead",
+      "phonetics": "/ɪnˈsted/",
+      "meaning": "em vez disso; in place of something else",
+      "example": "The hotel was full, so we stayed with friends instead."
+    }
+  ],
+  "expressions": [
+    {
+      "phrase": "things went wrong",
+      "meaning": "things did not happen as planned",
+      "example": "Everything was fine until the car broke and things went wrong."
+    },
+    {
+      "phrase": "in the end",
+      "meaning": "finally, after everything",
+      "example": "In the end, we arrived tired but happy."
+    },
+    {
+      "phrase": "luckily",
+      "meaning": "por sorte; fortunately",
+      "example": "Luckily, a kind driver stopped to help us."
+    },
+    {
+      "phrase": "it turned out",
+      "meaning": "descobriu-se que; the final result was",
+      "example": "It turned out the hotel was only five minutes away."
+    },
+    {
+      "phrase": "make the best of it",
+      "meaning": "aproveitar o melhor da situação",
+      "example": "The beach was closed, so we made the best of it and visited the town."
+    }
+  ],
+  "listeningScript": "Last year, I traveled with two friends to a beach town about five hours from home. We planned everything carefully and booked a small hotel near the sea. On Friday afternoon, we left work early and drove to the bus station. The place was extremely crowded, and our bus had a long delay because of heavy rain on the highway. When it finally arrived, we were tired and hungry, but still excited. Halfway there, the driver stopped at a small restaurant and told us the road ahead was closed. We were stuck there for almost three hours, with no phone signal and very little food. Luckily, the restaurant owner was very kind and let us charge our phones. We called the hotel, and the receptionist said she would keep our room. We arrived after midnight, wet and exhausted. The next morning, the sun was shining, the beach was beautiful, and we laughed about the whole adventure. In the end, the difficult trip became our favorite story.",
+  "listeningQuestions": [
+    {
+      "q": "Why was the bus delayed?",
+      "options": [
+        "Because of heavy rain",
+        "Because the driver was sick",
+        "Because the station was closed"
+      ],
+      "answer": "Because of heavy rain"
+    },
+    {
+      "q": "Where did they wait when the road was closed?",
+      "options": [
+        "At a hotel",
+        "At a small restaurant",
+        "At the bus station"
+      ],
+      "answer": "At a small restaurant"
+    },
+    {
+      "q": "How did they feel the next morning?",
+      "options": [
+        "Angry about the trip",
+        "They laughed about it",
+        "They wanted a refund"
+      ],
+      "answer": "They laughed about it"
+    }
+  ],
+  "speakingPrompt": "MISSION: Tell a friend the story of a real or imagined trip that went wrong. Do not read a script. Explain the plan, the problem, what you did, and how it ended. Record yourself for 1 to 2 minutes, listen to the recording, choose ONE thing to fix (for example past verbs, pronunciation, or connecting words like first, then, finally), and record it again fixing only that one thing."
+},
+{
+  "id": "b1-l12",
+  "level": "B1",
+  "number": 52,
+  "title": "Money Habits",
+  "iconName": "Wallet",
+  "objective": "Talk about everyday money habits, compare spending and saving, and give simple advice using should and shouldn't.",
+  "warmupQuestions": [
+    "Do you usually pay with cash, card or Pix? Why?",
+    "What do you spend money on every week without thinking much?",
+    "Is it easy or difficult for you to save money? Why?",
+    "What is one thing you want to buy, but you are waiting to save for?"
+  ],
+  "vocabulary": [
+    {
+      "word": "spend",
+      "phonetics": "/spend/",
+      "meaning": "gastar; to use money to buy things",
+      "example": "I spend too much money on delivery food."
+    },
+    {
+      "word": "save",
+      "phonetics": "/seɪv/",
+      "meaning": "economizar, guardar; to keep money for later",
+      "example": "I save a little money every month."
+    },
+    {
+      "word": "budget",
+      "phonetics": "/ˈbʌdʒɪt/",
+      "meaning": "orçamento; a plan for how to use your money",
+      "example": "My budget for food is six hundred reais."
+    },
+    {
+      "word": "bill",
+      "phonetics": "/bɪl/",
+      "meaning": "conta; money you must pay for a service",
+      "example": "The electricity bill was higher this month."
+    },
+    {
+      "word": "afford",
+      "phonetics": "/əˈfɔːrd/",
+      "meaning": "ter condições de pagar; to have enough money for something",
+      "example": "I cannot afford a new phone right now."
+    },
+    {
+      "word": "discount",
+      "phonetics": "/ˈdɪskaʊnt/",
+      "meaning": "desconto; a lower price",
+      "example": "Students get a discount at this store."
+    },
+    {
+      "word": "waste",
+      "phonetics": "/weɪst/",
+      "meaning": "desperdiçar; to use money badly",
+      "example": "Do not waste money on things you never use."
+    },
+    {
+      "word": "salary",
+      "phonetics": "/ˈsæləri/",
+      "meaning": "salário; money you receive for your work",
+      "example": "My salary arrives at the end of the month."
+    }
+  ],
+  "expressions": [
+    {
+      "phrase": "keep track of",
+      "meaning": "acompanhar, controlar; to record and follow",
+      "example": "I keep track of my spending in a notebook."
+    },
+    {
+      "phrase": "cut down on",
+      "meaning": "reduzir; to do or use less of something",
+      "example": "I need to cut down on eating out."
+    },
+    {
+      "phrase": "little by little",
+      "meaning": "aos poucos; slowly, in small amounts",
+      "example": "Little by little, my savings are growing."
+    },
+    {
+      "phrase": "be worth it",
+      "meaning": "valer a pena; to be good for the price or effort",
+      "example": "The course was expensive, but it was worth it."
+    },
+    {
+      "phrase": "run out of money",
+      "meaning": "ficar sem dinheiro",
+      "example": "If I buy this now, I will run out of money."
+    }
+  ],
+  "listeningScript": "A few months ago, I realized I never knew where my money went. My salary arrived, I paid the rent and the bills, and by the middle of the month I had almost nothing left. I decided to keep track of everything for thirty days. I wrote down every coffee, every bus ticket and every small purchase at the market. The result surprised me. I was spending a lot on delivery food, snacks and things I bought online late at night. I did not stop enjoying life, but I made a simple budget. Now I save a small amount as soon as my salary arrives, before I spend anything. I also cook at home more often and only order food once a week. Little by little, things changed. Last month, for the first time, I finished the month with money in my account, and I felt much calmer and more in control. That calm feeling, I discovered, is worth much more than any small purchase I used to make.",
+  "listeningQuestions": [
+    {
+      "q": "What problem did the speaker have before?",
+      "options": [
+        "The salary never arrived",
+        "The money finished before the end of the month",
+        "The rent was free"
+      ],
+      "answer": "The money finished before the end of the month"
+    },
+    {
+      "q": "What surprised the speaker?",
+      "options": [
+        "Spending on delivery, snacks and online shopping",
+        "The price of bus tickets",
+        "The electricity bill was low"
+      ],
+      "answer": "Spending on delivery, snacks and online shopping"
+    },
+    {
+      "q": "What does the speaker do now when the salary arrives?",
+      "options": [
+        "Buys something online",
+        "Saves a small amount first",
+        "Orders delivery food"
+      ],
+      "answer": "Saves a small amount first"
+    }
+  ],
+  "speakingPrompt": "MISSION: Give money advice to a friend who always runs out of money before the end of the month. Do not read a script. Explain two habits to change and one simple plan to start this week, using should and shouldn't. Record yourself for 1 to 2 minutes, listen to the recording, choose ONE thing to fix (for example should/shouldn't, vocabulary, or pronunciation), and record it again fixing only that one thing."
+},
+{
+  "id": "b1-l13",
+  "level": "B1",
+  "number": 53,
+  "title": "Learning Something New",
+  "iconName": "GraduationCap",
+  "objective": "Describe learning a new skill, talk about difficulties and progress, and explain what helped you improve.",
+  "warmupQuestions": [
+    "What is something new you learned in the last year?",
+    "Do you learn better alone, with a teacher, or with friends? Why?",
+    "What skill would you like to learn if you had more time?",
+    "When learning is difficult, what helps you continue?"
+  ],
+  "vocabulary": [
+    {
+      "word": "skill",
+      "phonetics": "/skɪl/",
+      "meaning": "habilidade; something you learn to do well",
+      "example": "Cooking is a useful skill for everyday life."
+    },
+    {
+      "word": "practice",
+      "phonetics": "/ˈpræktɪs/",
+      "meaning": "praticar; to do something many times to improve",
+      "example": "I practice English for twenty minutes a day."
+    },
+    {
+      "word": "beginner",
+      "phonetics": "/bɪˈɡɪnər/",
+      "meaning": "iniciante; a person who is starting to learn",
+      "example": "I am still a beginner at the guitar."
+    },
+    {
+      "word": "improve",
+      "phonetics": "/ɪmˈpruːv/",
+      "meaning": "melhorar; to become better",
+      "example": "Your pronunciation will improve with practice."
+    },
+    {
+      "word": "mistake",
+      "phonetics": "/mɪˈsteɪk/",
+      "meaning": "erro; something wrong that you do",
+      "example": "Do not be afraid to make mistakes."
+    },
+    {
+      "word": "patient",
+      "phonetics": "/ˈpeɪʃnt/",
+      "meaning": "paciente; calm while waiting or learning",
+      "example": "You need to be patient with yourself."
+    },
+    {
+      "word": "give up",
+      "phonetics": "/ɡɪv ʌp/",
+      "meaning": "desistir; to stop trying",
+      "example": "I wanted to give up, but I continued."
+    },
+    {
+      "word": "proud",
+      "phonetics": "/praʊd/",
+      "meaning": "orgulhoso; happy about something you did well",
+      "example": "I felt proud when I finished my first song."
+    }
+  ],
+  "expressions": [
+    {
+      "phrase": "at first",
+      "meaning": "no começo; in the beginning",
+      "example": "At first, everything felt very difficult."
+    },
+    {
+      "phrase": "step by step",
+      "meaning": "passo a passo; slowly, one stage at a time",
+      "example": "We learned the dance step by step."
+    },
+    {
+      "phrase": "get better at",
+      "meaning": "melhorar em algo; to improve in an activity",
+      "example": "I am getting better at speaking English."
+    },
+    {
+      "phrase": "keep going",
+      "meaning": "continuar; to continue and not stop",
+      "example": "Even on hard days, keep going."
+    },
+    {
+      "phrase": "practice makes perfect",
+      "meaning": "a prática leva à perfeição",
+      "example": "Practice makes perfect, so speak every day."
+    }
+  ],
+  "listeningScript": "When I was thirty, I decided to learn how to swim. I grew up near the sea, but I was always afraid of deep water, so I stayed where my feet could touch the sand. At first, the classes were embarrassing. Children in the next pool were faster than me, and I could not breathe and move my arms at the same time. My teacher was patient and told me to go step by step. We practiced floating, then breathing, then one movement at a time. I went twice a week, even on cold mornings when I wanted to stay in bed. After two months, I swam across the pool without stopping. It was slow, and my technique was far from perfect, but I felt incredibly proud. Now swimming is my favorite exercise. Learning as an adult taught me something important: being a beginner is uncomfortable, but it is also exciting, and small progress every week really adds up. Now I encourage every adult I know to try something new too.",
+  "listeningQuestions": [
+    {
+      "q": "Why did the speaker stay near the sand before?",
+      "options": [
+        "The water was cold",
+        "Fear of deep water",
+        "There was no pool"
+      ],
+      "answer": "Fear of deep water"
+    },
+    {
+      "q": "How often did the speaker go to classes?",
+      "options": [
+        "Every day",
+        "Once a month",
+        "Twice a week"
+      ],
+      "answer": "Twice a week"
+    },
+    {
+      "q": "What happened after two months?",
+      "options": [
+        "The speaker gave up",
+        "The speaker swam across the pool",
+        "The speaker became a teacher"
+      ],
+      "answer": "The speaker swam across the pool"
+    }
+  ],
+  "speakingPrompt": "MISSION: Convince a friend to learn a new skill with you. Do not read a script. Say what the skill is, why it is useful or fun, how you will practice together each week, and what to do when it feels difficult. Record yourself for 1 to 2 minutes, listen to the recording, choose ONE thing to fix (for example future plans, pronunciation, or word choice), and record it again fixing only that one thing."
+},
+{
+  "id": "b1-l14",
+  "level": "B1",
+  "number": 54,
+  "title": "Neighbors and Noise",
+  "iconName": "Volume2",
+  "objective": "Describe a problem with neighbors politely, make a request, and suggest a fair solution for both sides.",
+  "warmupQuestions": [
+    "Do you know your neighbors well? How often do you talk to them?",
+    "What noises bother you most at home?",
+    "Is your street or building usually quiet or noisy?",
+    "What is the best way to solve a small problem with a neighbor?"
+  ],
+  "vocabulary": [
+    {
+      "word": "neighbor",
+      "phonetics": "/ˈneɪbər/",
+      "meaning": "vizinho; a person who lives near you",
+      "example": "My neighbor always says good morning."
+    },
+    {
+      "word": "noise",
+      "phonetics": "/nɔɪz/",
+      "meaning": "barulho; a loud or unpleasant sound",
+      "example": "The noise from the street keeps me awake."
+    },
+    {
+      "word": "loud",
+      "phonetics": "/laʊd/",
+      "meaning": "alto, barulhento; making a lot of sound",
+      "example": "The music was too loud after midnight."
+    },
+    {
+      "word": "complain",
+      "phonetics": "/kəmˈpleɪn/",
+      "meaning": "reclamar; to say you are not happy about something",
+      "example": "I do not like to complain, but I need sleep."
+    },
+    {
+      "word": "polite",
+      "phonetics": "/pəˈlaɪt/",
+      "meaning": "educado; friendly and respectful",
+      "example": "Please be polite when you talk to them."
+    },
+    {
+      "word": "share",
+      "phonetics": "/ʃeər/",
+      "meaning": "compartilhar, dividir; to use something together",
+      "example": "We share the parking area with other families."
+    },
+    {
+      "word": "respect",
+      "phonetics": "/rɪˈspekt/",
+      "meaning": "respeitar; to care about other people's needs",
+      "example": "Good neighbors respect quiet hours."
+    },
+    {
+      "word": "solve",
+      "phonetics": "/sɒlv/",
+      "meaning": "resolver; to find an answer to a problem",
+      "example": "We talked calmly and solved the problem."
+    }
+  ],
+  "expressions": [
+    {
+      "phrase": "keep it down",
+      "meaning": "fazer menos barulho; to be quieter",
+      "example": "Could you keep it down after ten, please?"
+    },
+    {
+      "phrase": "in a friendly way",
+      "meaning": "de forma amigável",
+      "example": "I explained the problem in a friendly way."
+    },
+    {
+      "phrase": "on the other hand",
+      "meaning": "por outro lado; looking at the other side",
+      "example": "Music is fun; on the other hand, people need sleep."
+    },
+    {
+      "phrase": "come to an agreement",
+      "meaning": "chegar a um acordo",
+      "example": "We came to an agreement about party hours."
+    },
+    {
+      "phrase": "get along with",
+      "meaning": "dar-se bem com; to have a good relationship",
+      "example": "I get along with most of my neighbors."
+    }
+  ],
+  "listeningScript": "I live in an apartment building, and for a long time everything was peaceful. Then a new family moved in upstairs, and almost every night we heard loud music, furniture moving and people talking on the balcony after midnight. I work early in the morning, so I was waking up tired and in a bad mood. At first, I thought about complaining to the building manager, but I decided to talk to them directly, in a friendly way. One Saturday afternoon, I knocked on their door, introduced myself and explained that the noise was keeping my family awake. They were surprised and apologized immediately. They did not realize the sound traveled so easily through the floor. We came to an agreement: music is fine during the day, but after ten at night they keep it down. Since then, we get along really well. Sometimes a polite conversation solves more than an angry message. Good communication, I learned, can turn strangers into real neighbors and friends.",
+  "listeningQuestions": [
+    {
+      "q": "What was the problem upstairs?",
+      "options": [
+        "A broken elevator",
+        "Loud music and noise after midnight",
+        "No parking space"
+      ],
+      "answer": "Loud music and noise after midnight"
+    },
+    {
+      "q": "What did the speaker do first?",
+      "options": [
+        "Called the police",
+        "Talked to the neighbors politely",
+        "Moved to another apartment"
+      ],
+      "answer": "Talked to the neighbors politely"
+    },
+    {
+      "q": "What was the agreement?",
+      "options": [
+        "No music ever",
+        "Music during the day, quiet after ten",
+        "Parties every Saturday"
+      ],
+      "answer": "Music during the day, quiet after ten"
+    }
+  ],
+  "speakingPrompt": "MISSION: You need to talk to a noisy neighbor. Do not read a script. Introduce yourself politely, explain the problem and how it affects you, and suggest a fair agreement. Record yourself for 1 to 2 minutes, listen to the recording, choose ONE thing to fix (for example polite requests with could you, pronunciation, or tone), and record it again fixing only that one thing."
+},
+{
+  "id": "b1-l15",
+  "level": "B1",
+  "number": 55,
+  "title": "Food From My Region",
+  "iconName": "Utensils",
+  "objective": "Describe a typical dish from your region, explain its ingredients and when people eat it, and invite someone to try it.",
+  "warmupQuestions": [
+    "What food is typical of your city or region?",
+    "Do you prefer sweet or salty food? Give an example.",
+    "Who cooks best in your family? What is their special dish?",
+    "What Brazilian food would you show to a foreign visitor first?"
+  ],
+  "vocabulary": [
+    {
+      "word": "dish",
+      "phonetics": "/dɪʃ/",
+      "meaning": "prato (de comida); food prepared in a certain way",
+      "example": "This dish is famous in the Northeast."
+    },
+    {
+      "word": "ingredient",
+      "phonetics": "/ɪnˈɡriːdiənt/",
+      "meaning": "ingrediente; one of the foods used to make a dish",
+      "example": "The main ingredient is corn."
+    },
+    {
+      "word": "flavor",
+      "phonetics": "/ˈfleɪvər/",
+      "meaning": "sabor; the taste of food",
+      "example": "I love the flavor of fresh herbs."
+    },
+    {
+      "word": "spicy",
+      "phonetics": "/ˈspaɪsi/",
+      "meaning": "apimentado; with a hot taste from pepper",
+      "example": "This sauce is too spicy for children."
+    },
+    {
+      "word": "homemade",
+      "phonetics": "/ˌhoʊmˈmeɪd/",
+      "meaning": "caseiro; made at home, not bought ready",
+      "example": "Nothing is better than homemade cake."
+    },
+    {
+      "word": "recipe",
+      "phonetics": "/ˈresəpi/",
+      "meaning": "receita; instructions for making a dish",
+      "example": "My grandmother taught me this recipe."
+    },
+    {
+      "word": "fresh",
+      "phonetics": "/freʃ/",
+      "meaning": "fresco; recently made or picked, not old",
+      "example": "We buy fresh fish at the market."
+    },
+    {
+      "word": "typical",
+      "phonetics": "/ˈtɪpɪkl/",
+      "meaning": "típico; usual for a place or group",
+      "example": "Rice and beans are typical in Brazil."
+    }
+  ],
+  "expressions": [
+    {
+      "phrase": "made with",
+      "meaning": "feito com; prepared using",
+      "example": "This cake is made with coconut and corn."
+    },
+    {
+      "phrase": "tastes like",
+      "meaning": "tem gosto de; has the flavor of",
+      "example": "It tastes like home to me."
+    },
+    {
+      "phrase": "you have to try it",
+      "meaning": "você precisa experimentar",
+      "example": "When you visit, you have to try it."
+    },
+    {
+      "phrase": "passed down",
+      "meaning": "passado de geração em geração",
+      "example": "The recipe was passed down from my grandmother."
+    },
+    {
+      "phrase": "full of flavor",
+      "meaning": "cheio de sabor; very tasty",
+      "example": "The soup is simple but full of flavor."
+    }
+  ],
+  "listeningScript": "If you visit my region in the Northeast of Brazil, you have to try the food at a family lunch on Sunday. My favorite dish is a homemade chicken stew made with fresh vegetables, herbs from the garden and a little coconut milk. It is not very spicy, but it is full of flavor, and we eat it with white rice, beans and farofa. The recipe was passed down from my grandmother, who learned it from her mother. She never measured the ingredients; she just knew by looking and tasting. When I was a child, the smell from the kitchen told me that cousins, uncles and neighbors were coming. Everyone sat around a big table, talking loudly and laughing, and nobody was in a hurry to leave. For me, this dish tastes like home, family and celebration. Food is never only food; it carries our history, our land and the people we love. That is why I always invite visitors to sit at our table.",
+  "listeningQuestions": [
+    {
+      "q": "When does the family usually eat this dish?",
+      "options": [
+        "At Sunday lunch",
+        "At breakfast on Monday",
+        "Only at restaurants"
+      ],
+      "answer": "At Sunday lunch"
+    },
+    {
+      "q": "How did the grandmother cook?",
+      "options": [
+        "Following exact measures",
+        "By looking and tasting",
+        "Using a phone app"
+      ],
+      "answer": "By looking and tasting"
+    },
+    {
+      "q": "What does the dish represent for the speaker?",
+      "options": [
+        "Only a quick meal",
+        "Home, family and celebration",
+        "A new restaurant"
+      ],
+      "answer": "Home, family and celebration"
+    }
+  ],
+  "speakingPrompt": "MISSION: Present a typical dish from your region to a foreign visitor. Do not read a script. Say its name, main ingredients, flavor, when people eat it, and why it is special to you. Invite the visitor to try it. Record yourself for 1 to 2 minutes, listen to the recording, choose ONE thing to fix (for example food vocabulary, pronunciation, or describing taste), and record it again fixing only that one thing."
+},
+{
+  "id": "b1-l16",
+  "level": "B1",
+  "number": 56,
+  "title": "Working From Home",
+  "iconName": "Laptop",
+  "objective": "Compare working from home and at an office, talk about routines and distractions, and give tips to stay focused.",
+  "warmupQuestions": [
+    "Do you prefer working or studying at home or outside? Why?",
+    "What is the best thing about working from home?",
+    "What distracts you most when you are at home?",
+    "What time do you usually start and finish work or study?"
+  ],
+  "vocabulary": [
+    {
+      "word": "remote",
+      "phonetics": "/rɪˈmoʊt/",
+      "meaning": "remoto; done from home using the internet",
+      "example": "Remote work is common in my company."
+    },
+    {
+      "word": "meeting",
+      "phonetics": "/ˈmiːtɪŋ/",
+      "meaning": "reunião; a time when people talk about work",
+      "example": "We have an online meeting every Monday."
+    },
+    {
+      "word": "distraction",
+      "phonetics": "/dɪˈstrækʃn/",
+      "meaning": "distração; something that takes your attention away",
+      "example": "My phone is my biggest distraction."
+    },
+    {
+      "word": "focus",
+      "phonetics": "/ˈfoʊkəs/",
+      "meaning": "concentrar-se, foco; to give full attention",
+      "example": "I need silence to focus on writing."
+    },
+    {
+      "word": "routine",
+      "phonetics": "/ruːˈtiːn/",
+      "meaning": "rotina; the usual things you do every day",
+      "example": "My morning routine starts with coffee."
+    },
+    {
+      "word": "deadline",
+      "phonetics": "/ˈdedlaɪn/",
+      "meaning": "prazo; the last time to finish something",
+      "example": "The deadline for the report is Friday."
+    },
+    {
+      "word": "comfortable",
+      "phonetics": "/ˈkʌmftəbl/",
+      "meaning": "confortável; pleasant and relaxing",
+      "example": "This chair is very comfortable."
+    },
+    {
+      "word": "colleague",
+      "phonetics": "/ˈkɒliːɡ/",
+      "meaning": "colega de trabalho; a person you work with",
+      "example": "I miss talking to my colleagues at lunch."
+    }
+  ],
+  "expressions": [
+    {
+      "phrase": "work from home",
+      "meaning": "trabalhar de casa",
+      "example": "I work from home three days a week."
+    },
+    {
+      "phrase": "take a break",
+      "meaning": "fazer uma pausa; to rest for a short time",
+      "example": "Take a break every hour to rest your eyes."
+    },
+    {
+      "phrase": "get distracted",
+      "meaning": "distrair-se; to lose attention",
+      "example": "It is easy to get distracted by social media."
+    },
+    {
+      "phrase": "on the one hand",
+      "meaning": "por um lado; considering one side",
+      "example": "On the one hand, home is comfortable and quiet."
+    },
+    {
+      "phrase": "stay focused",
+      "meaning": "manter o foco; to keep your attention",
+      "example": "A to-do list helps me stay focused."
+    }
+  ],
+  "listeningScript": "I have worked from home for two years now, and my feelings about it are mixed. On the one hand, I save time and money because I do not travel across the city every day. I can have lunch with my family, wear comfortable clothes and organize my own routine. On the other hand, it is easy to get distracted. The washing machine, the dog, messages on my phone and even the refrigerator seem to call my name when I have an important deadline. I also miss my colleagues; online meetings are useful, but they are not the same as talking and laughing together. To stay focused, I created some rules. I start work at the same time every day, I keep my phone in another room, and I take a short break every hour. At six in the evening, I close the laptop and go for a walk. That small ritual tells my brain that the workday is finished.",
+  "listeningQuestions": [
+    {
+      "q": "What is one advantage of working from home for the speaker?",
+      "options": [
+        "Saving time and money on travel",
+        "Never having meetings",
+        "Working all night"
+      ],
+      "answer": "Saving time and money on travel"
+    },
+    {
+      "q": "What does the speaker miss?",
+      "options": [
+        "The bus",
+        "Talking with colleagues",
+        "Wearing formal clothes"
+      ],
+      "answer": "Talking with colleagues"
+    },
+    {
+      "q": "What does the speaker do at six in the evening?",
+      "options": [
+        "Opens the laptop",
+        "Goes for a walk",
+        "Starts a meeting"
+      ],
+      "answer": "Goes for a walk"
+    }
+  ],
+  "speakingPrompt": "MISSION: Your company is deciding between home office and office work. Do not read a script. Give your opinion, compare two advantages and two disadvantages, and suggest the best routine. Record yourself for 1 to 2 minutes, listen to the recording, choose ONE thing to fix (for example comparing with on the one hand/on the other hand, pronunciation, or organization), and record it again fixing only that one thing."
+},
+{
+  "id": "b1-l17",
+  "level": "B1",
+  "number": 57,
+  "title": "A Childhood Memory",
+  "iconName": "Baby",
+  "objective": "Tell a childhood memory using used to and past verbs, describe people and places, and say why the memory is special.",
+  "warmupQuestions": [
+    "What games did you play when you were a child?",
+    "Where did you spend most of your time as a child?",
+    "Who was your best friend in childhood? What did you do together?",
+    "What food or smell reminds you of your childhood?"
+  ],
+  "vocabulary": [
+    {
+      "word": "childhood",
+      "phonetics": "/ˈtʃaɪldhʊd/",
+      "meaning": "infância; the time when you are a child",
+      "example": "I had a happy childhood in a small town."
+    },
+    {
+      "word": "memory",
+      "phonetics": "/ˈmeməri/",
+      "meaning": "lembrança, memória; something you remember",
+      "example": "This photo brings back a good memory."
+    },
+    {
+      "word": "used to",
+      "phonetics": "/juːst tuː/",
+      "meaning": "costumava; something you did regularly in the past",
+      "example": "We used to play in the street every day."
+    },
+    {
+      "word": "neighborhood",
+      "phonetics": "/ˈneɪbərhʊd/",
+      "meaning": "bairro, vizinhança; the area around your home",
+      "example": "Everyone knew each other in my neighborhood."
+    },
+    {
+      "word": "afraid",
+      "phonetics": "/əˈfreɪd/",
+      "meaning": "com medo; feeling fear",
+      "example": "I was afraid of the dark as a child."
+    },
+    {
+      "word": "barefoot",
+      "phonetics": "/ˈbeərfʊt/",
+      "meaning": "descalço; without shoes",
+      "example": "We ran barefoot on the warm sand."
+    },
+    {
+      "word": "grandmother",
+      "phonetics": "/ˈɡrænmʌðər/",
+      "meaning": "avó; the mother of your mother or father",
+      "example": "My grandmother told wonderful stories."
+    },
+    {
+      "word": "remind",
+      "phonetics": "/rɪˈmaɪnd/",
+      "meaning": "lembrar, fazer lembrar; to make you remember",
+      "example": "This song reminds me of my childhood."
+    }
+  ],
+  "expressions": [
+    {
+      "phrase": "when I was a child",
+      "meaning": "quando eu era criança",
+      "example": "When I was a child, summers felt endless."
+    },
+    {
+      "phrase": "every single day",
+      "meaning": "todos os dias, sem exceção",
+      "example": "We played outside every single day."
+    },
+    {
+      "phrase": "back then",
+      "meaning": "naquela época; at that time in the past",
+      "example": "Back then, we had no smartphones."
+    },
+    {
+      "phrase": "I will never forget",
+      "meaning": "nunca vou esquecer",
+      "example": "I will never forget that afternoon."
+    },
+    {
+      "phrase": "those were the days",
+      "meaning": "aqueles eram os tempos; a happy time in the past",
+      "example": "Those were the days of simple fun."
+    }
+  ],
+  "listeningScript": "When I was a child, I spent almost every afternoon at my grandmother's house. She lived in a quiet neighborhood where everyone knew each other, and the street in front of her house was our playground. We used to play soccer barefoot, ride bicycles until it got dark and buy ice pops from a man who passed by ringing a small bell. My grandmother always had something cooking, usually corn cake or beans with rice, and the smell reached us before we opened the gate. She pretended to be angry when we arrived dirty and sweaty, but she always smiled and gave us food. In the evening, we sat on the porch and she told stories about her own childhood, which sounded like another world. Back then, days felt long and simple. I will never forget that house, because it taught me that happiness often lives in small, ordinary moments with the people we love. Those simple afternoons still warm my heart whenever I think about them today.",
+  "listeningQuestions": [
+    {
+      "q": "Where did the speaker spend afternoons as a child?",
+      "options": [
+        "At school",
+        "At the grandmother's house",
+        "At a shopping mall"
+      ],
+      "answer": "At the grandmother's house"
+    },
+    {
+      "q": "What did the children do in the street?",
+      "options": [
+        "Played soccer and rode bicycles",
+        "Watched television",
+        "Studied English"
+      ],
+      "answer": "Played soccer and rode bicycles"
+    },
+    {
+      "q": "What happened in the evening?",
+      "options": [
+        "The grandmother told stories on the porch",
+        "Everyone went to work",
+        "They traveled to the beach"
+      ],
+      "answer": "The grandmother told stories on the porch"
+    }
+  ],
+  "speakingPrompt": "MISSION: Tell a childhood memory to a friend who wants to know you better. Do not read a script. Say where you were, who was there, what you used to do, and why you still remember it. Record yourself for 1 to 2 minutes, listen to the recording, choose ONE thing to fix (for example used to, past verbs, or pronunciation), and record it again fixing only that one thing."
+},
+{
+  "id": "b1-l18",
+  "level": "B1",
+  "number": 58,
+  "title": "Saving for a Dream",
+  "iconName": "PiggyBank",
+  "objective": "Talk about a future dream or goal, explain a saving plan with amounts and time, and use going to and will.",
+  "warmupQuestions": [
+    "What is one dream you have for the next five years?",
+    "Would you rather save for a trip, a house, a course or something else? Why?",
+    "How much money can you realistically save every month?",
+    "What small expenses could you reduce to save more?"
+  ],
+  "vocabulary": [
+    {
+      "word": "dream",
+      "phonetics": "/driːm/",
+      "meaning": "sonho; something you strongly hope for",
+      "example": "My dream is to open my own business."
+    },
+    {
+      "word": "goal",
+      "phonetics": "/ɡoʊl/",
+      "meaning": "objetivo, meta; something you want to achieve",
+      "example": "My goal is to save five thousand reais."
+    },
+    {
+      "word": "plan",
+      "phonetics": "/plæn/",
+      "meaning": "plano; a way to achieve something",
+      "example": "I have a simple plan to reach my goal."
+    },
+    {
+      "word": "monthly",
+      "phonetics": "/ˈmʌnθli/",
+      "meaning": "mensal; happening every month",
+      "example": "I make a monthly deposit into my savings."
+    },
+    {
+      "word": "amount",
+      "phonetics": "/əˈmaʊnt/",
+      "meaning": "quantia, valor; how much of something",
+      "example": "Save the same amount every month."
+    },
+    {
+      "word": "achieve",
+      "phonetics": "/əˈtʃiːv/",
+      "meaning": "alcançar, conquistar; to succeed in reaching a goal",
+      "example": "You can achieve your dream step by step."
+    },
+    {
+      "word": "sacrifice",
+      "phonetics": "/ˈsækrɪfaɪs/",
+      "meaning": "sacrifício; giving up something for a bigger goal",
+      "example": "Saving requires some sacrifice."
+    },
+    {
+      "word": "future",
+      "phonetics": "/ˈfjuːtʃər/",
+      "meaning": "futuro; the time that will come",
+      "example": "I am investing in my future."
+    }
+  ],
+  "expressions": [
+    {
+      "phrase": "save up for",
+      "meaning": "juntar dinheiro para; to save money for a purpose",
+      "example": "I am saving up for a trip to Portugal."
+    },
+    {
+      "phrase": "in the long run",
+      "meaning": "a longo prazo; over a long period of time",
+      "example": "In the long run, small savings become big."
+    },
+    {
+      "phrase": "stay motivated",
+      "meaning": "manter-se motivado; to keep wanting to continue",
+      "example": "A photo of my dream helps me stay motivated."
+    },
+    {
+      "phrase": "one step at a time",
+      "meaning": "um passo de cada vez",
+      "example": "Take it one step at a time."
+    },
+    {
+      "phrase": "it will be worth it",
+      "meaning": "vai valer a pena",
+      "example": "It will be worth it when you reach your goal."
+    }
+  ],
+  "listeningScript": "My biggest dream is to take my family on a trip to see snow for the first time. None of us has ever left Brazil, so it feels like a huge goal, but I decided to make a real plan instead of only dreaming. First, I researched prices for flights, hotels and food, and I calculated the total amount we need. Then I divided that number by eighteen months. The monthly amount is not small, but it is possible if we are careful. We cut down on delivery food, canceled two streaming services we rarely used and started selling things at home that we no longer need. Every month, on the day my salary arrives, I move the money to a separate account and I do not touch it. Some months are harder than others, especially when an unexpected bill arrives. Still, when I look at the growing balance, I stay motivated. One step at a time, our dream is becoming real.",
+  "listeningQuestions": [
+    {
+      "q": "What is the speaker's dream?",
+      "options": [
+        "To buy a car",
+        "To take the family to see snow",
+        "To move to another city"
+      ],
+      "answer": "To take the family to see snow"
+    },
+    {
+      "q": "Over how many months is the plan divided?",
+      "options": [
+        "Six months",
+        "Twelve months",
+        "Eighteen months"
+      ],
+      "answer": "Eighteen months"
+    },
+    {
+      "q": "What helps the speaker stay motivated?",
+      "options": [
+        "Seeing the growing balance",
+        "Spending more money",
+        "Canceling the trip"
+      ],
+      "answer": "Seeing the growing balance"
+    }
+  ],
+  "speakingPrompt": "MISSION: Present your plan to save for a dream. Do not read a script. Say what the dream is, how much it costs, how much you are going to save each month, what you will reduce, and when you will achieve it. Record yourself for 1 to 2 minutes, listen to the recording, choose ONE thing to fix (for example going to/will, numbers, or pronunciation), and record it again fixing only that one thing."
+},
+{
+  "id": "b1-l19",
+  "level": "B1",
+  "number": 59,
+  "title": "Helping a Friend Move",
+  "iconName": "Truck",
+  "objective": "Offer help, organize tasks for moving house, give instructions and directions, and talk about what needs to be done first.",
+  "warmupQuestions": [
+    "Have you ever helped a friend move house? How was it?",
+    "What is the hardest part of moving to a new home?",
+    "What things do you need to pack first when you move?",
+    "Do you prefer living in a house or an apartment? Why?"
+  ],
+  "vocabulary": [
+    {
+      "word": "move",
+      "phonetics": "/muːv/",
+      "meaning": "mudar-se; to go to live in a new place",
+      "example": "My friend is going to move next Saturday."
+    },
+    {
+      "word": "box",
+      "phonetics": "/bɒks/",
+      "meaning": "caixa; a container for carrying things",
+      "example": "Put the books in a strong box."
+    },
+    {
+      "word": "pack",
+      "phonetics": "/pæk/",
+      "meaning": "empacotar, arrumar; to put things into boxes or bags",
+      "example": "We packed the kitchen in one afternoon."
+    },
+    {
+      "word": "heavy",
+      "phonetics": "/ˈhevi/",
+      "meaning": "pesado; difficult to lift because of weight",
+      "example": "This sofa is too heavy for one person."
+    },
+    {
+      "word": "carry",
+      "phonetics": "/ˈkæri/",
+      "meaning": "carregar; to hold and take something somewhere",
+      "example": "Can you carry this box upstairs?"
+    },
+    {
+      "word": "furniture",
+      "phonetics": "/ˈfɜːrnɪtʃər/",
+      "meaning": "móveis; tables, chairs, beds and similar things",
+      "example": "The new apartment already has some furniture."
+    },
+    {
+      "word": "truck",
+      "phonetics": "/trʌk/",
+      "meaning": "caminhão; a large vehicle for carrying things",
+      "example": "We rented a small truck for the move."
+    },
+    {
+      "word": "fragile",
+      "phonetics": "/ˈfrædʒaɪl/",
+      "meaning": "frágil; easy to break",
+      "example": "Be careful, the glasses are fragile."
+    }
+  ],
+  "expressions": [
+    {
+      "phrase": "give someone a hand",
+      "meaning": "dar uma mão, ajudar; to help someone",
+      "example": "Can you give me a hand with this table?"
+    },
+    {
+      "phrase": "first things first",
+      "meaning": "primeiro o mais importante",
+      "example": "First things first, let's pack the kitchen."
+    },
+    {
+      "phrase": "be careful with",
+      "meaning": "ter cuidado com",
+      "example": "Be careful with that mirror."
+    },
+    {
+      "phrase": "take a break",
+      "meaning": "fazer uma pausa",
+      "example": "Let's take a break and drink some water."
+    },
+    {
+      "phrase": "many hands make light work",
+      "meaning": "a união faz a força; work is easier with help",
+      "example": "With five friends helping, many hands make light work."
+    }
+  ],
+  "listeningScript": "Last Saturday, my best friend moved to a new apartment, and I promised to give her a hand. We started early in the morning, before the sun got too hot. First things first, we packed the kitchen, wrapping glasses and plates in newspaper because they are fragile. Then we put books, clothes and shoes into labeled boxes, so she could find everything later. The hardest part was the furniture. The sofa was heavy and almost did not pass through the door, and we had to turn it in three different ways while laughing and sweating. Luckily, four other friends arrived, and many hands make light work. We loaded everything into a small rented truck, drove across town and carried it all upstairs. By the afternoon, the new apartment was full of boxes, but the bed was ready and the refrigerator was working. We ordered pizza, sat on the floor and celebrated. Helping a friend move is tiring, but it is also a beautiful way to show love.",
+  "listeningQuestions": [
+    {
+      "q": "What did they pack first?",
+      "options": [
+        "The bedroom",
+        "The kitchen",
+        "The bathroom"
+      ],
+      "answer": "The kitchen"
+    },
+    {
+      "q": "What was the hardest part?",
+      "options": [
+        "Driving the truck",
+        "Moving the heavy sofa",
+        "Buying boxes"
+      ],
+      "answer": "Moving the heavy sofa"
+    },
+    {
+      "q": "How did they celebrate at the end?",
+      "options": [
+        "With pizza on the floor",
+        "At a restaurant",
+        "With a party at a club"
+      ],
+      "answer": "With pizza on the floor"
+    }
+  ],
+  "speakingPrompt": "MISSION: Organize help for a friend who is moving next Saturday. Do not read a script. Explain the plan: what time to start, who does each task, what to pack first, and what to be careful with. Record yourself for 1 to 2 minutes, listen to the recording, choose ONE thing to fix (for example instructions, pronunciation, or organizing with first/then/finally), and record it again fixing only that one thing."
+},
+{
+  "id": "b1-l20",
+  "level": "B1",
+  "number": 60,
+  "title": "The News Today",
+  "iconName": "Newspaper",
+  "objective": "Talk about current news, say where you get information, give your opinion, and check if news is true or fake.",
+  "warmupQuestions": [
+    "Where do you usually get your news: TV, phone, radio or newspaper?",
+    "What kind of news interests you most: sports, weather, politics or local news?",
+    "How much time do you spend reading news every day?",
+    "Have you ever shared news and later discovered it was not true?"
+  ],
+  "vocabulary": [
+    {
+      "word": "headline",
+      "phonetics": "/ˈhedlaɪn/",
+      "meaning": "manchete; the title of a news story",
+      "example": "The headline caught my attention."
+    },
+    {
+      "word": "report",
+      "phonetics": "/rɪˈpɔːrt/",
+      "meaning": "reportagem, relatar; a news story or to give information",
+      "example": "The report explained what happened in the city."
+    },
+    {
+      "word": "source",
+      "phonetics": "/sɔːrs/",
+      "meaning": "fonte; where information comes from",
+      "example": "Always check the source of the news."
+    },
+    {
+      "word": "fake",
+      "phonetics": "/feɪk/",
+      "meaning": "falso; not real or not true",
+      "example": "That photo was fake news."
+    },
+    {
+      "word": "weather forecast",
+      "phonetics": "/ˈweðər ˈfɔːrkɑːst/",
+      "meaning": "previsão do tempo; information about future weather",
+      "example": "The weather forecast says it will rain tomorrow."
+    },
+    {
+      "word": "local",
+      "phonetics": "/ˈloʊkl/",
+      "meaning": "local; from your city or area",
+      "example": "I follow local news about my neighborhood."
+    },
+    {
+      "word": "opinion",
+      "phonetics": "/əˈpɪnjən/",
+      "meaning": "opinião; what you think about something",
+      "example": "In my opinion, the city needs more buses."
+    },
+    {
+      "word": "check",
+      "phonetics": "/tʃek/",
+      "meaning": "verificar; to look carefully to see if something is true",
+      "example": "Check the facts before you share."
+    }
+  ],
+  "expressions": [
+    {
+      "phrase": "according to",
+      "meaning": "segundo, de acordo com; as said by a source",
+      "example": "According to the report, prices will fall."
+    },
+    {
+      "phrase": "in my opinion",
+      "meaning": "na minha opinião",
+      "example": "In my opinion, this is good news for families."
+    },
+    {
+      "phrase": "break the news",
+      "meaning": "dar a notícia; to tell important news first",
+      "example": "The radio was first to break the news."
+    },
+    {
+      "phrase": "stay informed",
+      "meaning": "manter-se informado; to know what is happening",
+      "example": "Reading a little every day helps you stay informed."
+    },
+    {
+      "phrase": "too good to be true",
+      "meaning": "bom demais para ser verdade",
+      "example": "If it sounds too good to be true, check it."
+    }
+  ],
+  "listeningScript": "I used to watch the news on television with my parents every evening, but today I get most of my information from my phone. In the morning, while I drink coffee, I read the main headlines about my city, the weather forecast and the economy. I also follow a local radio station online, because they report traffic problems and events in my neighborhood quickly. However, I have learned to be careful. Last year, I shared a message in a family group about a new benefit for workers, and later I discovered it was fake news. I felt embarrassed, but it taught me an important lesson. Now, before I share anything, I check the source and look for the same information on at least two trusted websites. If a story sounds too good to be true, or makes me very angry immediately, I stop and verify it. Staying informed is important, but thinking critically is even more important. That habit protects me, my family and everyone who receives my messages.",
+  "listeningQuestions": [
+    {
+      "q": "Where does the speaker get most news today?",
+      "options": [
+        "From television",
+        "From the phone",
+        "From a printed newspaper"
+      ],
+      "answer": "From the phone"
+    },
+    {
+      "q": "What mistake did the speaker make last year?",
+      "options": [
+        "Shared fake news in a family group",
+        "Missed the weather forecast",
+        "Lost the phone"
+      ],
+      "answer": "Shared fake news in a family group"
+    },
+    {
+      "q": "What does the speaker do now before sharing news?",
+      "options": [
+        "Shares immediately",
+        "Checks the source and trusted websites",
+        "Asks the neighbors"
+      ],
+      "answer": "Checks the source and trusted websites"
+    }
+  ],
+  "speakingPrompt": "MISSION: Present today's news to a friend like a short news report. Do not read a script. Choose one real or imagined story, say what happened, where and when, give your opinion, and explain how you checked the source. Record yourself for 1 to 2 minutes, listen to the recording, choose ONE thing to fix (for example past verbs, opinion phrases, or pronunciation), and record it again fixing only that one thing."
+},
+{
     id: "b2-l1",
     level: "B2",
-    number: 41,
+    number: 61,
     title: "Artificial Intelligence in Daily Life",
     iconName: "Star",
     objective: "Talk about how artificial intelligence is used in daily life and share opinions about its benefits, risks, and impact on the future.",
@@ -2223,7 +4698,7 @@ const LESSON_BLUEPRINTS = [
   {
     id: "b2-l2",
     level: "B2",
-    number: 42,
+    number: 62,
     title: "Digital Detox",
     iconName: "Sun",
     objective: "Talk about screen time, digital habits, and the benefits and challenges of taking a break from technology.",
@@ -2261,7 +4736,7 @@ const LESSON_BLUEPRINTS = [
   {
     id: "b2-l3",
     level: "B2",
-    number: 43,
+    number: 63,
     title: "Social Media Pressure",
     iconName: "Users",
     objective: "Talk about social media habits, online comparison, and how social media can affect confidence and daily life.",
@@ -2299,7 +4774,7 @@ const LESSON_BLUEPRINTS = [
   {
     id: "b2-l4",
     level: "B2",
-    number: 44,
+    number: 64,
     title: "Procrastination and Productivity",
     iconName: "Calendar",
     objective: "Talk about procrastination, productivity habits, distractions, and practical ways to manage time better.",
@@ -2337,7 +4812,7 @@ const LESSON_BLUEPRINTS = [
   {
     id: "b2-l5",
     level: "B2",
-    number: 45,
+    number: 65,
     title: "Decision Making",
     iconName: "MapPin",
     objective: "Talk about how people make decisions, deal with choices, and think about risks, regrets, and consequences.",
@@ -2375,7 +4850,7 @@ const LESSON_BLUEPRINTS = [
   {
     id: "b2-l6",
     level: "B2",
-    number: 46,
+    number: 66,
     title: "The Future of Work",
     iconName: "Home",
     objective: "Talk about remote work, technology, job changes, and the skills people may need in the future.",
@@ -2413,7 +4888,7 @@ const LESSON_BLUEPRINTS = [
   {
     id: "b2-l7",
     level: "B2",
-    number: 47,
+    number: 67,
     title: "Job Interviews and Personal Branding",
     iconName: "Briefcase",
     objective: "Talk about job interviews, professional image, personal strengths, and how people present themselves at work.",
@@ -2451,7 +4926,7 @@ const LESSON_BLUEPRINTS = [
   {
     id: "b2-l8",
     level: "B2",
-    number: 48,
+    number: 68,
     title: "Learning Skills for the Future",
     iconName: "BookOpen",
     objective: "Talk about learning, future skills, communication, critical thinking, and how people can keep improving in a changing world.",
@@ -2489,7 +4964,7 @@ const LESSON_BLUEPRINTS = [
   {
     id: "b2-l9",
     level: "B2",
-    number: 49,
+    number: 69,
     title: "Dealing with Feedback",
     iconName: "Heart",
     objective: "Talk about feedback, criticism, improvement, and how people can respond to comments in a positive and professional way.",
@@ -2527,7 +5002,7 @@ const LESSON_BLUEPRINTS = [
   {
     id: "b2-l10",
     level: "B2",
-    number: 50,
+    number: 70,
     title: "Career Changes",
     iconName: "Plane",
     objective: "Talk about career changes, new opportunities, fear of starting again, and how people decide to change direction professionally.",
@@ -2564,7 +5039,1227 @@ const LESSON_BLUEPRINTS = [
   },
   // C1 (10 book lessons, full A1 standard)
 {
-  id: "c1-l1", level: "C1", number: 51, title: "Artificial Intelligence and Human Judgment", iconName: "BookOpen",
+  "id": "b2-l11",
+  "level": "B2",
+  "number": 71,
+  "title": "Negotiating a Raise",
+  "iconName": "TrendingUp",
+  "objective": "Prepare evidence of your value, negotiate a salary increase politely but firmly, and respond to objections and counteroffers.",
+  "warmupQuestions": [
+    "When do you think an employee deserves a raise: after a certain time, or only after clear results?",
+    "Why do many Brazilians feel uncomfortable asking their boss for more money?",
+    "What evidence could you show to prove that your work has become more valuable?",
+    "If your company said no to a raise, what alternatives would you accept instead?"
+  ],
+  "vocabulary": [
+    {
+      "word": "raise",
+      "phonetics": "/reɪz/",
+      "meaning": "aumento de salário",
+      "example": "After two years without a raise, Marina decided to talk to her manager."
+    },
+    {
+      "word": "counteroffer",
+      "phonetics": "/ˈkaʊntərˌɔːfər/",
+      "meaning": "contraproposta",
+      "example": "The company rejected my request but made a counteroffer of a smaller increase in six months."
+    },
+    {
+      "word": "achievement",
+      "phonetics": "/əˈtʃiːvmənt/",
+      "meaning": "conquista, realização",
+      "example": "Her biggest achievement this year was reducing delivery delays by thirty percent."
+    },
+    {
+      "word": "market rate",
+      "phonetics": "/ˈmɑːrkɪt reɪt/",
+      "meaning": "salário praticado pelo mercado",
+      "example": "Before the meeting, he researched the market rate for experienced sales representatives in São Paulo."
+    },
+    {
+      "word": "justify",
+      "phonetics": "/ˈdʒʌstɪfaɪ/",
+      "meaning": "justificar, fundamentar",
+      "example": "Numbers help justify a raise much better than personal expenses do."
+    },
+    {
+      "word": "budget",
+      "phonetics": "/ˈbʌdʒɪt/",
+      "meaning": "orçamento",
+      "example": "My manager said the department budget was already closed for this semester."
+    },
+    {
+      "word": "benefit",
+      "phonetics": "/ˈbenɪfɪt/",
+      "meaning": "benefício (vale, plano de saúde etc.)",
+      "example": "A better health plan is a benefit that matters as much as salary to many workers."
+    },
+    {
+      "word": "deadline",
+      "phonetics": "/ˈdedlaɪn/",
+      "meaning": "prazo final",
+      "example": "We agreed on a deadline to review my salary again in March."
+    }
+  ],
+  "expressions": [
+    {
+      "phrase": "Based on my results, I would like to discuss...",
+      "meaning": "Usado para abrir a conversa apoiando-se em resultados concretos.",
+      "example": "Based on my results this year, I would like to discuss an adjustment to my salary."
+    },
+    {
+      "phrase": "The market rate for this position is...",
+      "meaning": "Usado para citar quanto o mercado paga pela função.",
+      "example": "The market rate for this position in Recife is about twenty percent higher than my current salary."
+    },
+    {
+      "phrase": "I understand the budget is tight, however...",
+      "meaning": "Usado para reconhecer a dificuldade da empresa e manter o pedido.",
+      "example": "I understand the budget is tight, however, my responsibilities have doubled since January."
+    },
+    {
+      "phrase": "Would you be open to...?",
+      "meaning": "Usado para propor uma alternativa de forma educada.",
+      "example": "Would you be open to a smaller increase now and another review in six months?"
+    },
+    {
+      "phrase": "Can we put that in writing?",
+      "meaning": "Usado para pedir que o acordo seja registrado por escrito.",
+      "example": "That sounds fair. Can we put that in writing so we both have the dates clear?"
+    }
+  ],
+  "listeningScript": "Many Brazilians work for years without asking for a raise, not because they are satisfied, but because they are afraid of sounding ungrateful. In a country where jobs can be unstable, silence feels safer than negotiation. However, I believe asking for a raise is not begging; it is a professional conversation about value. The mistake is to base the request only on personal needs, such as rent, school fees, or the rising price of food. Those costs are real, especially with inflation, but companies respond better to evidence. If you increased sales, trained new colleagues, solved problems, or took on responsibilities beyond your contract, those achievements deserve recognition. Before the meeting, research the market rate for your position in your city, because data gives you confidence and prevents unrealistic demands. During the conversation, stay calm, present results, and listen carefully to objections about the budget. If the answer is no, do not end the discussion there. Ask what goals would justify an increase and agree on a deadline for a new review. A raise may not come immediately, but a clear plan changes your position. In the end, negotiation is a skill, and like any skill, it improves when we practice it with preparation and respect.",
+  "listeningQuestions": [
+    {
+      "q": "Why do many Brazilians avoid asking for a raise, according to the speaker?",
+      "options": [
+        "They are completely satisfied with their salaries",
+        "They fear sounding ungrateful in an unstable job market",
+        "Brazilian law forbids salary negotiations"
+      ],
+      "answer": "They fear sounding ungrateful in an unstable job market"
+    },
+    {
+      "q": "What should a raise request be based on, in the speaker's opinion?",
+      "options": [
+        "Personal expenses such as rent and food",
+        "Evidence of results and extra responsibilities",
+        "How long the employee has known the boss"
+      ],
+      "answer": "Evidence of results and extra responsibilities"
+    },
+    {
+      "q": "What does the speaker recommend if the company says no?",
+      "options": [
+        "Quit immediately and look for another job",
+        "Accept the answer and never mention it again",
+        "Agree on goals and a deadline for a new review"
+      ],
+      "answer": "Agree on goals and a deadline for a new review"
+    }
+  ],
+  "speakingPrompt": "Negotiation Mission: You are an employee who has worked at a company in Fortaleza for three years, trained two new colleagues, and increased your team's results by 25%, but your salary has not changed. Your teacher plays your manager, who says the budget is tight and offers only a 3% increase. Negotiate for at least 10%, using your achievements and the market rate. If you cannot reach 10% now, secure a written counteroffer with extra benefits or a review deadline within six months. End the conversation by summarizing the final agreement clearly."
+},
+{
+  "id": "b2-l12",
+  "level": "B2",
+  "number": 72,
+  "title": "Rent vs. Buy",
+  "iconName": "Home",
+  "objective": "Compare renting and buying a home in Brazil, weighing financing costs, flexibility, stability, and long-term plans.",
+  "warmupQuestions": [
+    "In your family, is owning a house seen as a dream, a duty, or an unnecessary pressure?",
+    "What are the biggest advantages of renting in a Brazilian city today?",
+    "How do high interest rates change the decision to finance an apartment?",
+    "At what point in life does buying a home start to make sense for you?"
+  ],
+  "vocabulary": [
+    {
+      "word": "mortgage",
+      "phonetics": "/ˈmɔːrɡɪdʒ/",
+      "meaning": "financiamento imobiliário",
+      "example": "Their mortgage will take twenty-five years to pay off completely."
+    },
+    {
+      "word": "down payment",
+      "phonetics": "/daʊn ˈpeɪmənt/",
+      "meaning": "entrada (valor inicial)",
+      "example": "Saving for the down payment took the couple almost four years."
+    },
+    {
+      "word": "interest rate",
+      "phonetics": "/ˈɪntrəst reɪt/",
+      "meaning": "taxa de juros",
+      "example": "When the interest rate rises, the monthly payment becomes much heavier."
+    },
+    {
+      "word": "landlord",
+      "phonetics": "/ˈlændlɔːrd/",
+      "meaning": "proprietário que aluga o imóvel",
+      "example": "Our landlord agreed to fix the roof before the rainy season."
+    },
+    {
+      "word": "flexibility",
+      "phonetics": "/ˌfleksəˈbɪləti/",
+      "meaning": "flexibilidade, liberdade de mudar",
+      "example": "Renting gives young professionals flexibility to move for a better job."
+    },
+    {
+      "word": "property",
+      "phonetics": "/ˈprɑːpərti/",
+      "meaning": "imóvel, propriedade",
+      "example": "Property prices near the metro station have risen quickly."
+    },
+    {
+      "word": "maintenance",
+      "phonetics": "/ˈmeɪntənəns/",
+      "meaning": "manutenção, conservação",
+      "example": "Homeowners must pay for maintenance, taxes, and insurance themselves."
+    },
+    {
+      "word": "long-term",
+      "phonetics": "/ˌlɔːŋ ˈtɜːrm/",
+      "meaning": "de longo prazo",
+      "example": "Buying usually makes more sense as a long-term decision, not a short one."
+    }
+  ],
+  "expressions": [
+    {
+      "phrase": "On the one hand... on the other hand...",
+      "meaning": "Usado para apresentar os dois lados de uma decisão.",
+      "example": "On the one hand, renting is flexible; on the other hand, the money never becomes yours."
+    },
+    {
+      "phrase": "It depends on...",
+      "meaning": "Usado para mostrar que a resposta varia conforme a situação.",
+      "example": "It depends on how long you plan to stay in the same city."
+    },
+    {
+      "phrase": "In the long run...",
+      "meaning": "Usado para falar das consequências ao longo do tempo.",
+      "example": "In the long run, a house can become security for the whole family."
+    },
+    {
+      "phrase": "The monthly payment would be...",
+      "meaning": "Usado para apresentar o valor da parcela ou do aluguel.",
+      "example": "The monthly payment would be almost half of our combined income."
+    },
+    {
+      "phrase": "I would rather... than...",
+      "meaning": "Usado para expressar preferência entre duas opções.",
+      "example": "I would rather rent near my work than buy far away and spend hours in traffic."
+    }
+  ],
+  "listeningScript": "In Brazil, owning a home is still treated as proof that you have succeeded in life. Parents often repeat that rent is money thrown away, and many young couples feel pressure to buy before they are ready. I understand the emotional side: a house offers stability, freedom to renovate, and protection against a landlord who may ask you to leave. But the financial reality is more complicated. With high interest rates, a mortgage can cost two or three times the price of the property over thirty years. Add taxes, insurance, condominium fees, and maintenance, and the monthly payment may leave no room for emergencies or investment. Renting, meanwhile, offers flexibility. If a better job appears in another city, you can move without selling anything. The money saved on a down payment can also be invested while you decide where you truly want to live. In my opinion, neither choice is universally correct. Buying makes sense when you have stable income, plan to stay for many years, and find a fair price. Renting is wiser when your career, family, or city may still change. The real mistake is deciding based on social pressure instead of numbers and honest long-term plans.",
+  "listeningQuestions": [
+    {
+      "q": "How is owning a home often seen in Brazil, according to the speaker?",
+      "options": [
+        "As proof of success in life",
+        "As a risky and unusual choice",
+        "As something only for retired people"
+      ],
+      "answer": "As proof of success in life"
+    },
+    {
+      "q": "What financial problem of buying does the speaker emphasize?",
+      "options": [
+        "Houses lose value every year in Brazil",
+        "High interest can make a mortgage cost two or three times the property price",
+        "Banks refuse to finance young couples"
+      ],
+      "answer": "High interest can make a mortgage cost two or three times the property price"
+    },
+    {
+      "q": "When does the speaker think renting is the wiser choice?",
+      "options": [
+        "When your career, family, or city may still change",
+        "When you have a very stable income",
+        "When you plan to stay in one place for decades"
+      ],
+      "answer": "When your career, family, or city may still change"
+    }
+  ],
+  "speakingPrompt": "Decision Mission: You and your partner have saved R$80,000 and must choose between renting a two-bedroom apartment near work for R$1,800 a month or financing a similar apartment with a monthly payment of R$2,600 for 30 years. Your teacher plays your partner, who strongly wants to buy because rent feels like wasted money. Present the numbers, discuss flexibility, stability, interest, and maintenance, and negotiate a final decision together. You must reach one clear agreement and justify it with at least three arguments."
+},
+{
+  "id": "b2-l13",
+  "level": "B2",
+  "number": 73,
+  "title": "The Four-Day Workweek",
+  "iconName": "CalendarClock",
+  "objective": "Argue for and against a four-day workweek, discussing productivity, well-being, costs, and different types of jobs.",
+  "warmupQuestions": [
+    "If you had every Friday free, what would you actually do with that time?",
+    "Do you believe people can do five days of work in four? Why or why not?",
+    "Which Brazilian jobs could adopt a four-day week easily, and which could not?",
+    "Would you accept a small salary reduction in exchange for one extra day off?"
+  ],
+  "vocabulary": [
+    {
+      "word": "productivity",
+      "phonetics": "/ˌproʊdʌkˈtɪvəti/",
+      "meaning": "produtividade",
+      "example": "Shorter weeks sometimes increase productivity because people waste less time in meetings."
+    },
+    {
+      "word": "burnout",
+      "phonetics": "/ˈbɜːrnaʊt/",
+      "meaning": "esgotamento profissional",
+      "example": "Constant overtime is one of the main causes of burnout among teachers and nurses."
+    },
+    {
+      "word": "workload",
+      "phonetics": "/ˈwɜːrkloʊd/",
+      "meaning": "carga de trabalho",
+      "example": "A four-day week fails if the workload stays exactly the same."
+    },
+    {
+      "word": "trial period",
+      "phonetics": "/ˈtraɪəl ˈpɪriəd/",
+      "meaning": "período de teste",
+      "example": "The company tested the new schedule during a six-month trial period."
+    },
+    {
+      "word": "shift",
+      "phonetics": "/ʃɪft/",
+      "meaning": "turno de trabalho",
+      "example": "Hospital staff work in shifts, so schedules need careful planning."
+    },
+    {
+      "word": "commute",
+      "phonetics": "/kəˈmjuːt/",
+      "meaning": "deslocamento casa-trabalho",
+      "example": "One less commute per week saves money and reduces traffic in big cities."
+    },
+    {
+      "word": "well-being",
+      "phonetics": "/ˌwel ˈbiːɪŋ/",
+      "meaning": "bem-estar",
+      "example": "Rest, family time, and exercise all improve employees' well-being."
+    },
+    {
+      "word": "deadline pressure",
+      "phonetics": "/ˈdedlaɪn ˈpreʃər/",
+      "meaning": "pressão dos prazos",
+      "example": "Compressing five days into four can increase deadline pressure instead of reducing stress."
+    }
+  ],
+  "expressions": [
+    {
+      "phrase": "The evidence suggests that...",
+      "meaning": "Usado para apresentar dados ou pesquisas como apoio.",
+      "example": "The evidence suggests that rested employees make fewer mistakes."
+    },
+    {
+      "phrase": "It would not work for...",
+      "meaning": "Usado para apontar onde uma ideia não se aplica.",
+      "example": "It would not work for emergency services without hiring more staff."
+    },
+    {
+      "phrase": "A possible compromise would be...",
+      "meaning": "Usado para propor um meio-termo.",
+      "example": "A possible compromise would be one free Friday every two weeks."
+    },
+    {
+      "phrase": "In theory... but in practice...",
+      "meaning": "Usado para contrastar a ideia com a realidade.",
+      "example": "In theory, meetings would become shorter, but in practice old habits are hard to change."
+    },
+    {
+      "phrase": "The real question is whether...",
+      "meaning": "Usado para focar no ponto central do debate.",
+      "example": "The real question is whether companies will reduce the workload or just compress it."
+    }
+  ],
+  "listeningScript": "The four-day workweek sounds like a dream, especially in Brazilian cities where commuting can steal two or three hours a day. Supporters argue that rested workers are more focused, make fewer mistakes, and stay in their jobs longer. Trials in several countries have shown that productivity can remain stable, or even rise, when meetings become shorter and distractions are reduced. An extra day also means time for family, health, study, and rest, which could reduce burnout and medical leave. Critics, however, ask a fair question: who pays for this change? A software company may reorganize tasks easily, but a hospital, supermarket, or bus company cannot simply close on Fridays. Those services would need more employees working in shifts, which increases costs. There is also the risk of compression: if the workload stays the same, four intense days may create more stress than five normal ones. In my view, Brazil should test the model seriously, but not impose it blindly on every sector. Companies could begin with trial periods, measure results honestly, and adapt schedules to each reality. Work should support life, not consume it, but a good reform must protect both employees' well-being and the services society depends on every day.",
+  "listeningQuestions": [
+    {
+      "q": "What benefit of a four-day week do supporters mention?",
+      "options": [
+        "Employees would accept lower salaries",
+        "Rested workers are more focused and make fewer mistakes",
+        "Companies could close completely on Fridays"
+      ],
+      "answer": "Rested workers are more focused and make fewer mistakes"
+    },
+    {
+      "q": "Why is the model harder for hospitals and supermarkets?",
+      "options": [
+        "Their employees dislike days off",
+        "They cannot simply close and would need more staff in shifts",
+        "Their customers only come on Fridays"
+      ],
+      "answer": "They cannot simply close and would need more staff in shifts"
+    },
+    {
+      "q": "What does the speaker recommend for Brazil?",
+      "options": [
+        "Impose the model on every sector immediately",
+        "Reject the idea completely",
+        "Test it with trial periods and adapt it to each sector"
+      ],
+      "answer": "Test it with trial periods and adapt it to each sector"
+    }
+  ],
+  "speakingPrompt": "Negotiation Mission: You represent employees of a Brazilian company with 60 workers and want a four-day week with no salary cut. Your teacher plays the company director, who fears lower productivity and higher costs. Propose a three-month trial period with clear productivity targets, a shift plan for customer service, and rules for urgent Fridays. Negotiate until you reach an agreement that protects both well-being and the company's results, then summarize the final deal."
+},
+{
+  "id": "b2-l14",
+  "level": "B2",
+  "number": 74,
+  "title": "Fast Fashion vs. Slow Fashion",
+  "iconName": "Shirt",
+  "objective": "Debate the environmental and social costs of cheap clothing and argue for more responsible ways of buying and wearing clothes.",
+  "warmupQuestions": [
+    "How often do you buy new clothes, and what usually motivates the purchase?",
+    "When a T-shirt costs less than a lunch, what do you think that says about how it was made?",
+    "Do you know where most of your clothes were produced?",
+    "Would you pay more for clothes that lasted three times longer? Why?"
+  ],
+  "vocabulary": [
+    {
+      "word": "fast fashion",
+      "phonetics": "/fæst ˈfæʃn/",
+      "meaning": "moda rápida e descartável",
+      "example": "Fast fashion encourages people to buy new trends every few weeks."
+    },
+    {
+      "word": "durable",
+      "phonetics": "/ˈdʊrəbl/",
+      "meaning": "durável, resistente",
+      "example": "A durable pair of shoes may cost more but lasts for years."
+    },
+    {
+      "word": "landfill",
+      "phonetics": "/ˈlændfɪl/",
+      "meaning": "aterro sanitário, lixão",
+      "example": "Millions of cheap clothes end up in a landfill after a few uses."
+    },
+    {
+      "word": "sweatshop",
+      "phonetics": "/ˈswetʃɑːp/",
+      "meaning": "fábrica com condições abusivas de trabalho",
+      "example": "Investigations found workers in a sweatshop sewing for extremely low wages."
+    },
+    {
+      "word": "second-hand",
+      "phonetics": "/ˌsekənd ˈhænd/",
+      "meaning": "de segunda mão, usado",
+      "example": "Buying second-hand clothes in brechós has become fashionable in Brazil."
+    },
+    {
+      "word": "trend",
+      "phonetics": "/trend/",
+      "meaning": "tendência da moda",
+      "example": "Social media creates a new trend almost every week."
+    },
+    {
+      "word": "waste",
+      "phonetics": "/weɪst/",
+      "meaning": "desperdício, lixo",
+      "example": "Textile waste is growing faster than recycling systems can handle."
+    },
+    {
+      "word": "affordable",
+      "phonetics": "/əˈfɔːrdəbl/",
+      "meaning": "acessível, que cabe no bolso",
+      "example": "For low-income families, affordable clothes are a necessity, not a luxury."
+    }
+  ],
+  "expressions": [
+    {
+      "phrase": "Cheap for us, expensive for...",
+      "meaning": "Usado para mostrar quem paga o custo escondido de um produto.",
+      "example": "A ten-real T-shirt is cheap for us, expensive for the worker who sewed it."
+    },
+    {
+      "phrase": "The problem is not... but...",
+      "meaning": "Usado para corrigir o foco de um argumento.",
+      "example": "The problem is not buying clothes, but buying clothes designed to be thrown away."
+    },
+    {
+      "phrase": "It is not realistic to expect...",
+      "meaning": "Usado para apontar limites práticos de uma proposta.",
+      "example": "It is not realistic to expect poor families to buy only expensive ethical brands."
+    },
+    {
+      "phrase": "A better alternative would be...",
+      "meaning": "Usado para propor uma solução mais viável.",
+      "example": "A better alternative would be buying fewer, better pieces and repairing what we own."
+    },
+    {
+      "phrase": "We vote with our wallets when...",
+      "meaning": "Usado para dizer que nossas compras apoiam um modelo de negócio.",
+      "example": "We vote with our wallets when we choose brands that respect workers."
+    }
+  ],
+  "listeningScript": "Walk through any shopping mall in Brazil and you will see piles of clothes sold for prices that seem impossible. A T-shirt can cost less than a plate of food, and new collections arrive almost every week. Fast fashion promises freedom and style for everyone, and for families with little money, affordable clothes are genuinely important. But somebody always pays the hidden cost. In many factories, workers receive very low wages and sew for long hours in unsafe conditions. Rivers are polluted by dyes, enormous amounts of water are used to grow cotton, and cheap synthetic fabrics release plastic fibers every time they are washed. Because the clothes are made to follow short trends, they are often worn only a few times before ending up in a landfill. Slow fashion proposes the opposite logic: buy less, choose durable materials, repair what you own, and value the people who made each piece. Critics say slow fashion is a luxury for the rich, and they have a point if it means only expensive brands. However, second-hand shops, clothing exchanges, and local seamstresses make it more accessible. The real choice is not between fashion and poverty, but between a system built on waste and one built on respect.",
+  "listeningQuestions": [
+    {
+      "q": "What hidden costs of fast fashion does the speaker mention?",
+      "options": [
+        "Low wages, polluted rivers, and clothes ending in landfills",
+        "Expensive advertising and luxury stores",
+        "High taxes on imported clothes"
+      ],
+      "answer": "Low wages, polluted rivers, and clothes ending in landfills"
+    },
+    {
+      "q": "What does slow fashion propose?",
+      "options": [
+        "Buying new trends every week",
+        "Buying less, choosing durable pieces, and repairing clothes",
+        "Wearing only imported designer brands"
+      ],
+      "answer": "Buying less, choosing durable pieces, and repairing clothes"
+    },
+    {
+      "q": "How does the speaker answer the criticism that slow fashion is for the rich?",
+      "options": [
+        "Poor families should simply buy less food",
+        "Second-hand shops, exchanges, and seamstresses make it more accessible",
+        "Expensive brands are the only ethical option"
+      ],
+      "answer": "Second-hand shops, exchanges, and seamstresses make it more accessible"
+    }
+  ],
+  "speakingPrompt": "Argument Mission: A big fast-fashion store wants to open in your city, promising 200 jobs and very cheap clothes. Your teacher plays a city council member who supports the store for economic reasons. Argue against the project, or negotiate conditions for it to open, such as fair wages, durable products, and a clothing recycling program. Use environmental, social, and economic arguments, respond to the jobs argument, and finish with a concrete proposal."
+},
+{
+  "id": "b2-l15",
+  "level": "B2",
+  "number": 75,
+  "title": "Raising Kids With Screens",
+  "iconName": "Smartphone",
+  "objective": "Discuss children's screen time, set family rules, and negotiate limits that protect sleep, study, and childhood without banning technology completely.",
+  "warmupQuestions": [
+    "At what age should a child have their own smartphone, in your opinion?",
+    "What screen rules exist, or existed, in your family?",
+    "How do phones affect children's sleep, attention, and friendships?",
+    "Should Brazilian schools ban phones during class? Why or why not?"
+  ],
+  "vocabulary": [
+    {
+      "word": "screen time",
+      "phonetics": "/ˈskriːn taɪm/",
+      "meaning": "tempo de tela",
+      "example": "Pediatricians recommend limiting screen time for young children."
+    },
+    {
+      "word": "addictive",
+      "phonetics": "/əˈdɪktɪv/",
+      "meaning": "viciante",
+      "example": "Short videos are designed to be addictive, even for adults."
+    },
+    {
+      "word": "attention span",
+      "phonetics": "/əˈtenʃn spæn/",
+      "meaning": "capacidade de concentração",
+      "example": "Teachers worry that constant notifications shorten children's attention span."
+    },
+    {
+      "word": "parental control",
+      "phonetics": "/pəˈrentl kənˈtroʊl/",
+      "meaning": "controle dos pais (ferramenta)",
+      "example": "Parental control apps can block inappropriate content and limit hours."
+    },
+    {
+      "word": "set limits",
+      "phonetics": "/set ˈlɪmɪts/",
+      "meaning": "estabelecer limites",
+      "example": "Parents need to set limits before problems appear, not after."
+    },
+    {
+      "word": "peer pressure",
+      "phonetics": "/pɪr ˈpreʃər/",
+      "meaning": "pressão dos colegas",
+      "example": "Peer pressure makes it hard to be the only child without a phone."
+    },
+    {
+      "word": "boredom",
+      "phonetics": "/ˈbɔːrdəm/",
+      "meaning": "tédio",
+      "example": "A little boredom can actually stimulate children's creativity."
+    },
+    {
+      "word": "role model",
+      "phonetics": "/roʊl ˈmɑːdl/",
+      "meaning": "modelo, exemplo a seguir",
+      "example": "Parents who never put their phones down are weak role models."
+    }
+  ],
+  "expressions": [
+    {
+      "phrase": "The issue is not the screen itself, but...",
+      "meaning": "Usado para focar no uso, não no aparelho.",
+      "example": "The issue is not the screen itself, but what the child is watching and for how long."
+    },
+    {
+      "phrase": "Children need limits because...",
+      "meaning": "Usado para justificar regras para crianças.",
+      "example": "Children need limits because apps are designed by adults to capture their attention."
+    },
+    {
+      "phrase": "On the other hand, technology can help...",
+      "meaning": "Usado para reconhecer um benefício da tecnologia.",
+      "example": "On the other hand, technology can help children learn languages and stay in touch with grandparents."
+    },
+    {
+      "phrase": "A fair rule would be...",
+      "meaning": "Usado para propor uma regra equilibrada.",
+      "example": "A fair rule would be no phones at meals and none in the bedroom at night."
+    },
+    {
+      "phrase": "Parents should lead by example by...",
+      "meaning": "Usado para dizer que os pais devem dar o exemplo.",
+      "example": "Parents should lead by example by putting their own phones away during dinner."
+    }
+  ],
+  "listeningScript": "In many Brazilian homes, the smartphone has become a babysitter, a teacher, and a best friend, all in one small screen. Parents hand it to a crying toddler in a restaurant, give it to a ten-year-old so they can talk to friends, and then worry when the same child cannot sleep or concentrate at school. This contradiction is understandable. Screens offer education, safety, and connection, especially when parents work long hours and children stay home alone. But the risks are serious. Apps and short videos are designed to be addictive, capturing attention with endless rewards. Too much screen time is linked to poor sleep, anxiety, less physical activity, and a shorter attention span. Children also lose something quieter: boredom, the empty time in which imagination and independent play are born. The solution, in my opinion, is neither total freedom nor total prohibition. Families need clear agreements: no phones during meals, devices charging outside the bedroom, age-appropriate content, and real alternatives such as sports, books, and time outdoors. Most importantly, parents must be role models, because children copy what adults do, not what adults say. Technology will be part of their future, but childhood should not be spent entirely inside a screen.",
+  "listeningQuestions": [
+    {
+      "q": "What contradiction do parents face, according to the speaker?",
+      "options": [
+        "They give children phones and later worry about sleep and concentration",
+        "They buy phones but forget to charge them",
+        "They want children to study but ban all books"
+      ],
+      "answer": "They give children phones and later worry about sleep and concentration"
+    },
+    {
+      "q": "What risks of excessive screen time are mentioned?",
+      "options": [
+        "Better grades and more exercise",
+        "Poor sleep, anxiety, less activity, and shorter attention span",
+        "Children becoming too independent"
+      ],
+      "answer": "Poor sleep, anxiety, less activity, and shorter attention span"
+    },
+    {
+      "q": "What solution does the speaker propose?",
+      "options": [
+        "Total prohibition of technology for children",
+        "Complete freedom with no rules",
+        "Clear family agreements and parents acting as role models"
+      ],
+      "answer": "Clear family agreements and parents acting as role models"
+    }
+  ],
+  "speakingPrompt": "Family Negotiation Mission: Your 12-year-old child wants a smartphone with unlimited internet because all their friends have one. Your teacher plays your child, who argues, complains about peer pressure, and promises to behave. Negotiate a family agreement covering school hours, bedtime, meals, apps, and consequences for breaking rules. Do not simply say no: reach a fair deal that protects sleep and study while respecting your child's social life, and summarize the agreement at the end."
+},
+{
+  "id": "b2-l16",
+  "level": "B2",
+  "number": 76,
+  "title": "Starting a Small Business",
+  "iconName": "Store",
+  "objective": "Evaluate a small-business idea in Brazil, discussing investment, risks, customers, bureaucracy, and how to survive the first year.",
+  "warmupQuestions": [
+    "If you could open any small business in your city, what would it be?",
+    "Why do so many small businesses in Brazil close in the first years?",
+    "Is it better to start a business alone or with a partner? Why?",
+    "What is more important at the beginning: a great product, good marketing, or low prices?"
+  ],
+  "vocabulary": [
+    {
+      "word": "entrepreneur",
+      "phonetics": "/ˌɑːntrəprəˈnɜːr/",
+      "meaning": "empreendedor(a)",
+      "example": "Every entrepreneur needs courage, but courage alone does not pay the bills."
+    },
+    {
+      "word": "startup costs",
+      "phonetics": "/ˈstɑːrtʌp kɔːsts/",
+      "meaning": "custos iniciais",
+      "example": "Startup costs include equipment, licenses, rent, and the first stock."
+    },
+    {
+      "word": "cash flow",
+      "phonetics": "/kæʃ floʊ/",
+      "meaning": "fluxo de caixa",
+      "example": "A business can sell well and still die from poor cash flow."
+    },
+    {
+      "word": "target customer",
+      "phonetics": "/ˈtɑːrɡɪt ˈkʌstəmər/",
+      "meaning": "cliente-alvo, público-alvo",
+      "example": "Her target customer is busy parents who need healthy frozen meals."
+    },
+    {
+      "word": "competitor",
+      "phonetics": "/kəmˈpetɪtər/",
+      "meaning": "concorrente",
+      "example": "Before opening, study every competitor within a few blocks."
+    },
+    {
+      "word": "break even",
+      "phonetics": "/breɪk ˈiːvn/",
+      "meaning": "empatar receita e custos",
+      "example": "The café expects to break even after eight months of operation."
+    },
+    {
+      "word": "bureaucracy",
+      "phonetics": "/bjʊˈrɑːkrəsi/",
+      "meaning": "burocracia",
+      "example": "Bureaucracy discourages many Brazilians from formalizing their businesses."
+    },
+    {
+      "word": "word of mouth",
+      "phonetics": "/wɜːrd əv maʊθ/",
+      "meaning": "boca a boca, indicação",
+      "example": "For a neighborhood bakery, word of mouth is still the best advertising."
+    }
+  ],
+  "expressions": [
+    {
+      "phrase": "The first step would be to...",
+      "meaning": "Usado para apresentar o início de um plano.",
+      "example": "The first step would be to test the product with real customers before renting a shop."
+    },
+    {
+      "phrase": "The biggest risk is...",
+      "meaning": "Usado para identificar o principal perigo de um plano.",
+      "example": "The biggest risk is spending all the savings before the first sales arrive."
+    },
+    {
+      "phrase": "We would need to invest in...",
+      "meaning": "Usado para dizer onde o dinheiro deve ser aplicado.",
+      "example": "We would need to invest in good equipment and simple, clear marketing."
+    },
+    {
+      "phrase": "To attract customers, we could...",
+      "meaning": "Usado para propor estratégias de captação de clientes.",
+      "example": "To attract customers, we could offer free tastings and delivery through WhatsApp."
+    },
+    {
+      "phrase": "If things go wrong, our plan B is...",
+      "meaning": "Usado para apresentar uma alternativa em caso de fracasso.",
+      "example": "If things go wrong, our plan B is to sell online from home and cut the rent."
+    }
+  ],
+  "listeningScript": "Every year, millions of Brazilians open small businesses, from bakeries and beauty salons to online stores run from a bedroom. The motivation is easy to understand: formal jobs are scarce, salaries are low, and being your own boss sounds like freedom. Yet statistics show that many of these businesses close within a few years, and the reasons are rarely lack of effort. The first mistake is starting with the product instead of the customer. People fall in love with their idea without asking who will pay for it, how often, and at what price. The second mistake is confusing sales with profit. Money enters every day, but rent, taxes, suppliers, and card fees leave just as fast, so cash flow must be controlled weekly, not guessed monthly. Bureaucracy and high interest rates make everything harder, which is why starting small is wise. Test the idea at fairs, on social media, or through delivery apps before signing an expensive rent contract. A good entrepreneur is not someone who never fears; it is someone who calculates risks, listens to customers, and adapts quickly. In Brazil, a small business can transform a family's life, but only when passion is combined with numbers, patience, and honest planning.",
+  "listeningQuestions": [
+    {
+      "q": "Why do many Brazilians open small businesses, according to the speaker?",
+      "options": [
+        "Formal jobs are scarce and salaries are low",
+        "The government pays all startup costs",
+        "Rent for shops is extremely cheap"
+      ],
+      "answer": "Formal jobs are scarce and salaries are low"
+    },
+    {
+      "q": "What is the first mistake the speaker mentions?",
+      "options": [
+        "Hiring too many employees",
+        "Starting with the product instead of the customer",
+        "Advertising on social media"
+      ],
+      "answer": "Starting with the product instead of the customer"
+    },
+    {
+      "q": "What advice does the speaker give before renting a shop?",
+      "options": [
+        "Borrow as much money as possible",
+        "Test the idea at fairs, on social media, or through delivery apps",
+        "Wait ten years before starting"
+      ],
+      "answer": "Test the idea at fairs, on social media, or through delivery apps"
+    }
+  ],
+  "speakingPrompt": "Pitch and Negotiation Mission: You want to open a small healthy-food business in your city and need R$40,000. Your teacher plays a cautious investor who asks hard questions about customers, competitors, startup costs, and cash flow. Present your idea in two minutes, defend your numbers, and negotiate the investment: the investor offers only R$25,000 in exchange for 30% of the business. Reach a final deal, or walk away politely with a plan B, explaining your decision."
+},
+{
+  "id": "b2-l17",
+  "level": "B2",
+  "number": 77,
+  "title": "Climate and My City",
+  "iconName": "ThermometerSun",
+  "objective": "Describe how climate change affects your city and argue for practical local solutions involving trees, transport, water, and energy.",
+  "warmupQuestions": [
+    "How has the weather in your city changed since your childhood?",
+    "Which affects your city more: extreme heat, heavy rain, drought, or flooding?",
+    "What does your city do well, and badly, to deal with heat and rain?",
+    "Who is more responsible for climate solutions: governments, companies, or individuals?"
+  ],
+  "vocabulary": [
+    {
+      "word": "heat wave",
+      "phonetics": "/hiːt weɪv/",
+      "meaning": "onda de calor",
+      "example": "During the heat wave, schools changed their schedules to protect children."
+    },
+    {
+      "word": "flooding",
+      "phonetics": "/ˈflʌdɪŋ/",
+      "meaning": "enchente, alagamento",
+      "example": "Flooding blocks the same avenues every summer in our city."
+    },
+    {
+      "word": "drought",
+      "phonetics": "/draʊt/",
+      "meaning": "seca",
+      "example": "In the Northeast, drought affects farmers, reservoirs, and food prices."
+    },
+    {
+      "word": "shade",
+      "phonetics": "/ʃeɪd/",
+      "meaning": "sombra",
+      "example": "Trees provide shade that can cool a street by several degrees."
+    },
+    {
+      "word": "emission",
+      "phonetics": "/ɪˈmɪʃn/",
+      "meaning": "emissão (de gases)",
+      "example": "Buses and cars are a major source of emission in big cities."
+    },
+    {
+      "word": "renewable energy",
+      "phonetics": "/rɪˈnuːəbl ˈenərdʒi/",
+      "meaning": "energia renovável",
+      "example": "Solar panels are renewable energy that fits Brazil's sunny climate."
+    },
+    {
+      "word": "infrastructure",
+      "phonetics": "/ˈɪnfrəstrʌktʃər/",
+      "meaning": "infraestrutura",
+      "example": "Old drainage infrastructure cannot handle today's intense rain."
+    },
+    {
+      "word": "vulnerable",
+      "phonetics": "/ˈvʌlnərəbl/",
+      "meaning": "vulnerável",
+      "example": "Poor neighborhoods are the most vulnerable to flooding and heat."
+    }
+  ],
+  "expressions": [
+    {
+      "phrase": "In my city, the biggest problem is...",
+      "meaning": "Usado para apresentar o principal problema local.",
+      "example": "In my city, the biggest problem is extreme heat with almost no trees in new neighborhoods."
+    },
+    {
+      "phrase": "This affects especially...",
+      "meaning": "Usado para dizer quem sofre mais com um problema.",
+      "example": "This affects especially elderly people and workers who spend the day outdoors."
+    },
+    {
+      "phrase": "One practical solution would be...",
+      "meaning": "Usado para propor uma solução viável.",
+      "example": "One practical solution would be planting native trees along every main avenue."
+    },
+    {
+      "phrase": "The government should invest in...",
+      "meaning": "Usado para cobrar investimento público.",
+      "example": "The government should invest in drainage, public transport, and shaded bus stops."
+    },
+    {
+      "phrase": "If we do nothing, ... will get worse",
+      "meaning": "Usado para alertar sobre as consequências da inação.",
+      "example": "If we do nothing, flooding and heat will get worse every year."
+    }
+  ],
+  "listeningScript": "Climate change is no longer a distant problem discussed only at international conferences. In Brazilian cities, it arrives as a heat wave that makes classrooms unbearable, a sudden storm that floods the same avenues every summer, or a drought that empties reservoirs in the Northeast. The effects are not equal for everyone. Wealthy families buy air conditioning, live in higher neighborhoods, and drive cars with closed windows. Poor families wait for buses under a burning sun, walk through flooded streets, and lose furniture and documents when water enters their homes. This is why climate policy is also social policy. Cities cannot solve the global problem alone, but they can do a great deal locally. Planting and protecting trees creates shade, cools streets, and absorbs rainwater. Better drainage, clean rivers, and respect for areas that should never have been occupied reduce flooding. Efficient public transport and safe bike lanes cut emissions and traffic at the same time. Solar energy on public buildings lowers costs in a country blessed with sun. None of this is magic; it requires planning, money, and continuity beyond one mayor's term. But the alternative is more expensive: repairing disasters, treating heat-related illness, and watching the most vulnerable pay first. My city cannot wait for the world to change before it starts changing itself.",
+  "listeningQuestions": [
+    {
+      "q": "How does climate change appear in Brazilian cities, according to the speaker?",
+      "options": [
+        "Only in international conferences",
+        "As heat waves, flooding storms, and droughts",
+        "Only in rural farming areas"
+      ],
+      "answer": "As heat waves, flooding storms, and droughts"
+    },
+    {
+      "q": "Why does the speaker say climate policy is also social policy?",
+      "options": [
+        "Poor families suffer the effects much more than wealthy ones",
+        "Politicians talk about climate during elections",
+        "Air conditioning is a social program"
+      ],
+      "answer": "Poor families suffer the effects much more than wealthy ones"
+    },
+    {
+      "q": "Which local solutions does the speaker mention?",
+      "options": [
+        "More cars and wider avenues",
+        "Trees, drainage, public transport, bike lanes, and solar energy",
+        "Moving the whole city to the coast"
+      ],
+      "answer": "Trees, drainage, public transport, bike lanes, and solar energy"
+    }
+  ],
+  "speakingPrompt": "City Council Mission: Your city suffers from extreme heat and flooding, and the council has money for only two of four projects: planting 5,000 trees, building new drainage, creating bike lanes, or installing solar panels on schools. Your teacher plays a council member who wants to spend everything on a new parking lot. Argue for your two priorities, explain who benefits, answer objections about cost, and negotiate a final decision that includes at least one of your projects."
+},
+{
+  "id": "b2-l18",
+  "level": "B2",
+  "number": 78,
+  "title": "Privacy in the Digital Age",
+  "iconName": "ShieldCheck",
+  "objective": "Discuss how companies and governments collect personal data, and argue about the balance between convenience, security, and privacy rights.",
+  "warmupQuestions": [
+    "Which apps know the most about your daily life?",
+    "Have you ever seen an advertisement for something you had only talked about?",
+    "What personal information would you never share online?",
+    "Do you read privacy policies before accepting them? Why or why not?"
+  ],
+  "vocabulary": [
+    {
+      "word": "personal data",
+      "phonetics": "/ˈpɜːrsənl ˈdeɪtə/",
+      "meaning": "dados pessoais",
+      "example": "Your location, photos, and contacts are all personal data."
+    },
+    {
+      "word": "consent",
+      "phonetics": "/kənˈsent/",
+      "meaning": "consentimento",
+      "example": "Companies should ask for clear consent before collecting information."
+    },
+    {
+      "word": "tracking",
+      "phonetics": "/ˈtrækɪŋ/",
+      "meaning": "rastreamento",
+      "example": "Tracking allows apps to follow your movements throughout the day."
+    },
+    {
+      "word": "data leak",
+      "phonetics": "/ˈdeɪtə liːk/",
+      "meaning": "vazamento de dados",
+      "example": "After the data leak, millions of Brazilians received scam calls."
+    },
+    {
+      "word": "surveillance",
+      "phonetics": "/sərˈveɪləns/",
+      "meaning": "vigilância, monitoramento",
+      "example": "Cameras in public spaces raise questions about surveillance and freedom."
+    },
+    {
+      "word": "password",
+      "phonetics": "/ˈpæswɜːrd/",
+      "meaning": "senha",
+      "example": "Using the same password everywhere is a serious security risk."
+    },
+    {
+      "word": "scam",
+      "phonetics": "/skæm/",
+      "meaning": "golpe, fraude",
+      "example": "Criminals use leaked data to create convincing bank scams."
+    },
+    {
+      "word": "right",
+      "phonetics": "/raɪt/",
+      "meaning": "direito",
+      "example": "Privacy is a right protected by Brazil's data protection law."
+    }
+  ],
+  "expressions": [
+    {
+      "phrase": "I have nothing to hide, but...",
+      "meaning": "Usado para responder ao argumento de quem não se importa com privacidade.",
+      "example": "I have nothing to hide, but my health and bank data are still mine."
+    },
+    {
+      "phrase": "The price of convenience is...",
+      "meaning": "Usado para mostrar o custo escondido de serviços gratuitos.",
+      "example": "The price of convenience is that companies know our habits better than we do."
+    },
+    {
+      "phrase": "Companies should be required to...",
+      "meaning": "Usado para defender uma obrigação legal para empresas.",
+      "example": "Companies should be required to explain, in simple language, what data they collect."
+    },
+    {
+      "phrase": "There is a difference between... and...",
+      "meaning": "Usado para separar duas coisas parecidas.",
+      "example": "There is a difference between security cameras in a bank and tracking citizens everywhere."
+    },
+    {
+      "phrase": "We need stronger protection against...",
+      "meaning": "Usado para defender mais proteção contra um risco.",
+      "example": "We need stronger protection against data leaks and digital scams."
+    }
+  ],
+  "listeningScript": "Every time we use a free app, we pay with something more valuable than money: our personal data. Companies know where we go, what we buy, who our friends are, what we search at midnight, and even how long we look at a photo. This information is used to sell advertising, predict behavior, and influence decisions, from the shoes we buy to the news we believe. Many people answer, I have nothing to hide, so why should I care? The problem is that privacy is not about hiding crimes; it is about control. When data leaks, and Brazil has seen enormous leaks, criminals use names, documents, and phone numbers to create scams that steal savings from ordinary families. Governments also collect information in the name of security, and some surveillance is legitimate, but without limits and transparency, it can threaten freedom itself. Brazil's data protection law, the LGPD, was an important step because it recognizes consent and gives citizens rights over their information. Still, a law on paper is not enough. Companies must protect what they collect, explain their practices in simple language, and be punished when they fail. Users, in turn, should use strong passwords and think before sharing. Convenience is wonderful, but it should not cost us ownership of our own lives.",
+  "listeningQuestions": [
+    {
+      "q": "How do users pay for free apps, according to the speaker?",
+      "options": [
+        "With monthly subscriptions",
+        "With their personal data",
+        "By watching television commercials"
+      ],
+      "answer": "With their personal data"
+    },
+    {
+      "q": "How does the speaker respond to the argument I have nothing to hide?",
+      "options": [
+        "Privacy is about control, not hiding crimes",
+        "Everyone is hiding something illegal",
+        "Only criminals need privacy"
+      ],
+      "answer": "Privacy is about control, not hiding crimes"
+    },
+    {
+      "q": "What does the speaker say about Brazil's LGPD?",
+      "options": [
+        "It solved the problem completely",
+        "It was an important step, but a law on paper is not enough",
+        "It forbids all apps in Brazil"
+      ],
+      "answer": "It was an important step, but a law on paper is not enough"
+    }
+  ],
+  "speakingPrompt": "Debate Mission: Your school or company wants to install an app that tracks employees' or students' location all day to improve security and productivity. Your teacher plays the director defending the app. Argue against total tracking, or negotiate strict limits: tracking only during work hours, clear consent, data deleted after 30 days, and punishment for misuse. Use arguments about rights, scams, convenience, and security, and finish with a written agreement both sides can accept."
+},
+{
+  "id": "b2-l19",
+  "level": "B2",
+  "number": 79,
+  "title": "The Gig Economy",
+  "iconName": "Bike",
+  "objective": "Debate app-based work in Brazil, weighing flexibility and income against lack of labor rights, safety, and social protection.",
+  "warmupQuestions": [
+    "How often do you order food or rides through apps?",
+    "Would you work as a delivery rider or driver for an app? Why or why not?",
+    "What is more valuable to you: a fixed salary with rights, or flexible hours without them?",
+    "Who should pay if a delivery rider has an accident while working?"
+  ],
+  "vocabulary": [
+    {
+      "word": "gig economy",
+      "phonetics": "/ɡɪɡ ɪˈkɑːnəmi/",
+      "meaning": "economia de trabalhos por aplicativo/bicos",
+      "example": "The gig economy grew quickly in Brazilian cities during the pandemic."
+    },
+    {
+      "word": "delivery rider",
+      "phonetics": "/dɪˈlɪvəri ˈraɪdər/",
+      "meaning": "entregador (motoboy/ciclista)",
+      "example": "Delivery riders cross the city in rain and extreme heat."
+    },
+    {
+      "word": "flexible hours",
+      "phonetics": "/ˈfleksəbl ˈaʊərz/",
+      "meaning": "horários flexíveis",
+      "example": "Flexible hours attract students who need to work and study."
+    },
+    {
+      "word": "labor rights",
+      "phonetics": "/ˈleɪbər raɪts/",
+      "meaning": "direitos trabalhistas",
+      "example": "Labor rights include paid vacation, sick leave, and retirement contributions."
+    },
+    {
+      "word": "algorithm",
+      "phonetics": "/ˈælɡərɪðəm/",
+      "meaning": "algoritmo",
+      "example": "An algorithm decides how many deliveries each rider receives."
+    },
+    {
+      "word": "income",
+      "phonetics": "/ˈɪnkʌm/",
+      "meaning": "renda",
+      "example": "His income changes every week depending on demand and weather."
+    },
+    {
+      "word": "insurance",
+      "phonetics": "/ɪnˈʃʊrəns/",
+      "meaning": "seguro",
+      "example": "Accident insurance should be basic protection for people on motorcycles."
+    },
+    {
+      "word": "precarious",
+      "phonetics": "/prɪˈkeriəs/",
+      "meaning": "precário, instável",
+      "example": "Without a contract, app work can become precarious very quickly."
+    }
+  ],
+  "expressions": [
+    {
+      "phrase": "Flexibility is valuable, but...",
+      "meaning": "Usado para reconhecer uma vantagem e apontar seu limite.",
+      "example": "Flexibility is valuable, but it should not mean working twelve hours to survive."
+    },
+    {
+      "phrase": "The company controls... so it should...",
+      "meaning": "Usado para ligar controle da empresa à responsabilidade dela.",
+      "example": "The company controls prices and punishments, so it should also offer protection."
+    },
+    {
+      "phrase": "Workers deserve at least...",
+      "meaning": "Usado para defender direitos mínimos.",
+      "example": "Workers deserve at least accident insurance and a minimum payment per hour."
+    },
+    {
+      "phrase": "If prices rise, customers might...",
+      "meaning": "Usado para prever uma consequência econômica.",
+      "example": "If prices rise, customers might order less, and riders could lose income."
+    },
+    {
+      "phrase": "A middle path would be...",
+      "meaning": "Usado para propor uma solução intermediária.",
+      "example": "A middle path would be social protection without forcing everyone into traditional contracts."
+    }
+  ],
+  "listeningScript": "In every Brazilian city, the gig economy is visible on two wheels. Delivery riders wait outside restaurants with colorful backpacks, and app drivers cross avenues from early morning until late at night. For many workers, these platforms offer something the formal market did not: immediate income and flexible hours. A student can work between classes, a mother can choose shifts around her children, and someone who lost a job can start earning within days. Companies celebrate this freedom and call workers partners or independent entrepreneurs. But the reality is more precarious. The algorithm controls prices, distributes orders, evaluates performance, and can block a worker without a human explanation. There is usually no paid vacation, no sick leave, no retirement contribution, and often no insurance when an accident happens in traffic. To earn enough, many riders work ten or twelve hours a day, accepting risks that customers rarely see when food arrives at the door. The debate is not simple, because heavy regulation could raise prices and reduce opportunities. Still, flexibility should not be an excuse for abandoning protection. Brazil needs a middle path: minimum payment rules, accident insurance, transparency in algorithms, and social security contributions shared by platforms. Technology created this new way of working; society must now create fair rules for it.",
+  "listeningQuestions": [
+    {
+      "q": "What advantages of app work does the speaker mention?",
+      "options": [
+        "Immediate income and flexible hours",
+        "Paid vacation and retirement",
+        "A guaranteed fixed salary"
+      ],
+      "answer": "Immediate income and flexible hours"
+    },
+    {
+      "q": "How do platforms control workers, according to the speaker?",
+      "options": [
+        "Through weekly meetings with managers",
+        "The algorithm controls prices, orders, evaluations, and blocking",
+        "Workers vote on all company decisions"
+      ],
+      "answer": "The algorithm controls prices, orders, evaluations, and blocking"
+    },
+    {
+      "q": "What middle path does the speaker propose for Brazil?",
+      "options": [
+        "Banning all delivery apps",
+        "Minimum payment, accident insurance, algorithm transparency, and shared social security",
+        "Letting companies decide everything alone"
+      ],
+      "answer": "Minimum payment, accident insurance, algorithm transparency, and shared social security"
+    }
+  ],
+  "speakingPrompt": "Negotiation Mission: You represent delivery riders negotiating with a big food-delivery platform in Brazil. Your demands: minimum payment per delivery, accident insurance, and a human review before any rider is blocked. Your teacher plays the platform's manager, who warns that prices will rise and orders will fall. Defend your demands with arguments about safety, income, and fairness, make at least one concession, and reach a written agreement both sides can accept."
+},
+{
+  "id": "b2-l20",
+  "level": "B2",
+  "number": 80,
+  "title": "Mediation: Two Friends, One Fight",
+  "iconName": "Scale",
+  "objective": "Act as a mediator between two friends in conflict, listening to both sides, identifying interests, and negotiating a fair agreement.",
+  "warmupQuestions": [
+    "What usually causes serious fights between good friends?",
+    "Is it better to solve a conflict immediately or wait until everyone is calm?",
+    "Have you ever helped two people make peace? What did you do?",
+    "What is harder: apologizing, or forgiving someone who hurt you?"
+  ],
+  "vocabulary": [
+    {
+      "word": "mediation",
+      "phonetics": "/ˌmiːdiˈeɪʃn/",
+      "meaning": "mediação",
+      "example": "Mediation helps people solve conflicts without going to court."
+    },
+    {
+      "word": "misunderstanding",
+      "phonetics": "/ˌmɪsʌndərˈstændɪŋ/",
+      "meaning": "mal-entendido",
+      "example": "A simple misunderstanding about money destroyed their partnership."
+    },
+    {
+      "word": "apologize",
+      "phonetics": "/əˈpɑːlədʒaɪz/",
+      "meaning": "pedir desculpas",
+      "example": "He apologized for speaking badly, but not for his opinion."
+    },
+    {
+      "word": "blame",
+      "phonetics": "/bleɪm/",
+      "meaning": "culpar; culpa",
+      "example": "In a fight, each side usually tries to blame the other."
+    },
+    {
+      "word": "point of view",
+      "phonetics": "/pɔɪnt əv vjuː/",
+      "meaning": "ponto de vista",
+      "example": "A good mediator listens to each point of view without taking sides."
+    },
+    {
+      "word": "compromise",
+      "phonetics": "/ˈkɑːmprəmaɪz/",
+      "meaning": "acordo, meio-termo; ceder",
+      "example": "Neither friend got everything, but the compromise saved the friendship."
+    },
+    {
+      "word": "trust",
+      "phonetics": "/trʌst/",
+      "meaning": "confiança",
+      "example": "Rebuilding trust takes longer than solving the original problem."
+    },
+    {
+      "word": "make up",
+      "phonetics": "/meɪk ʌp/",
+      "meaning": "fazer as pazes, reconciliar-se",
+      "example": "After a week of silence, the sisters finally made up."
+    }
+  ],
+  "expressions": [
+    {
+      "phrase": "Let us hear both sides before...",
+      "meaning": "Usado pelo mediador para organizar a conversa.",
+      "example": "Let us hear both sides before anyone makes a decision."
+    },
+    {
+      "phrase": "If I understand correctly, you feel...",
+      "meaning": "Usado para confirmar o sentimento da outra pessoa.",
+      "example": "If I understand correctly, you feel betrayed because he decided without asking you."
+    },
+    {
+      "phrase": "What do you really need here?",
+      "meaning": "Usado para descobrir o interesse por trás da posição.",
+      "example": "Forget winning for a moment. What do you really need here?"
+    },
+    {
+      "phrase": "Would you be willing to... if...?",
+      "meaning": "Usado para propor uma troca justa entre as partes.",
+      "example": "Would you be willing to pay half if he apologizes for the delay?"
+    },
+    {
+      "phrase": "So, do we have an agreement?",
+      "meaning": "Usado para fechar a mediação e confirmar o acordo.",
+      "example": "So, do we have an agreement: a payment plan, an apology, and no more silence?"
+    }
+  ],
+  "listeningScript": "Two friends in Recife opened a small food truck together, full of dreams and borrowed money. For a year, everything worked: Rafael cooked, Lucas dealt with customers and social media, and both celebrated every small victory. Then the truck needed an expensive repair, and Lucas paid for it with his personal credit card without discussing the price first. When Rafael discovered the debt, he felt betrayed and accused Lucas of acting like the only owner. Lucas, exhausted and hurt, answered that Rafael never appreciated his work and only appeared when things were easy. Within a week, two friends of fifteen years were communicating through angry messages and lawyers. A mediator changed the conversation by slowing it down. She asked each man to speak without interruption and then repeated what she had heard, separating facts from feelings. The facts were simple: a repair, a debt, and no agreement about spending limits. The feelings were deeper: fear of failure, shame about money, and sadness at losing trust. Once both understood this, solutions appeared. They divided the debt, created a rule that expenses above a certain amount needed two approvals, and, most importantly, apologized for words spoken in anger. Mediation did not erase the problem, but it saved a friendship and a business. Sometimes people do not need a winner; they need a fair way to continue.",
+  "listeningQuestions": [
+    {
+      "q": "What started the conflict between Rafael and Lucas?",
+      "options": [
+        "Lucas paid for an expensive repair without discussing it first",
+        "Rafael sold the food truck without telling Lucas",
+        "Customers stopped coming to the truck"
+      ],
+      "answer": "Lucas paid for an expensive repair without discussing it first"
+    },
+    {
+      "q": "What did the mediator do to change the conversation?",
+      "options": [
+        "She decided who was guilty",
+        "She slowed it down, let each speak, and separated facts from feelings",
+        "She told them to close the business"
+      ],
+      "answer": "She slowed it down, let each speak, and separated facts from feelings"
+    },
+    {
+      "q": "What agreement did the friends reach?",
+      "options": [
+        "They divided the debt, created a spending rule, and apologized",
+        "Lucas paid everything alone and left the business",
+        "They stopped speaking and hired lawyers"
+      ],
+      "answer": "They divided the debt, created a spending rule, and apologized"
+    }
+  ],
+  "speakingPrompt": "Mediation Mission: Two of your friends, Ana and Pedro, rented an apartment together for a beach trip. Ana cancelled at the last minute for a family emergency, and Pedro had to pay her share; now Pedro demands all the money back, and Ana says a real friend would understand. Your teacher plays both friends, switching roles. Mediate the conversation: let each side speak, identify feelings and real needs, propose at least two compromises, and close with a fair agreement that saves the friendship."
+},
+{
+  id: "c1-l1", level: "C1", number: 81, title: "Artificial Intelligence and Human Judgment", iconName: "BookOpen",
   objective: "Discuss the role of artificial intelligence in decision-making, creativity, critical thinking, and human responsibility, weighing trade-offs and defending a balanced position.",
   warmupQuestions: [
     "In what areas of life do people already rely on artificial intelligence?",
@@ -2598,7 +6293,7 @@ const LESSON_BLUEPRINTS = [
   speakingPrompt: "MISSION — Ethical Decision Debate: Choose one real situation: (1) a company uses AI to screen job candidates before a human interview, (2) a hospital uses AI to help doctors prioritise patients, or (3) a school uses AI tools to evaluate students' written assignments. Record a 2-minute argument explaining whether AI should be used in that decision. Include your position, one possible benefit, one ethical concern, who should be accountable, and one rule or limit you would create. Example: 'In my view, AI may organise applications, but a human must make the final decision, because one ethical concern is hidden bias...'"
 },
 {
-  id: "c1-l2", level: "C1", number: 52, title: "Digital Well-being and Attention Economy", iconName: "Heart",
+  id: "c1-l2", level: "C1", number: 82, title: "Digital Well-being and Attention Economy", iconName: "Heart",
   objective: "Discuss digital well-being, screen habits, the attention economy, algorithms, and the impact of technology on focus and mental health, proposing realistic policies.",
   warmupQuestions: [
     "How often do you feel that your attention is being pulled in different directions?",
@@ -2632,7 +6327,7 @@ const LESSON_BLUEPRINTS = [
   speakingPrompt: "MISSION — Digital Well-being Policy: Imagine a school, a company, or a social media platform wants to improve digital well-being, and you have been hired to create a responsible policy. Record a 2-minute proposal presenting your policy idea, the problem it solves, one possible benefit, one possible limitation, and how success should be measured. Example: 'Our school will keep phones in lockers during lessons, because the attention economy encourages people to check notifications constantly; we will measure success by students' focus and self-reported stress after one term...'"
 },
 {
-  id: "c1-l3", level: "C1", number: 53, title: "Social Media, Identity and Validation", iconName: "Users",
+  id: "c1-l3", level: "C1", number: 83, title: "Social Media, Identity and Validation", iconName: "Users",
   objective: "Discuss how social media influences identity, self-esteem, validation, and authentic self-expression, using nuanced opinions and examples.",
   warmupQuestions: [
     "How has social media changed the way people present themselves?",
@@ -2666,7 +6361,7 @@ const LESSON_BLUEPRINTS = [
   speakingPrompt: "MISSION — Healthy Social Media Framework: A school has asked you to record a short audio guide for students on using social media in a healthier, more intentional way. Present your framework in about 2 minutes, including one boundary users should set, one type of content to avoid, one type of content to follow, one way to protect self-esteem, and one reminder about online identity. Example: 'First, decide your boundaries before you open the app; validation becomes unhealthy when a number on a screen decides how you feel about yourself...'"
 },
 {
-  id: "c1-l4", level: "C1", number: 54, title: "Procrastination, Motivation and Self-Discipline", iconName: "Calendar",
+  id: "c1-l4", level: "C1", number: 84, title: "Procrastination, Motivation and Self-Discipline", iconName: "Calendar",
   objective: "Discuss procrastination, motivation, emotional avoidance, and the role of self-discipline in long-term achievement.",
   warmupQuestions: [
     "Why do people procrastinate even when they know a task matters?",
@@ -2700,7 +6395,7 @@ const LESSON_BLUEPRINTS = [
   speakingPrompt: "MISSION — Self-Discipline Strategy: A friend keeps procrastinating on an important goal — for example, studying English, finishing a thesis, or starting a business — and asks for your help. Record a 2-minute coaching message creating a strategy for them. Include the goal they are avoiding, the emotion behind the procrastination, one small first step, one environment change, and one way to stay accountable. Example: 'The underlying issue may be perfectionism, so forget the whole project: one way to build momentum is to study for ten minutes after breakfast, with your phone in another room...'"
 },
 {
-  id: "c1-l5", level: "C1", number: 55, title: "Decision Making Under Pressure", iconName: "Star",
+  id: "c1-l5", level: "C1", number: 85, title: "Decision Making Under Pressure", iconName: "Star",
   objective: "Discuss how people make decisions under pressure and deal with risk, uncertainty, cognitive bias, and long-term consequences.",
   warmupQuestions: [
     "How do you usually react when you need to make a decision quickly?",
@@ -2734,7 +6429,7 @@ const LESSON_BLUEPRINTS = [
   speakingPrompt: "MISSION — Pressure Decision Scenario: Choose one situation and record a 2-minute explanation of how you would decide under pressure: (1) a manager must decide whether to launch a product on time despite quality concerns, (2) a student must choose between a safe opportunity and a risky one that could lead to greater growth, or (3) a team leader must respond quickly after a serious mistake affects the whole group. Include your decision, the main risk, one possible bias, the trade-off involved, and the long-term consequence. Example: 'Under pressure, people tend to protect the deadline, but a high-stakes decision requires asking what the long-term consequence could be for our reputation...'"
 },
 {
-  id: "c1-l6", level: "C1", number: 56, title: "The Future of Work and Human Skills", iconName: "Briefcase",
+  id: "c1-l6", level: "C1", number: 86, title: "The Future of Work and Human Skills", iconName: "Briefcase",
   objective: "Discuss how automation, AI, hybrid work, and changing industries are reshaping the workplace and increasing the value of human skills.",
   warmupQuestions: [
     "Which jobs do you think are most vulnerable to automation?",
@@ -2768,7 +6463,7 @@ const LESSON_BLUEPRINTS = [
   speakingPrompt: "MISSION — Future-Ready Worker Profile: A career podcast has invited you to describe a professional who is truly prepared for the future of work. Record a 2-minute profile including their main technical skill, two human skills, one habit for continuous learning, one risk they need to prepare for, and one way their company could support them. Example: 'The future of work may require constant upskilling, but one skill that is hard to automate is ethical judgment, so companies should invest in mentoring, not only in software...'"
 },
 {
-  id: "c1-l7", level: "C1", number: 57, title: "Professional Identity and Personal Branding", iconName: "Star",
+  id: "c1-l7", level: "C1", number: 87, title: "Professional Identity and Personal Branding", iconName: "Star",
   objective: "Discuss professional identity, personal branding, reputation, authenticity, and self-promotion in modern careers.",
   warmupQuestions: [
     "How do people build a professional image today?",
@@ -2802,7 +6497,7 @@ const LESSON_BLUEPRINTS = [
   speakingPrompt: "MISSION — Professional Brand Statement: You are introducing yourself at a professional networking event, or presenting a fictional professional you admire. Record a 2-minute brand statement including the professional area, one key strength, one value you want to communicate, one piece of evidence, and one way to build visibility without losing authenticity. Example: 'A strong professional identity is based on trust, so credibility is built through results: last year I led a project that... and I share what I learn so others can benefit too.'"
 },
 {
-  id: "c1-l8", level: "C1", number: 58, title: "Lifelong Learning in a Fast-Changing World", iconName: "BookOpen",
+  id: "c1-l8", level: "C1", number: 88, title: "Lifelong Learning in a Fast-Changing World", iconName: "BookOpen",
   objective: "Discuss lifelong learning, adaptability, critical thinking, skill obsolescence, and self-directed learning in a rapidly changing world.",
   warmupQuestions: [
     "Why has lifelong learning become more important today?",
@@ -2836,7 +6531,7 @@ const LESSON_BLUEPRINTS = [
   speakingPrompt: "MISSION — Lifelong Learning Roadmap: A colleague worries about becoming professionally irrelevant and asks you to design a learning roadmap for them. Record a 2-minute plan including one skill to develop, one reason it matters, one learning method, one source of feedback, and one habit to maintain progress. Example: 'Lifelong learning matters because your current software skills may become outdated, so self-directed learning requires a weekly routine: two focused sessions, plus feedback from a mentor who will tell you the truth...'"
 },
 {
-  id: "c1-l9", level: "C1", number: 59, title: "Feedback, Criticism and Emotional Intelligence", iconName: "Heart",
+  id: "c1-l9", level: "C1", number: 89, title: "Feedback, Criticism and Emotional Intelligence", iconName: "Heart",
   objective: "Discuss how people give and receive feedback, manage criticism, regulate emotions, and use emotional intelligence for growth.",
   warmupQuestions: [
     "Why do people often react defensively to feedback?",
@@ -2870,7 +6565,7 @@ const LESSON_BLUEPRINTS = [
   speakingPrompt: "MISSION — Feedback Conversation Strategy: You must handle a difficult feedback conversation at work — either giving criticism to a colleague or receiving it from your manager. Record a 2-minute strategy describing the situation, the emotional challenge, one constructive phrase you will use, one question you will ask, and one action you will take after the conversation. Example: 'People become defensive when they feel attacked, so I will start with a specific observation: constructive feedback should focus on behaviour, and I will ask, what would help you most next time?'"
 },
 {
-  id: "c1-l10", level: "C1", number: 60, title: "Career Reinvention and the Fear of Starting Over", iconName: "Plane",
+  id: "c1-l10", level: "C1", number: 90, title: "Career Reinvention and the Fear of Starting Over", iconName: "Plane",
   objective: "Discuss career reinvention, professional identity, risk, purpose, stability, and the emotional challenge of starting over.",
   warmupQuestions: [
     "Why do some people feel the need to reinvent their careers?",
@@ -2902,6 +6597,1226 @@ const LESSON_BLUEPRINTS = [
     { q: "What is the speaker's main message?", options: ["Starting over means losing everything you built before", "Career reinvention is possible when people combine courage with planning", "Stability should always be chosen over purpose"], answer: "Career reinvention is possible when people combine courage with planning" }
   ],
   speakingPrompt: "MISSION — Career Reinvention Plan: A friend is considering a major professional change and asks for your advice. Record a 2-minute realistic plan including the career they want to leave, the new direction they are considering, two transferable skills, one risk to prepare for, and one first step to test the transition before quitting. Example: 'Career reinvention often requires patience, so do not resign yet: a transferable skill could be your project management, and the opportunity cost is smaller if you test the new field with one small project first...'"
+},
+{
+  "id": "c1-l11",
+  "level": "C1",
+  "number": 91,
+  "title": "The Art of Saying No",
+  "iconName": "Hand",
+  "objective": "Decline requests with clarity and warmth, set boundaries without guilt, and negotiate alternatives in professional and personal contexts.",
+  "warmupQuestions": [
+    "When did you last say yes when you meant no? What did it cost you?",
+    "In Brazilian culture, is a direct 'no' considered rude? How do people soften it?",
+    "Who finds it hardest to hear your no — family, friends, or your boss? Why?",
+    "Is saying no a skill or a personality trait? Can it be learned late in life?"
+  ],
+  "vocabulary": [
+    {
+      "word": "boundary",
+      "phonetics": "/ˈbaʊndəri/",
+      "meaning": "limite pessoal",
+      "example": "Setting a boundary early prevents resentment later."
+    },
+    {
+      "word": "overcommit",
+      "phonetics": "/ˌoʊvərkəˈmɪt/",
+      "meaning": "comprometer-se além da conta",
+      "example": "She tends to overcommit in December and burns out by January."
+    },
+    {
+      "word": "resentment",
+      "phonetics": "/rɪˈzɛntmənt/",
+      "meaning": "ressentimento",
+      "example": "Unspoken resentment quietly poisons even good relationships."
+    },
+    {
+      "word": "assertive",
+      "phonetics": "/əˈsɜːrtɪv/",
+      "meaning": "assertivo, firme sem agressividade",
+      "example": "An assertive no is short, kind, and final."
+    },
+    {
+      "word": "obligation",
+      "phonetics": "/ˌɑːblɪˈɡeɪʃn/",
+      "meaning": "obrigação",
+      "example": "He helps out of obligation, not out of joy."
+    },
+    {
+      "word": "decline",
+      "phonetics": "/dɪˈklaɪn/",
+      "meaning": "recusar educadamente",
+      "example": "She declined the invitation without over-explaining."
+    },
+    {
+      "word": "bandwidth",
+      "phonetics": "/ˈbændwɪdθ/",
+      "meaning": "capacidade, tempo disponível (figurado)",
+      "example": "I simply don't have the bandwidth for another project."
+    },
+    {
+      "word": "guilt-trip",
+      "phonetics": "/ˈɡɪlt trɪp/",
+      "meaning": "fazer chantagem emocional",
+      "example": "Don't let anyone guilt-trip you into lending money."
+    }
+  ],
+  "expressions": [
+    {
+      "phrase": "I'd love to, but I can't",
+      "meaning": "Eu adoraria, mas não posso",
+      "example": "I'd love to help you move, but I can't this weekend."
+    },
+    {
+      "phrase": "That doesn't work for me",
+      "meaning": "Isso não funciona para mim",
+      "example": "Saturday morning doesn't work for me; how about Sunday?"
+    },
+    {
+      "phrase": "Let me think about it and get back to you",
+      "meaning": "Deixa eu pensar e te respondo",
+      "example": "Let me think about it and get back to you tomorrow."
+    },
+    {
+      "phrase": "I'm going to have to pass",
+      "meaning": "Vou ter que passar / recusar",
+      "example": "I'm going to have to pass on the extra shift."
+    },
+    {
+      "phrase": "Not this time, but keep me in mind",
+      "meaning": "Desta vez não, mas lembre de mim",
+      "example": "Not this time, but keep me in mind for the next one."
+    }
+  ],
+  "listeningScript": "For years, Marina was the person everyone called. A colleague needed a shift covered, a cousin needed a ride to the airport, a neighbour needed help moving a sofa up three flights of stairs. She said yes so automatically that the word had stopped meaning anything. Then, one Sunday, exhausted and quietly furious, she realised the resentment she felt was not really aimed at other people. It was aimed at herself, for never giving them the chance to hear an honest answer. Psychologists call this the approval trap: we imagine a no will cost us love or respect, so we pay with our time instead. Yet research on relationships suggests the opposite. People who set clear boundaries are usually trusted more, not less, because their yes actually means something. The trick, Marina discovered, was not becoming cold or blunt. A good no, she learned, has three parts: gratitude, clarity, and, when possible, an alternative. 'Thanks for thinking of me. I can't take this on this week. Have you tried Rafael?' What surprised her most was how rarely people reacted badly. Most simply said, 'No problem,' and moved on. The catastrophe she had rehearsed in her head almost never happened. Saying no, it turned out, was not rejection. It was information — and honest information, delivered kindly, is a form of respect. And there is a quieter dividend she had not expected: her calendar, once a record of other people's priorities, finally began to reflect her own, and the few commitments she kept received the energy they deserved.",
+  "listeningQuestions": [
+    {
+      "q": "Why did Marina resent other people at first?",
+      "options": [
+        "They demanded too much",
+        "She never gave honest answers",
+        "They never thanked her"
+      ],
+      "answer": "She never gave honest answers"
+    },
+    {
+      "q": "According to the script, people with clear boundaries are usually...",
+      "options": [
+        "trusted less",
+        "avoided by friends",
+        "trusted more"
+      ],
+      "answer": "trusted more"
+    },
+    {
+      "q": "What are the three parts of a good no?",
+      "options": [
+        "Gratitude, clarity, alternative",
+        "Apology, excuse, promise",
+        "Silence, delay, refusal"
+      ],
+      "answer": "Gratitude, clarity, alternative"
+    }
+  ],
+  "speakingPrompt": "Your mission: A close friend asks you to co-sign a loan / lend a large sum, and your boss asks you to work every weekend for a month. Persuade each of them that your no is final — without damaging the relationship. Use gratitude, clarity, and an alternative for both, and convince your teacher that you have not simply avoided conflict."
+},
+{
+  "id": "c1-l12",
+  "level": "C1",
+  "number": 92,
+  "title": "Impostor Syndrome",
+  "iconName": "Drama",
+  "objective": "Discuss self-doubt at work, distinguish competence from confidence, and reframe achievements using evidence-based language.",
+  "warmupQuestions": [
+    "Have you ever felt like a fraud despite clear evidence you were qualified?",
+    "Why might high achievers be more vulnerable to impostor feelings than beginners?",
+    "Does social media make impostor syndrome worse, or does it expose everyone equally?",
+    "Should leaders admit self-doubt publicly? What are the risks?"
+  ],
+  "vocabulary": [
+    {
+      "word": "impostor",
+      "phonetics": "/ɪmˈpɑːstər/",
+      "meaning": "impostor",
+      "example": "He felt like an impostor at the conference."
+    },
+    {
+      "word": "competence",
+      "phonetics": "/ˈkɑːmpɪtəns/",
+      "meaning": "competência",
+      "example": "Competence grows quietly through repetition."
+    },
+    {
+      "word": "attribute",
+      "phonetics": "/əˈtrɪbjuːt/",
+      "meaning": "atribuir",
+      "example": "She attributes her success entirely to luck."
+    },
+    {
+      "word": "fraud",
+      "phonetics": "/frɔːd/",
+      "meaning": "fraude; farsante",
+      "example": "Nobody had called her a fraud except herself."
+    },
+    {
+      "word": "reassurance",
+      "phonetics": "/ˌriːəˈʃʊrəns/",
+      "meaning": "tranquilização, confirmação",
+      "example": "Constant reassurance rarely cures deep insecurity."
+    },
+    {
+      "word": "undermine",
+      "phonetics": "/ˌʌndərˈmaɪn/",
+      "meaning": "minar, enfraquecer",
+      "example": "Self-doubt can undermine even strong performance."
+    },
+    {
+      "word": "merit",
+      "phonetics": "/ˈmɛrɪt/",
+      "meaning": "mérito",
+      "example": "The promotion was based on merit, not connections."
+    },
+    {
+      "word": "vulnerable",
+      "phonetics": "/ˈvʌlnərəbl/",
+      "meaning": "vulnerável",
+      "example": "Admitting doubt makes a leader seem vulnerable — and human."
+    }
+  ],
+  "expressions": [
+    {
+      "phrase": "I just got lucky",
+      "meaning": "Foi só sorte",
+      "example": "I just got lucky with that presentation, honestly."
+    },
+    {
+      "phrase": "Any day now they'll figure me out",
+      "meaning": "Qualquer dia vão me descobrir",
+      "example": "Any day now they'll figure me out and fire me."
+    },
+    {
+      "phrase": "Fake it till you make it",
+      "meaning": "Finja até conseguir",
+      "example": "Fake it till you make it is terrible advice for surgeons."
+    },
+    {
+      "phrase": "Out of my depth",
+      "meaning": "Fora da minha profundidade / além da capacidade",
+      "example": "In that meeting I felt completely out of my depth."
+    },
+    {
+      "phrase": "Give yourself some credit",
+      "meaning": "Reconheça seu mérito",
+      "example": "Give yourself some credit — you earned this."
+    }
+  ],
+  "listeningScript": "When Daniel, a surgeon with fifteen years of experience, was invited to teach at a university hospital, his first thought was not pride. It was panic. 'They've made a mistake,' he told his wife. 'Any day now they'll figure me out.' Daniel suffers from what psychologists call impostor syndrome: the persistent belief that your success is undeserved and that exposure is imminent. Paradoxically, it rarely afflicts the genuinely incompetent. It targets conscientious high achievers who attribute every success to luck or timing, while treating every setback as proof of inadequacy. A compliment is discounted; a criticism is memorised. Interestingly, the feeling often intensifies after promotion, because the new role resets the sense of mastery. What helps is not empty reassurance — 'You're amazing!' — which the impostor mind dismisses instantly. What helps is evidence. Therapists suggest keeping a record of concrete achievements, feedback, and problems actually solved, then reading it when the voice of doubt gets loud. Another strategy is to separate feelings from facts: feeling like a fraud is not the same as being one. Daniel now tells his students that doubt, in moderation, is not a defect. It keeps doctors careful. The goal is not to eliminate it, but to stop letting it make the decisions. Over time, he noticed something else: naming the feeling aloud, especially to peers he respected, robbed it of its power, because nearly everyone confessed to hearing exactly the same inner voice.",
+  "listeningQuestions": [
+    {
+      "q": "Who is most affected by impostor syndrome?",
+      "options": [
+        "The genuinely incompetent",
+        "Conscientious high achievers",
+        "New employees only"
+      ],
+      "answer": "Conscientious high achievers"
+    },
+    {
+      "q": "Why does empty reassurance fail?",
+      "options": [
+        "It is too expensive",
+        "The impostor mind dismisses it",
+        "It arrives too late"
+      ],
+      "answer": "The impostor mind dismisses it"
+    },
+    {
+      "q": "What strategy does the script recommend?",
+      "options": [
+        "Avoid promotions",
+        "Keep a record of evidence",
+        "Work longer hours"
+      ],
+      "answer": "Keep a record of evidence"
+    }
+  ],
+  "speakingPrompt": "Your mission: A brilliant colleague wants to refuse a promotion because she feels like a fraud. Persuade her to accept it. Use evidence, not empty compliments, separate feelings from facts, and convince her that doubt can coexist with competence."
+},
+{
+  "id": "c1-l13",
+  "level": "C1",
+  "number": 93,
+  "title": "Nostalgia: Was It Really Better?",
+  "iconName": "History",
+  "objective": "Evaluate nostalgic claims critically, discuss memory bias, and argue whether the past was genuinely better or merely remembered selectively.",
+  "warmupQuestions": [
+    "What do you miss most from childhood that no longer exists?",
+    "When older people say 'in my time it was better', what might they be forgetting?",
+    "Has technology made friendships shallower, or just different?",
+    "Would you trade today's medicine and comfort for the simplicity of the past?"
+  ],
+  "vocabulary": [
+    {
+      "word": "nostalgia",
+      "phonetics": "/nɑːˈstældʒə/",
+      "meaning": "nostalgia, saudade idealizada",
+      "example": "Nostalgia paints the past in warmer colours."
+    },
+    {
+      "word": "selective memory",
+      "phonetics": "/sɪˈlɛktɪv ˈmɛməri/",
+      "meaning": "memória seletiva",
+      "example": "Selective memory keeps the parties, drops the boredom."
+    },
+    {
+      "word": "rosy",
+      "phonetics": "/ˈroʊzi/",
+      "meaning": "cor-de-rosa, idealizado",
+      "example": "His rosy view of the 1980s ignores the inflation."
+    },
+    {
+      "word": "long for",
+      "phonetics": "/lɔːŋ fɔːr/",
+      "meaning": "ansiar por, sentir falta de",
+      "example": "She longs for the slow Sundays of her childhood."
+    },
+    {
+      "word": "bygone",
+      "phonetics": "/ˈbaɪɡɔːn/",
+      "meaning": "de tempos passados",
+      "example": "Bygone eras always look simpler from a distance."
+    },
+    {
+      "word": "hindsight",
+      "phonetics": "/ˈhaɪndsaɪt/",
+      "meaning": "visão retrospectiva",
+      "example": "In hindsight, the warning signs were obvious."
+    },
+    {
+      "word": "decline",
+      "phonetics": "/dɪˈklaɪn/",
+      "meaning": "declínio",
+      "example": "Every generation announces the decline of the next."
+    },
+    {
+      "word": "tangible",
+      "phonetics": "/ˈtændʒəbl/",
+      "meaning": "tangível, concreto",
+      "example": "Vinyl records offer a tangible ritual streaming lacks."
+    }
+  ],
+  "expressions": [
+    {
+      "phrase": "Back in my day",
+      "meaning": "Na minha época",
+      "example": "Back in my day, we walked to school."
+    },
+    {
+      "phrase": "The good old days",
+      "meaning": "Os bons velhos tempos",
+      "example": "The good old days weren't good for everyone."
+    },
+    {
+      "phrase": "They don't make them like they used to",
+      "meaning": "Não fazem mais como antigamente",
+      "example": "They don't make cars like they used to."
+    },
+    {
+      "phrase": "Rose-tinted glasses",
+      "meaning": "Óculos cor-de-rosa",
+      "example": "Take off the rose-tinted glasses for a second."
+    },
+    {
+      "phrase": "A simpler time",
+      "meaning": "Um tempo mais simples",
+      "example": "It was a simpler time — or so we tell ourselves."
+    }
+  ],
+  "listeningScript": "Every generation, it seems, believes the world peaked just after its own childhood. Music was real, neighbours knew each other, children played outside until dark. And some of that is true. Streets in many Brazilian towns genuinely were quieter, and a cassette tape forced you to listen to an album in order, whether you liked every track or not. But nostalgia is a ruthless editor. It keeps the summer holidays and cuts the hours of boredom, the unreliable buses, the inflation that devoured a salary before the end of the month. Psychologists call this rosy retrospection: we remember the past more positively than we experienced it at the time. There is also a simpler mechanism at work. We do not miss the past itself so much as we miss being young in it — having living grandparents, fewer responsibilities, a body that forgave everything. That is why the same decade can be paradise to one person and a nightmare to another who lived it with less money or less freedom. None of this means nostalgia is worthless. It tells us what we value now: slowness, presence, tangible things. The wise response is not to move back, which is impossible, but to smuggle the best of then into now — a phone-free dinner, a handwritten letter, an afternoon with no plan at all. Perhaps that is why old photographs move us so much: they prove that ordinary moments, unremarkable while they were happening, were quietly becoming the very things we would one day ache to recover.",
+  "listeningQuestions": [
+    {
+      "q": "What is rosy retrospection?",
+      "options": [
+        "Remembering the past more positively than it felt",
+        "Forgetting childhood entirely",
+        "Preferring old music"
+      ],
+      "answer": "Remembering the past more positively than it felt"
+    },
+    {
+      "q": "What do we really miss, according to the script?",
+      "options": [
+        "Old technology",
+        "Being young in the past",
+        "Inflation"
+      ],
+      "answer": "Being young in the past"
+    },
+    {
+      "q": "What is the wise response to nostalgia?",
+      "options": [
+        "Move back in time",
+        "Ignore the past",
+        "Bring its best values into the present"
+      ],
+      "answer": "Bring its best values into the present"
+    }
+  ],
+  "speakingPrompt": "Your mission: Your grandfather insists everything was better in his youth and wants to convince the family. Persuade him — respectfully — that some things improved, while conceding what was genuinely lost. Win him over without mocking his memories."
+},
+{
+  "id": "c1-l14",
+  "level": "C1",
+  "number": 94,
+  "title": "The Ethics of Lying",
+  "iconName": "Scale",
+  "objective": "Debate white lies, honesty versus kindness, and the moral frameworks behind deception in everyday and professional life.",
+  "warmupQuestions": [
+    "Is a white lie ever the right thing to do? Give a concrete example.",
+    "Would you lie to protect a friend's feelings, or a friend's safety? Is there a difference?",
+    "Do politicians have a different moral licence to lie than ordinary people?",
+    "Can a relationship survive complete, unfiltered honesty?"
+  ],
+  "vocabulary": [
+    {
+      "word": "deception",
+      "phonetics": "/dɪˈsɛpʃn/",
+      "meaning": "engano, decepção",
+      "example": "Small deceptions accumulate into distrust."
+    },
+    {
+      "word": "white lie",
+      "phonetics": "/waɪt laɪ/",
+      "meaning": "mentirinha social",
+      "example": "A white lie about the haircut spared her feelings."
+    },
+    {
+      "word": "integrity",
+      "phonetics": "/ɪnˈtɛɡrəti/",
+      "meaning": "integridade",
+      "example": "Integrity means your words match your actions."
+    },
+    {
+      "word": "consequentialism",
+      "phonetics": "/ˌkɑːnsəˈkwɛnʃəlɪzəm/",
+      "meaning": "consequencialismo",
+      "example": "Consequentialism judges actions by their outcomes."
+    },
+    {
+      "word": "blunt",
+      "phonetics": "/blʌnt/",
+      "meaning": "direto, sem rodeios",
+      "example": "His blunt honesty often sounds like cruelty."
+    },
+    {
+      "word": "justify",
+      "phonetics": "/ˈdʒʌstɪfaɪ/",
+      "meaning": "justificar",
+      "example": "Does a good outcome justify a dishonest method?"
+    },
+    {
+      "word": "omission",
+      "phonetics": "/oʊˈmɪʃn/",
+      "meaning": "omissão",
+      "example": "A lie by omission is still a choice to mislead."
+    },
+    {
+      "word": "credibility",
+      "phonetics": "/ˌkrɛdəˈbɪləti/",
+      "meaning": "credibilidade",
+      "example": "One discovered lie destroys years of credibility."
+    }
+  ],
+  "expressions": [
+    {
+      "phrase": "Honesty is the best policy",
+      "meaning": "A honestidade é a melhor política",
+      "example": "Honesty is the best policy — usually."
+    },
+    {
+      "phrase": "Spare someone's feelings",
+      "meaning": "Poupar os sentimentos de alguém",
+      "example": "She lied to spare his feelings."
+    },
+    {
+      "phrase": "A slippery slope",
+      "meaning": "Uma ladeira escorregadia",
+      "example": "Small lies are a slippery slope to bigger ones."
+    },
+    {
+      "phrase": "The truth hurts",
+      "meaning": "A verdade dói",
+      "example": "The truth hurts, but lies hurt longer."
+    },
+    {
+      "phrase": "Come clean",
+      "meaning": "Confessar, abrir o jogo",
+      "example": "He finally came clean about the debt."
+    }
+  ],
+  "listeningScript": "Imagine your friend has cooked all afternoon and asks, beaming, whether you loved the meal. You did not. Do you tell the truth? Most of us lie, instantly and without guilt, and philosophers have argued about that small moment for centuries. Kant insisted that lying is always wrong, because if everyone lied whenever convenient, language itself would collapse — nobody could trust a promise. Consequentialists disagree: what matters is the outcome, and a kind lie that harms no one and spares real pain is not merely permitted, it is good. Between these poles lies everyday life, which is messier than either theory. A doctor softening a prognosis, a parent hiding financial trouble from a child, an employee who stays silent about a colleague's mistake — each case mixes protection, fear, and self-interest in different proportions. Perhaps the most useful question is not 'Is lying wrong?' but 'Who benefits from this lie?' A lie told to protect someone else carries a different moral weight from one told to protect yourself, and both differ from the lie that protects your image. There is also the cost nobody calculates in the moment: credibility. Trust accumulates slowly and evaporates instantly. The friend who discovers three kind lies begins to wonder about the fourth statement, which happened to be true. In the end, the honest person is not the one who blurts out every thought, but the one whose words can be relied upon when reliance truly matters, in a crisis, a contract, or a confession.",
+  "listeningQuestions": [
+    {
+      "q": "Why did Kant oppose all lying?",
+      "options": [
+        "It is impolite",
+        "Universal lying would collapse trust in language",
+        "It causes pain"
+      ],
+      "answer": "Universal lying would collapse trust in language"
+    },
+    {
+      "q": "What question does the script suggest asking?",
+      "options": [
+        "Is lying wrong?",
+        "Who benefits from this lie?",
+        "Will I be caught?"
+      ],
+      "answer": "Who benefits from this lie?"
+    },
+    {
+      "q": "What is the hidden cost of kind lies?",
+      "options": [
+        "Money",
+        "Loss of credibility",
+        "Bad cooking"
+      ],
+      "answer": "Loss of credibility"
+    }
+  ],
+  "speakingPrompt": "Your mission: A friend wants to lie on a CV about a degree he almost finished, arguing nobody will check and he can do the job. Persuade him not to — or, if you disagree, persuade your teacher the lie is justified. Defend your position against hard counter-arguments."
+},
+{
+  "id": "c1-l15",
+  "level": "C1",
+  "number": 95,
+  "title": "Charisma: Born or Built?",
+  "iconName": "Sparkles",
+  "objective": "Analyse the components of charisma, debate nature versus nurture, and practise persuasive presence techniques.",
+  "warmupQuestions": [
+    "Who is the most charismatic person you know? What exactly do they do?",
+    "Can a shy person become charismatic, or only imitate it?",
+    "Is charisma dangerous in politics? Why?",
+    "Does charisma work differently online than in person?"
+  ],
+  "vocabulary": [
+    {
+      "word": "charisma",
+      "phonetics": "/kəˈrɪzmə/",
+      "meaning": "carisma",
+      "example": "Her charisma filled the room before she spoke."
+    },
+    {
+      "word": "presence",
+      "phonetics": "/ˈprɛzns/",
+      "meaning": "presença",
+      "example": "Presence is attention made visible."
+    },
+    {
+      "word": "magnetism",
+      "phonetics": "/ˈmæɡnətɪzəm/",
+      "meaning": "magnetismo pessoal",
+      "example": "His magnetism drew strangers into conversation."
+    },
+    {
+      "word": "authenticity",
+      "phonetics": "/ˌɔːθɛnˈtɪsəti/",
+      "meaning": "autenticidade",
+      "example": "Audiences detect a lack of authenticity quickly."
+    },
+    {
+      "word": "rapport",
+      "phonetics": "/ræˈpɔːr/",
+      "meaning": "sintonia, conexão",
+      "example": "Small talk builds rapport before business begins."
+    },
+    {
+      "word": "demeanour",
+      "phonetics": "/dɪˈmiːnər/",
+      "meaning": "postura, comportamento",
+      "example": "Her calm demeanour reassured the whole team."
+    },
+    {
+      "word": "influence",
+      "phonetics": "/ˈɪnfluəns/",
+      "meaning": "influência",
+      "example": "Influence without integrity is manipulation."
+    },
+    {
+      "word": "gravitas",
+      "phonetics": "/ˈɡrævɪtɑːs/",
+      "meaning": "gravidade, peso e seriedade",
+      "example": "Gravitas comes from speaking slowly and meaning it."
+    }
+  ],
+  "expressions": [
+    {
+      "phrase": "Light up a room",
+      "meaning": "Iluminar o ambiente",
+      "example": "She lights up a room just by arriving."
+    },
+    {
+      "phrase": "Win people over",
+      "meaning": "Conquistar as pessoas",
+      "example": "He won the sceptics over with humour."
+    },
+    {
+      "phrase": "Hold the floor",
+      "meaning": "Dominar a palavra",
+      "example": "She held the floor for ten minutes without notes."
+    },
+    {
+      "phrase": "Gift of the gab",
+      "meaning": "Dom da palavra",
+      "example": "He has the gift of the gab, no doubt."
+    },
+    {
+      "phrase": "Larger than life",
+      "meaning": "Maior que a vida, marcante",
+      "example": "A larger-than-life figure in Brazilian football."
+    }
+  ],
+  "listeningScript": "We tend to treat charisma as magic — a quality some people are born with, like perfect pitch or green eyes. Watch a charismatic person closely, though, and the magic dissolves into learnable behaviour. Researchers who study influence usually name three ingredients: presence, warmth, and power. Presence means giving someone your full attention, which has become so rare that it feels like a gift. Warmth signals goodwill — I am on your side. Power signals capability — I can actually do something about it. Miss one ingredient and the effect collapses. Warmth without power reads as sweet but ineffectual. Power without warmth reads as impressive and faintly threatening. The encouraging news is that all three can be practised: putting the phone away, remembering names, pausing before answering, lowering the voice at the end of a sentence instead of letting it rise into a question. The caution is that charisma is morally neutral. It amplifies whatever is already there, which is why history's most destructive leaders were rarely dull. So the better question may not be whether charisma can be built — it plainly can — but what we intend to build it for. Technique without character produces a performer. Technique in service of something real produces a leader people follow willingly, long after the performance ends. Charisma, then, is less a gift than a discipline of attention, and like any discipline it reveals character over time, because nobody can perform warmth convincingly for very long without actually feeling some of it.",
+  "listeningQuestions": [
+    {
+      "q": "What are the three ingredients of charisma?",
+      "options": [
+        "Beauty, wealth, fame",
+        "Presence, warmth, power",
+        "Humour, speed, volume"
+      ],
+      "answer": "Presence, warmth, power"
+    },
+    {
+      "q": "What does power without warmth look like?",
+      "options": [
+        "Sweet but ineffectual",
+        "Impressive and threatening",
+        "Invisible"
+      ],
+      "answer": "Impressive and threatening"
+    },
+    {
+      "q": "Why is charisma morally neutral?",
+      "options": [
+        "It cannot be learned",
+        "It amplifies what is already there",
+        "It only works online"
+      ],
+      "answer": "It amplifies what is already there"
+    }
+  ],
+  "speakingPrompt": "Your mission: You are a shy engineer who must pitch a project to sceptical directors tomorrow. Persuade your teacher — acting as your coach — that your plan to build presence, warmth, and power in 24 hours will work. Demonstrate the opening minute of your pitch."
+},
+{
+  "id": "c1-l16",
+  "level": "C1",
+  "number": 96,
+  "title": "Cancel Culture and Second Chances",
+  "iconName": "RotateCcw",
+  "objective": "Debate accountability, public shaming, proportionality, and whether people deserve redemption after serious mistakes.",
+  "warmupQuestions": [
+    "Should a mistake from ten years ago end someone's career today?",
+    "Where is the line between accountability and mob punishment?",
+    "Who should decide when someone has 'paid enough'?",
+    "Can an apology ever be sincere in public, or is it always strategy?"
+  ],
+  "vocabulary": [
+    {
+      "word": "accountability",
+      "phonetics": "/əˌkaʊntəˈbɪləti/",
+      "meaning": "responsabilização",
+      "example": "Accountability means consequences, not just apologies."
+    },
+    {
+      "word": "proportionality",
+      "phonetics": "/prəˌpɔːrʃəˈnæləti/",
+      "meaning": "proporcionalidade",
+      "example": "Punishment without proportionality is revenge."
+    },
+    {
+      "word": "redemption",
+      "phonetics": "/rɪˈdɛmpʃn/",
+      "meaning": "redenção",
+      "example": "Redemption requires changed behaviour over time."
+    },
+    {
+      "word": "boycott",
+      "phonetics": "/ˈbɔɪkɑːt/",
+      "meaning": "boicote",
+      "example": "Fans organised a boycott of the brand."
+    },
+    {
+      "word": "mob",
+      "phonetics": "/mɑːb/",
+      "meaning": "multidão enfurecida, linchamento virtual",
+      "example": "A digital mob rarely waits for the full story."
+    },
+    {
+      "word": "atone",
+      "phonetics": "/əˈtoʊn/",
+      "meaning": "expiar, reparar",
+      "example": "He tried to atone by funding the victims' charity."
+    },
+    {
+      "word": "reputation",
+      "phonetics": "/ˌrɛpjəˈteɪʃn/",
+      "meaning": "reputação",
+      "example": "A reputation takes decades to build, minutes to lose."
+    },
+    {
+      "word": "forgiveness",
+      "phonetics": "/fərˈɡɪvnəs/",
+      "meaning": "perdão",
+      "example": "Forgiveness is not the same as forgetting."
+    }
+  ],
+  "expressions": [
+    {
+      "phrase": "Cancel someone",
+      "meaning": "Cancelar alguém (boicote público)",
+      "example": "The internet tried to cancel him overnight."
+    },
+    {
+      "phrase": "Hold someone accountable",
+      "meaning": "Cobrar responsabilidade de alguém",
+      "example": "Voters held the mayor accountable."
+    },
+    {
+      "phrase": "Second chance",
+      "meaning": "Segunda chance",
+      "example": "Everyone deserves a second chance — once."
+    },
+    {
+      "phrase": "Trial by social media",
+      "meaning": "Julgamento pelas redes sociais",
+      "example": "Trial by social media has no judge or evidence rules."
+    },
+    {
+      "phrase": "Own up to it",
+      "meaning": "Assumir o erro",
+      "example": "He owned up to it instead of making excuses."
+    }
+  ],
+  "listeningScript": "When a famous singer's decade-old offensive tweets resurfaced, the reaction was swift: sponsors dropped her, concerts were cancelled, and millions demanded she disappear permanently. Her defenders called it a witch hunt. Her critics called it long-overdue accountability. Both descriptions capture something real, which is why the argument never settles. Public shaming is not new — communities have always policed behaviour — but social media changed its scale and its memory. A mistake that once faded now lives forever, searchable in seconds, stripped of context. The central question is proportionality. Should the punishment fit the offence, the person, and the time elapsed? A teenager's cruel joke and a powerful executive's pattern of harassment are not the same act, yet the machinery of outrage treats them identically. There is also the question of purpose. If the goal is better behaviour, then a path back must exist; people who believe redemption is impossible have no incentive to change. If the goal is pure punishment, we should at least admit it honestly. Societies that believe in rehabilitation build it into their justice systems. Perhaps our digital culture needs the same: consequences that are real, finite, and followed — eventually, after genuine repair — by the radical possibility of a second chance. The hardest part, of course, is that mercy feels unsatisfying in the moment, whereas outrage feels like action, even when it changes nothing except the temperature of the room and the safety of everyone in it.",
+  "listeningQuestions": [
+    {
+      "q": "What did social media change about public shaming?",
+      "options": [
+        "Its scale and memory",
+        "Its existence",
+        "Its language"
+      ],
+      "answer": "Its scale and memory"
+    },
+    {
+      "q": "What happens if redemption seems impossible?",
+      "options": [
+        "People change faster",
+        "No incentive to change",
+        "Sponsors return"
+      ],
+      "answer": "No incentive to change"
+    },
+    {
+      "q": "What does the script propose?",
+      "options": [
+        "No consequences",
+        "Real, finite consequences with a path back",
+        "Permanent bans for all"
+      ],
+      "answer": "Real, finite consequences with a path back"
+    }
+  ],
+  "speakingPrompt": "Your mission: A local business owner made an offensive comment years ago, apologised, and now seeks sponsors for a community project. Persuade a sceptical sponsor either to give him a second chance or to refuse — arguing proportionality, evidence of change, and risk."
+},
+{
+  "id": "c1-l17",
+  "level": "C1",
+  "number": 97,
+  "title": "The Paradox of Choice",
+  "iconName": "GitFork",
+  "objective": "Explore why more options can reduce satisfaction, and argue for strategies to decide well in a world of abundance.",
+  "warmupQuestions": [
+    "When did having too many options paralyse you instead of helping?",
+    "Would you rather choose from 5 restaurants or 500? Why?",
+    "Does streaming make us enjoy music and film more, or less?",
+    "Is freedom mainly about having options, or about committing to one?"
+  ],
+  "vocabulary": [
+    {
+      "word": "paradox",
+      "phonetics": "/ˈpærədɑːks/",
+      "meaning": "paradoxo",
+      "example": "The paradox is that abundance can impoverish experience."
+    },
+    {
+      "word": "paralysis",
+      "phonetics": "/pəˈræləsɪs/",
+      "meaning": "paralisia (decisória)",
+      "example": "Choice paralysis left her staring at the menu."
+    },
+    {
+      "word": "satisficing",
+      "phonetics": "/ˈsætɪsfaɪsɪŋ/",
+      "meaning": "contentar-se com o bom o suficiente",
+      "example": "Satisficing beats endless optimising for happiness."
+    },
+    {
+      "word": "maximiser",
+      "phonetics": "/ˈmæksɪmaɪzər/",
+      "meaning": "maximizador, perfeccionista da escolha",
+      "example": "A maximiser checks every review before buying socks."
+    },
+    {
+      "word": "regret",
+      "phonetics": "/rɪˈɡrɛt/",
+      "meaning": "arrependimento",
+      "example": "Every unchosen option becomes a source of regret."
+    },
+    {
+      "word": "abundance",
+      "phonetics": "/əˈbʌndəns/",
+      "meaning": "abundância",
+      "example": "Abundance of choice is a modern luxury."
+    },
+    {
+      "word": "commit",
+      "phonetics": "/kəˈmɪt/",
+      "meaning": "comprometer-se, decidir-se",
+      "example": "Commit to the plan and stop browsing alternatives."
+    },
+    {
+      "word": "overwhelming",
+      "phonetics": "/ˌoʊvərˈwɛlmɪŋ/",
+      "meaning": "esmagador, excessivo",
+      "example": "Five hundred channels is simply overwhelming."
+    }
+  ],
+  "expressions": [
+    {
+      "phrase": "Spoilt for choice",
+      "meaning": "Com opções demais",
+      "example": "With this menu, we're spoilt for choice."
+    },
+    {
+      "phrase": "The grass is always greener",
+      "meaning": "A grama do vizinho é sempre mais verde",
+      "example": "The grass is always greener on the other app."
+    },
+    {
+      "phrase": "Fear of missing out",
+      "meaning": "Medo de ficar de fora (FOMO)",
+      "example": "Fear of missing out keeps him scrolling."
+    },
+    {
+      "phrase": "Good enough",
+      "meaning": "Bom o suficiente",
+      "example": "Good enough, chosen today, beats perfect next year."
+    },
+    {
+      "phrase": "Second-guess yourself",
+      "meaning": "Questionar a própria decisão",
+      "example": "Stop second-guessing yourself after ordering."
+    }
+  ],
+  "listeningScript": "In a famous experiment, shoppers were offered either six flavours of jam or twenty-four. The larger display attracted more browsers, but the smaller one sold ten times as much. Faced with twenty-four options, people simply walked away. Psychologist Barry Schwartz calls this the paradox of choice: beyond a certain point, more options produce less freedom, not more. The mechanism is subtle. With few choices, a disappointing outcome is bad luck. With endless choices, it feels like a personal failure — the perfect option existed, and you failed to find it. Every unchosen alternative becomes a ghost haunting the one you picked. Schwartz distinguishes maximisers, who must find the absolute best and suffer accordingly, from satisficers, who set criteria, choose something good enough, and move on. Satisficers, on average, report greater happiness, even when their objective outcomes are slightly worse. The modern economy, of course, profits from maximising: comparison sites, endless catalogues, one more episode autoplaying. None of this means choice is bad. A village with one shop and no alternatives is not paradise. It means choice is a tool with an optimal dose. The skill worth cultivating is not choosing perfectly, but choosing deliberately — and then, crucially, closing the door behind you. So before your next big decision, try an experiment: limit yourself to three good options, choose within a week, and notice how much mental space returns when the search finally, deliberately, comes to an end.",
+  "listeningQuestions": [
+    {
+      "q": "What happened in the jam experiment?",
+      "options": [
+        "More flavours sold more",
+        "Fewer flavours sold far more",
+        "Nobody bought jam"
+      ],
+      "answer": "Fewer flavours sold far more"
+    },
+    {
+      "q": "Why does endless choice increase regret?",
+      "options": [
+        "Bad luck feels like personal failure",
+        "Options are expensive",
+        "Shops close early"
+      ],
+      "answer": "Bad luck feels like personal failure"
+    },
+    {
+      "q": "Who reports greater happiness?",
+      "options": [
+        "Maximisers",
+        "Satisficers",
+        "Browsers"
+      ],
+      "answer": "Satisficers"
+    }
+  ],
+  "speakingPrompt": "Your mission: Your partner has spent three months unable to choose a career change, a house, or even a holiday because a better option might exist. Persuade them to satisfice: set criteria, a deadline, and close the door. Win agreement on one real decision today."
+},
+{
+  "id": "c1-l18",
+  "level": "C1",
+  "number": 98,
+  "title": "Storytelling to Persuade",
+  "iconName": "BookOpen",
+  "objective": "Use narrative structure, tension, and concrete detail to persuade audiences in pitches, teaching, and leadership.",
+  "warmupQuestions": [
+    "What story from your life do you tell most often? Why that one?",
+    "Why do facts alone rarely change anyone's mind?",
+    "What makes a story memorable — the ending, the character, or the conflict?",
+    "Should a teacher or a salesperson be a storyteller first?"
+  ],
+  "vocabulary": [
+    {
+      "word": "narrative",
+      "phonetics": "/ˈnærətɪv/",
+      "meaning": "narrativa",
+      "example": "A strong narrative carries dry data into memory."
+    },
+    {
+      "word": "tension",
+      "phonetics": "/ˈtɛnʃn/",
+      "meaning": "tensão",
+      "example": "Tension is the engine that keeps listeners listening."
+    },
+    {
+      "word": "protagonist",
+      "phonetics": "/proʊˈtæɡənɪst/",
+      "meaning": "protagonista",
+      "example": "Make your customer the protagonist, not your product."
+    },
+    {
+      "word": "anecdote",
+      "phonetics": "/ˈænɪkdoʊt/",
+      "meaning": "anedota, caso breve",
+      "example": "One honest anecdote beats ten statistics."
+    },
+    {
+      "word": "resonate",
+      "phonetics": "/ˈrɛzəneɪt/",
+      "meaning": "ressoar, tocar emocionalmente",
+      "example": "The story resonated because everyone had lived it."
+    },
+    {
+      "word": "arc",
+      "phonetics": "/ɑːrk/",
+      "meaning": "arco narrativo",
+      "example": "Every persuasive arc needs a moment of crisis."
+    },
+    {
+      "word": "vivid",
+      "phonetics": "/ˈvɪvɪd/",
+      "meaning": "vívido",
+      "example": "Vivid detail — the smell of rain — makes it real."
+    },
+    {
+      "word": "moral",
+      "phonetics": "/ˈmɔːrəl/",
+      "meaning": "moral da história",
+      "example": "Let the audience discover the moral themselves."
+    }
+  ],
+  "expressions": [
+    {
+      "phrase": "Once upon a time",
+      "meaning": "Era uma vez",
+      "example": "Once upon a time, our school had one student."
+    },
+    {
+      "phrase": "Show, don't tell",
+      "meaning": "Mostre, não conte",
+      "example": "Show, don't tell: describe the empty classroom."
+    },
+    {
+      "phrase": "Hook the audience",
+      "meaning": "Prender a atenção do público",
+      "example": "Hook the audience in the first thirty seconds."
+    },
+    {
+      "phrase": "The turning point",
+      "meaning": "O ponto de virada",
+      "example": "The turning point came when she said no."
+    },
+    {
+      "phrase": "Leave them wanting more",
+      "meaning": "Deixar querendo mais",
+      "example": "End early and leave them wanting more."
+    }
+  ],
+  "listeningScript": "A charity once tested two fundraising letters. One presented statistics: millions of children lacked clean water. The other told the story of a single girl who walked two hours each morning to fetch it. The story raised far more money, even though the statistics described a vastly bigger problem. This is not because people are irrational. It is because the brain is built for narrative. A story gives abstract facts a face, a sequence, and a stakes-raising question: what happens next? Effective persuasive stories share a skeleton. A protagonist wants something. An obstacle blocks the way. Tension rises until a turning point forces a choice, and the resolution reveals a meaning the audience can carry home. Notice what is missing: the moral, announced in advance. Listeners resist being lectured, but they love discovering a conclusion themselves, because a conclusion you reach feels like your own. The craft lies in selection. One vivid, specific detail — the cracked yellow bucket, the shoes worn through — does more work than a paragraph of adjectives. And honesty matters strategically, not just ethically: audiences forgive a modest story, but they never forgive discovering they were manipulated. Data tells people what is true. A well-told story makes them care that it is. Try it this week: replace one list of arguments with one true story, told slowly, with a real person at its centre, and watch how the room changes when people stop defending themselves and start listening.",
+  "listeningQuestions": [
+    {
+      "q": "Which fundraising letter worked better?",
+      "options": [
+        "The statistics letter",
+        "The single girl's story",
+        "Neither"
+      ],
+      "answer": "The single girl's story"
+    },
+    {
+      "q": "Why do listeners resist an announced moral?",
+      "options": [
+        "It is too long",
+        "They prefer discovering conclusions themselves",
+        "Morals are illegal"
+      ],
+      "answer": "They prefer discovering conclusions themselves"
+    },
+    {
+      "q": "What does one vivid detail do?",
+      "options": [
+        "Slows the story",
+        "Does more work than many adjectives",
+        "Confuses listeners"
+      ],
+      "answer": "Does more work than many adjectives"
+    }
+  ],
+  "speakingPrompt": "Your mission: Pitch your English school / a project you believe in to a sceptical parent or investor using a story, not a price list. Hook in 30 seconds, build tension, reach a turning point, and let the listener discover the moral. Persuade them to sign up."
+},
+{
+  "id": "c1-l19",
+  "level": "C1",
+  "number": 99,
+  "title": "Aging Well in Brazil",
+  "iconName": "HeartHandshake",
+  "objective": "Discuss longevity, family care, pensions, and dignity in old age in the Brazilian context, arguing for humane policy and personal planning.",
+  "warmupQuestions": [
+    "What does aging well look like in your family?",
+    "Should adult children be legally or morally obliged to care for parents?",
+    "Is Brazil prepared — hospitals, pensions, cities — for an older population?",
+    "What would you change today to age better at eighty?"
+  ],
+  "vocabulary": [
+    {
+      "word": "longevity",
+      "phonetics": "/lɔːnˈdʒɛvəti/",
+      "meaning": "longevidade",
+      "example": "Longevity without health is a hollow victory."
+    },
+    {
+      "word": "pension",
+      "phonetics": "/ˈpɛnʃn/",
+      "meaning": "aposentadoria, pensão",
+      "example": "Her pension barely covers rent and medicine."
+    },
+    {
+      "word": "dignity",
+      "phonetics": "/ˈdɪɡnəti/",
+      "meaning": "dignidade",
+      "example": "Dignity in old age means choice, not just care."
+    },
+    {
+      "word": "frail",
+      "phonetics": "/freɪl/",
+      "meaning": "frágil",
+      "example": "He became frail after the second fall."
+    },
+    {
+      "word": "caregiver",
+      "phonetics": "/ˈkɛrɡɪvər/",
+      "meaning": "cuidador",
+      "example": "Family caregivers rarely get a day off."
+    },
+    {
+      "word": "ageism",
+      "phonetics": "/ˈeɪdʒɪzəm/",
+      "meaning": "etarismo, preconceito de idade",
+      "example": "Ageism wastes decades of experience."
+    },
+    {
+      "word": "retirement",
+      "phonetics": "/rɪˈtaɪərmənt/",
+      "meaning": "aposentadoria (fase)",
+      "example": "Retirement should be a beginning, not an ending."
+    },
+    {
+      "word": "multigenerational",
+      "phonetics": "/ˌmʌltidʒɛnəˈreɪʃənl/",
+      "meaning": "multigeracional",
+      "example": "Multigenerational households share costs and stories."
+    }
+  ],
+  "expressions": [
+    {
+      "phrase": "Golden years",
+      "meaning": "Anos dourados, velhice",
+      "example": "The golden years need planning, not just hope."
+    },
+    {
+      "phrase": "Age gracefully",
+      "meaning": "Envelhecer com graça",
+      "example": "She is determined to age gracefully and actively."
+    },
+    {
+      "phrase": "Sandwich generation",
+      "meaning": "Geração sanduíche (filhos e pais)",
+      "example": "The sandwich generation cares for children and parents."
+    },
+    {
+      "phrase": "In good shape for his age",
+      "meaning": "Em boa forma para a idade",
+      "example": "He's in great shape for his age."
+    },
+    {
+      "phrase": "A burden on the family",
+      "meaning": "Um peso para a família",
+      "example": "No grandmother wants to feel a burden on the family."
+    }
+  ],
+  "listeningScript": "Brazil is aging faster than it is getting rich, and that single sentence contains most of the country's coming challenges. Within a few decades, older Brazilians will outnumber children, yet pensions, hospitals, and city pavements were designed for a young nation. The statistics, however, hide a cultural strength. In Mossoró as in São Paulo, grandparents are rarely invisible: they raise grandchildren, anchor Sunday lunches, and hold family memory. The question is whether that warmth can survive economic pressure. A daughter working two jobs, raising children, and caring for a frail mother belongs to the sandwich generation, squeezed from both sides, and love alone does not pay for medicine or respite. Aging well, researchers insist, rests on three pillars: health, connection, and purpose. Money matters, but loneliness predicts decline as reliably as many diseases. That is why the most promising policies are unglamorous — walkable streets, preventive care, community centres, protection against ageism at work. And it is why personal planning cannot wait for retirement: strength training at fifty is independence at eighty. A society reveals its values not in how it treats the young and productive, but in whether its oldest members remain participants in life, rather than spectators of it. The measure of a country, in the end, may be how it treats citizens who can no longer offer productivity in return, and whether gratitude for a lifetime of work is expressed in policy, not merely in speeches.",
+  "listeningQuestions": [
+    {
+      "q": "What is Brazil's central aging challenge?",
+      "options": [
+        "Aging faster than getting rich",
+        "Too many children",
+        "Empty hospitals"
+      ],
+      "answer": "Aging faster than getting rich"
+    },
+    {
+      "q": "What are the three pillars of aging well?",
+      "options": [
+        "Money, fame, rest",
+        "Health, connection, purpose",
+        "Pension, house, car"
+      ],
+      "answer": "Health, connection, purpose"
+    },
+    {
+      "q": "What does strength training at fifty protect?",
+      "options": [
+        "Vanity",
+        "Independence at eighty",
+        "A career"
+      ],
+      "answer": "Independence at eighty"
+    }
+  ],
+  "speakingPrompt": "Your mission: Your city council will fund only one project: a community centre for older adults, or a new sports complex for youth. Persuade the council to fund the elders' centre, addressing cost, loneliness, and dignity — and answer the youth argument head-on."
+},
+{
+  "id": "c1-l20",
+  "level": "C1",
+  "number": 100,
+  "title": "What Success Really Means",
+  "iconName": "Trophy",
+  "objective": "Redefine success beyond money and status, weigh ambition against contentment, and articulate a personal philosophy of a good life.",
+  "warmupQuestions": [
+    "When you imagine success at sixty, what does an ordinary Tuesday look like?",
+    "Can someone be successful and unhappy at the same time?",
+    "Whose definition of success have you inherited — your parents', society's, your own?",
+    "Would you trade fame for anonymity plus financial security?"
+  ],
+  "vocabulary": [
+    {
+      "word": "status",
+      "phonetics": "/ˈsteɪtəs/",
+      "meaning": "status, prestígio",
+      "example": "Status is a currency that inflates quickly."
+    },
+    {
+      "word": "contentment",
+      "phonetics": "/kənˈtɛntmənt/",
+      "meaning": "contentamento",
+      "example": "Contentment is wanting what you already have."
+    },
+    {
+      "word": "ambition",
+      "phonetics": "/æmˈbɪʃn/",
+      "meaning": "ambição",
+      "example": "Ambition without direction becomes restlessness."
+    },
+    {
+      "word": "legacy",
+      "phonetics": "/ˈlɛɡəsi/",
+      "meaning": "legado",
+      "example": "Her legacy is the students she believed in."
+    },
+    {
+      "word": "fulfilment",
+      "phonetics": "/fʊlˈfɪlmənt/",
+      "meaning": "realização pessoal",
+      "example": "Fulfilment rarely arrives with a job title."
+    },
+    {
+      "word": "comparison",
+      "phonetics": "/kəmˈpærɪsn/",
+      "meaning": "comparação",
+      "example": "Comparison turns enough into not enough."
+    },
+    {
+      "word": "milestone",
+      "phonetics": "/ˈmaɪlstoʊn/",
+      "meaning": "marco, conquista importante",
+      "example": "Every milestone immediately becomes the new normal."
+    },
+    {
+      "word": "worth",
+      "phonetics": "/wɜːrθ/",
+      "meaning": "valor, merecimento",
+      "example": "Self-worth outsourced to applause is fragile."
+    }
+  ],
+  "expressions": [
+    {
+      "phrase": "Make it big",
+      "meaning": "Fazer sucesso, estourar",
+      "example": "He dreams of making it big in music."
+    },
+    {
+      "phrase": "Climb the ladder",
+      "meaning": "Subir na carreira",
+      "example": "She climbed the ladder and disliked the view."
+    },
+    {
+      "phrase": "Enough is enough",
+      "meaning": "Basta; o suficiente é suficiente",
+      "example": "Enough is enough — time for family."
+    },
+    {
+      "phrase": "A life well lived",
+      "meaning": "Uma vida bem vivida",
+      "example": "A life well lived needs witnesses, not trophies."
+    },
+    {
+      "phrase": "Keep up with the Joneses",
+      "meaning": "Acompanhar os vizinhos (status)",
+      "example": "Keeping up with the Joneses is exhausting."
+    }
+  ],
+  "listeningScript": "Ask a room of twenty-year-olds what success means and you will hear a list: money, a house, recognition, freedom. Ask the same people at fifty and the list has quietly changed. Health appears. Time appears. The phrase 'people I love, still alive and nearby' appears. This is not failure of ambition; it is ambition educated by experience. Psychologists distinguish between extrinsic goals, pursued for approval — wealth, fame, image — and intrinsic ones, pursued for their own sake: mastery, connection, contribution. The research is remarkably consistent. Extrinsic goals, even when achieved, deliver a brief sugar rush followed by a new, higher target, a treadmill researchers call hedonic adaptation. Intrinsic goals compound. A skill deepens, a friendship thickens, work that helps others keeps meaning something on bad days too. None of this requires romanticising poverty. Money matters enormously up to the point where it buys security and choice; beyond that point, its power to improve a Tuesday afternoon fades surprisingly fast. Perhaps success is best defined not as a destination but as alignment: your days, spent mostly on what you would defend as important if nobody were watching. By that measure, some celebrated lives are failures, and some invisible ones — a teacher in Mossoró, say, whose students remember him decades later — are triumphs. The question worth asking tonight, then, is not whether you are winning by somebody else's scoreboard, but whether the life you are building, day by ordinary day, is one you would consciously choose again.",
+  "listeningQuestions": [
+    {
+      "q": "How does the definition of success change by fifty?",
+      "options": [
+        "More fame",
+        "Health, time, loved ones appear",
+        "Bigger houses"
+      ],
+      "answer": "Health, time, loved ones appear"
+    },
+    {
+      "q": "What happens after achieving extrinsic goals?",
+      "options": [
+        "Permanent happiness",
+        "A brief rush, then a higher target",
+        "Retirement"
+      ],
+      "answer": "A brief rush, then a higher target"
+    },
+    {
+      "q": "How does the script define success?",
+      "options": [
+        "Alignment of days with what matters",
+        "Wealth",
+        "Recognition"
+      ],
+      "answer": "Alignment of days with what matters"
+    }
+  ],
+  "speakingPrompt": "Your mission: A talented 22-year-old wants to abandon teaching / a meaningful path for a lucrative job he will hate, purely for status. Persuade him to reconsider — without romanticising poverty. Offer a definition of success he can test against an ordinary Tuesday."
 }
 ];
 
@@ -5410,7 +10325,7 @@ export default function App() {
 
             <p className="text-sm sm:text-base lg:text-lg text-blue-100 max-w-xl leading-relaxed">
               Welcome to <strong className="text-white">Teacher Bruno's Conversation Portal</strong>.
-              Practice real-life English across 60 guided lessons — 20 in A1 alone, from the
+              Practice real-life English across 100 guided lessons — 20 in A1 alone, from the
               coffee shop to the family WhatsApp group. Listen, speak, re-record with focused
               feedback, negotiate in live role plays, and review a little every day!
             </p>
@@ -5420,7 +10335,7 @@ export default function App() {
                 <div className="w-9 h-9 rounded-xl bg-[#FFC72C]/20 text-[#FFC72C] flex items-center justify-center mb-2">
                   <BookOpen className="w-5 h-5" />
                 </div>
-                <h3 className="font-extrabold text-sm text-white">60 Structured Lessons</h3>
+                <h3 className="font-extrabold text-sm text-white">100 Structured Lessons</h3>
                 <p className="text-xs text-blue-200 mt-1">
                   A1 to C1 roadmap — 20 everyday-life lessons in A1, unlocked weekly by Teacher Bruno.
                 </p>
