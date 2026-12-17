@@ -1,6 +1,10 @@
 rules_version = '2';
-// Publicar no console do Firebase (Firestore > Regras).
-// Plataforma do aluno fechada: tb_students/tb_settings só Bruno + serviço,
+// ARQUIVO DE REFERÊNCIA — espelha as regras seguras publicadas em 15/12/2026
+// (site do aluno) + validações novas do admin (matrícula criança, morador
+// Spazio, snapshot de assinatura). NÃO republicar sem necessidade: ao
+// publicar, usar ESTE arquivo inteiro no console (Firestore > Regras).
+// Plataforma do aluno fechada: tb_students/tb_settings só Bruno + serviço
+// (NUNCA request.auth != null genérico),
 // restringe as coleções administrativas somente ao Bruno e libera a
 // matrícula pública (crianças e adultos): qualquer pessoa pode CRIAR um cadastro em
 // tb_enrollment_submissions (sem ler nada), só o Bruno lê/edita/apaga.
@@ -29,7 +33,7 @@ service cloud.firestore {
       // com 1-3 aulas +R$50 (50% off), com 4+ aulas grátis. Preço fechado validado.
       return d.keys().hasOnly(['id','tipo','nome','nascimento','cpfAluno','local','turma','turno',
           'respNome','respCpf','respTel','respEmail','respEndereco','respCep','respLogradouro','respNumero','respComplemento','respBairro','respCidade','respUf','mensalidade','pacote','aulasMes','plataforma','valorMensal','vencDia','desconto',
-          'forma','status','imagem','obs','listaEspera','origem','criadoEm'])
+          'forma','status','imagem','obs','listaEspera','origem','criadoEm','moradorSpazio'])
         && d.tipo in ['crianca', 'adulto']
         && d.status == 'novo'
         && d.origem == 'matricula-publica'
@@ -56,13 +60,27 @@ service cloud.firestore {
         && d.imagem in ['sim', 'nao']
         && textoValido(d.obs, 1000)
         && (!('listaEspera' in d) || d.listaEspera is bool)
+        && (!('moradorSpazio' in d) || d.moradorSpazio is bool)
         && textoValido(d.criadoEm, 40)
         && textoValido(d.pacote, 80)
         && d.aulasMes is int && d.aulasMes >= 0 && d.aulasMes <= 8
         && d.plataforma is bool
         && d.valorMensal is number && d.valorMensal >= 0 && d.valorMensal <= 10000
         && (d.tipo == 'crianca'
-            ? (d.plataforma == false && d.aulasMes == 0)
+            ? (d.plataforma == false && d.aulasMes == 0
+                // Criança: local/turma da grade 2027 e mensalidade fechada
+                // (R$200 até 18/01/2027, R$250 depois — ambos aceitos aqui,
+                // o app calcula pela data de Fortaleza).
+                && d.mensalidade in [200, 250] && d.valorMensal == d.mensalidade
+                && ((d.local == 'Quintal Lúdico' && d.turma in [
+                      'Turma 1 · Segunda e quarta 13h30–14h20',
+                      'Turma 2 · Segunda e quarta 14h30–15h20'])
+                 || (d.local == 'Spazio di Florença' && d.moradorSpazio == true && d.turma in [
+                      'Turma 1 · Segunda e quarta 16h00–16h50',
+                      'Turma 2 · Segunda e quarta 17h00–17h50'])
+                 || (d.local == 'Único Reforço Escolar' && d.turma in [
+                      'Turma 1 · Terça 16h30–17h20 + Sexta 13h30–14h20',
+                      'Turma 2 · Terça 17h30–18h20 + Sexta 14h30–15h20'])))
             : (d.local in ['Online', 'Presencial']
                 && d.mensalidade == d.valorMensal
                 && (d.aulasMes > 0 || d.plataforma == true)
@@ -112,12 +130,18 @@ service cloud.firestore {
     }
     // Aulas experimentais (panfleto): criar sem login (validado), ler só Bruno
     match /tb_trial_signups/{docId} {
-      allow create: if request.resource.data.keys().hasOnly(['id','nome','idade','respNome','respTel','slot','status','origem','criadoEm'])
+      allow create: if request.resource.data.keys().hasOnly(['id','nome','idade','respNome','respTel','slot','status','origem','criadoEm','moradorSpazio'])
         && textoValido(request.resource.data.nome,120) && request.resource.data.nome.size()>=3
         && request.resource.data.idade is int && request.resource.data.idade>=5 && request.resource.data.idade<=8
         && textoValido(request.resource.data.respNome,120) && request.resource.data.respNome.size()>=3
         && textoValido(request.resource.data.respTel,30) && request.resource.data.respTel.size()>=10
-        && textoValido(request.resource.data.slot,120)
+        && (!('moradorSpazio' in request.resource.data) || request.resource.data.moradorSpazio is bool)
+        // Local fechado + idade x local (Único só 7-8) + Spazio só morador
+        && ((request.resource.data.slot == 'Quintal Lúdico · lista de espera')
+         || (request.resource.data.slot == 'Único Reforço Escolar · lista de espera'
+             && request.resource.data.idade >= 7)
+         || (request.resource.data.slot == 'Spazio di Florença · lista de espera'
+             && request.resource.data.moradorSpazio == true))
         && request.resource.data.status=='novo'
         && request.resource.data.origem=='panfleto-experimental'
         && textoValido(request.resource.data.criadoEm,40);
@@ -149,7 +173,7 @@ service cloud.firestore {
       allow get: if true;
       allow list: if isBruno();
       allow write: if isBruno()
-        && request.resource.data.keys().hasOnly(['token','alunoNome','respNome','tipo','local','turma','pacote','mensalidade','vencDia','status','criadoEm','nivel','turno','dias','horario','forma','aulasMes','plataforma'])
+        && request.resource.data.keys().hasOnly(['token','alunoNome','respNome','tipo','local','turma','pacote','mensalidade','vencDia','status','criadoEm','nivel','turno','dias','horario','forma','aulasMes','plataforma','clausulasVersao'])
         && request.resource.data.token == token
         && textoValido(request.resource.data.alunoNome, 120)
         && textoValido(request.resource.data.respNome, 120)
@@ -172,26 +196,35 @@ service cloud.firestore {
         && (!('forma' in request.resource.data) || textoValido(request.resource.data.forma, 30))
         && (!('aulasMes' in request.resource.data) || (request.resource.data.aulasMes is int
             && request.resource.data.aulasMes >= 0 && request.resource.data.aulasMes <= 8))
-        && (!('plataforma' in request.resource.data) || request.resource.data.plataforma is bool);
+        && (!('plataforma' in request.resource.data) || request.resource.data.plataforma is bool)
+        && (!('clausulasVersao' in request.resource.data) || textoValido(request.resource.data.clausulasVersao, 60));
     }
     // Assinatura eletrônica do contrato: público pode CRIAR (validado, com o
     // token do link), somente Bruno lê/edita/apaga. Sem leitura pública:
     // nome/CPF do assinante nunca ficam expostos.
     function assinaturaValida() {
       let d = request.resource.data;
-      return d.keys().hasOnly(['id','token','alunoNome','nomeCompleto','cpf','imagem','aceito','assinadoEm','origem'])
-        && textoValido(d.id, 40) && d.id.size() >= 6
+      return d.keys().hasOnly(['id','token','alunoNome','nomeCompleto','cpf','imagem','aceito','assinadoEm','origem','valorMensal','clausulasVersao','contratoResumo'])
+        && textoValido(d.id, 64) && d.id == d.token
         && textoValido(d.token, 64) && d.token.size() >= 16
+        // Token precisa existir (contrato publicado pela gestão)
+        && exists(/databases/$(database)/documents/tb_public_contratos/$(d.token))
         && textoValido(d.alunoNome, 120)
         && textoValido(d.nomeCompleto, 120) && d.nomeCompleto.size() >= 5
         && textoValido(d.cpf, 20) && d.cpf.size() >= 11
-        && (!('imagem' in d) || d.imagem in ['sim', 'nao'])
+        && d.imagem in ['sim', 'nao']
         && d.aceito == true
         && textoValido(d.assinadoEm, 40)
-        && d.origem == 'assinatura-publica';
+        && d.origem == 'assinatura-publica'
+        // Snapshot do que foi assinado
+        && d.valorMensal is number && d.valorMensal >= 0 && d.valorMensal <= 10000
+        && textoValido(d.clausulasVersao, 60) && d.clausulasVersao.size() >= 3
+        && textoValido(d.contratoResumo, 1000) && d.contratoResumo.size() >= 10;
     }
     match /tb_contract_signatures/{docId} {
-      allow create: if assinaturaValida();
+      // docId == token: segunda assinatura do mesmo contrato vira update
+      // (só Bruno) e é recusada — reassinatura bloqueada no servidor.
+      allow create: if docId == request.resource.data.token && assinaturaValida();
       allow read, update, delete: if isBruno();
     }
     match /{document=**} {
