@@ -1,6 +1,14 @@
 {
   "rewrites": [
     {
+      "source": "/kids",
+      "destination": "/kids.html"
+    },
+    {
+      "source": "/kids/",
+      "destination": "/kids.html"
+    },
+    {
       "source": "/links",
       "destination": "/index.html"
     },
@@ -66,6 +74,15 @@
         {
           "key": "Permissions-Policy",
           "value": "camera=(), geolocation=(), microphone=(self)"
+        }
+      ]
+    },
+    {
+      "source": "/kids",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
         }
       ]
     }
