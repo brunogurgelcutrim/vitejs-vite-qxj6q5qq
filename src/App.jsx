@@ -8687,10 +8687,16 @@ const LinksPage = () => {
   const links = [
     {
       label: "Matrícula 2027",
-      sub: "Garanta sua vaga — turmas começam 18 de janeiro",
+      sub: "R$200/mês até 18 de janeiro — turmas de no máximo 5 crianças",
       href: "/matricula",
       icon: ClipboardCheck,
       primary: true
+    },
+    {
+      label: "Aula experimental gratuita",
+      sub: "Entre na lista de espera — crianças de 5 a 8 anos",
+      href: "/panfleto?app=1#experimental",
+      icon: Star
     },
     {
       label: "Saiba como tudo funciona e os locais",
@@ -8701,26 +8707,8 @@ const LinksPage = () => {
     {
       label: "Fale comigo no WhatsApp",
       sub: "Tire dúvidas e garanta sua vaga 2027",
-      href: "https://wa.me/5584998158863",
+      href: "https://wa.me/5584998158863?text=Oi%2C%20Teacher%20Bruno!%20Quero%20saber%20das%20turmas%202027",
       icon: MessageCircle
-    },
-    {
-      label: "Vamos conhecer seu filho melhor",
-      sub: "Formulário das turmas infantis 2027",
-      href: "https://docs.google.com/forms/d/e/1FAIpQLSdC3YdqhB5hLyNXPc6VckED3iuryHX0Ed6EOoSbinO3kIWvog/viewform",
-      icon: Users
-    },
-    {
-      label: "Plataforma de inglês para adultos",
-      sub: "Área do aluno — lições, áudios e certificados",
-      href: "/",
-      icon: GraduationCap
-    },
-    {
-      label: "@teacherbrunocutrim no Instagram",
-      sub: "Dicas, bastidores e novidades das turmas",
-      href: "https://instagram.com/teacherbrunocutrim",
-      icon: InstagramIcon
     }
   ];
   return (
@@ -8759,8 +8747,17 @@ const LinksPage = () => {
             </a>
           ))}
         </div>
-        <p className="mt-auto pt-10 text-[11px] font-bold text-blue-300/80 text-center">
-          Turmas 2027 começam 18 de janeiro • Mossoró/RN
+        <a
+          href="/"
+          className="mt-5 inline-flex items-center gap-2 text-[13px] font-bold text-blue-100 underline decoration-[#FFC72C] decoration-2 underline-offset-4 hover:text-white transition-colors"
+        >
+          <GraduationCap className="w-4 h-4 text-[#FFC72C]" />
+          Plataforma de inglês para adultos — área do aluno
+        </a>
+        <p className="mt-auto pt-10 text-[11px] font-bold text-blue-300/80 text-center leading-relaxed">
+          Quintal Lúdico • Spazio di Florença • Único — Mossoró/RN
+          <br />
+          Turmas 2027 começam 18 de janeiro
         </p>
       </main>
     </div>
