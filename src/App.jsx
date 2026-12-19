@@ -8695,7 +8695,7 @@ const LinksPage = () => {
     {
       label: "Aula experimental gratuita",
       sub: "Entre na lista de espera — crianças de 5 a 8 anos",
-      href: "/panfleto?app=1#experimental",
+      href: "/panfleto",
       icon: Star
     },
     {
