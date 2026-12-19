@@ -8701,7 +8701,7 @@ const LinksPage = () => {
     {
       label: "Saiba como tudo funciona e os locais",
       sub: "Método, turmas, horários e valores — toque e descubra",
-      href: "/panfleto",
+      href: "/panfleto#metodo",
       icon: Sparkles
     },
     {
