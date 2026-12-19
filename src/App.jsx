@@ -8686,17 +8686,17 @@ const CelebrationOverlay = ({ celebration, onClose }) => {
 const LinksPage = () => {
   const links = [
     {
-      label: "Matrícula 2027",
-      sub: "R$200/mês até 18 de janeiro — turmas de no máximo 5 crianças",
-      href: "/matricula",
-      icon: ClipboardCheck,
-      primary: true
-    },
-    {
       label: "Aula experimental gratuita",
       sub: "Entre na lista de espera — crianças de 5 a 8 anos",
       href: "/panfleto",
-      icon: Star
+      icon: Star,
+      primary: true
+    },
+    {
+      label: "Matrícula 2027",
+      sub: "R$200/mês até 18 de janeiro — turmas de no máximo 5 crianças",
+      href: "/matricula",
+      icon: ClipboardCheck
     },
     {
       label: "Saiba como tudo funciona e os locais",
