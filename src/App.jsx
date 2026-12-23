@@ -175,7 +175,7 @@ const LessonIcon = ({ name, className = "" }) => (
 const TeacherBrunoLogo = ({ className = "h-12", showText = false, variant = "white" }) => (
   <span className={`inline-flex flex-col items-center justify-center select-none shrink-0 ${className}`} aria-label="Teacher Bruno Logo">
     <img
-      src={variant === "blue" ? "/teacher-bruno-logo-blue.png" : "/teacher-bruno-logo-full.png"}
+      src={variant === "horizontal" ? "/teacher-bruno-logo-horizontal-white.png" : variant === "blue" ? "/teacher-bruno-logo-blue.png" : "/teacher-bruno-logo-full.png"}
       alt="Teacher Bruno"
       className="h-full w-auto object-contain"
       draggable="false"
@@ -10985,8 +10985,8 @@ export default function App() {
 
         <header className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-8 pt-5 pb-3 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <div className="h-16 sm:h-20 shrink-0 flex items-center">
-              <TeacherBrunoLogo className="h-full" />
+            <div className="h-11 sm:h-14 shrink-0 flex items-center">
+              <TeacherBrunoLogo className="h-full" variant="horizontal" />
             </div>
             <span className="hidden sm:block text-sm text-[#FFC72C] font-extrabold leading-tight">
               English Conversation<br />Academy
@@ -11323,8 +11323,8 @@ export default function App() {
         <TeacherBrunoBrandWaves />
         <div className="relative z-10 max-w-7xl w-full mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2.5">
           <div className="flex items-center gap-2.5 order-1">
-            <div className="h-11 sm:h-14 shrink-0 flex items-center">
-              <TeacherBrunoLogo className="h-full" />
+            <div className="h-10 sm:h-12 shrink-0 flex items-center">
+              <TeacherBrunoLogo className="h-full" variant="horizontal" />
             </div>
             <p className="hidden sm:block text-xs text-[#FFC72C] font-extrabold leading-tight">
               {authSession === "teacher" ? "Admin Portal" : activeStudent.name}
