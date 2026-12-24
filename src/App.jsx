@@ -8693,8 +8693,16 @@ const LinksPage = () => {
       primary: true
     },
     {
+      label: "Aulas para adultos — online ou presencial",
+      sub: "Aulas individuais no seu ritmo, com plataforma de prática entre os encontros",
+      href: "/panfleto#adultos",
+      icon: GraduationCap,
+      primary: true,
+      light: true
+    },
+    {
       label: "Matrícula 2027",
-      sub: "R$200/mês até 18 de janeiro — turmas de no máximo 5 crianças",
+      sub: "Crianças e adultos · turmas infantis R$200/mês até 18 de janeiro",
       href: "/matricula",
       icon: ClipboardCheck
     },
@@ -8729,7 +8737,9 @@ const LinksPage = () => {
               target={link.href.startsWith("http") ? "_blank" : undefined}
               rel="noreferrer"
               className={
-                link.primary
+                link.light
+                  ? "flex items-center gap-4 w-full px-5 py-4 rounded-2xl bg-white text-[#0E234B] shadow-xl hover:bg-blue-50 hover:scale-[1.02] active:scale-[0.98] transition-all"
+                  : link.primary
                   ? "flex items-center gap-4 w-full px-5 py-4 rounded-2xl bg-[#FFC72C] text-[#0E234B] shadow-xl hover:bg-amber-300 hover:scale-[1.02] active:scale-[0.98] transition-all"
                   : "flex items-center gap-4 w-full px-5 py-4 rounded-2xl bg-white/10 border border-white/25 text-white backdrop-blur-sm hover:bg-white/20 hover:scale-[1.02] active:scale-[0.98] transition-all"
               }
