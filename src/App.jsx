@@ -8687,13 +8687,13 @@ const LinksPage = () => {
   const links = [
     {
       label: "Aula experimental gratuita",
-      sub: "Entre na lista de espera — crianças de 5 a 8 anos",
+      sub: "Entre na lista de espera, crianças de 5 a 8 anos",
       href: "/panfleto#experimental",
       icon: Star,
       primary: true
     },
     {
-      label: "Aulas para adultos — online ou presencial",
+      label: "Aulas para adultos, online ou presencial",
       sub: "Aulas individuais no seu ritmo, com plataforma de prática entre os encontros",
       href: "/panfleto#adultos",
       icon: GraduationCap,
@@ -8762,10 +8762,10 @@ const LinksPage = () => {
           className="mt-5 inline-flex items-center gap-2 text-[13px] font-bold text-blue-100 underline decoration-[#FFC72C] decoration-2 underline-offset-4 hover:text-white transition-colors"
         >
           <GraduationCap className="w-4 h-4 text-[#FFC72C]" />
-          Plataforma de inglês para adultos — área do aluno
+          Plataforma de inglês para adultos, área do aluno
         </a>
         <p className="mt-auto pt-10 text-[11px] font-bold text-blue-300/80 text-center leading-relaxed">
-          Quintal Lúdico • Spazio di Florença • Único — Mossoró/RN · Adultos online ou presencial
+          Quintal Lúdico • Spazio di Florença • Único, Mossoró/RN · Adultos online ou presencial
           <br />
           Turmas 2027 começam 18 de janeiro
         </p>
