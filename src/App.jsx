@@ -8700,7 +8700,7 @@ const LinksPage = () => {
     },
     {
       label: "Saiba como tudo funciona e os locais",
-      sub: "Método, turmas, horários e valores — toque e descubra",
+      sub: "Método, turmas infantis e adultos online ou presencial",
       href: "/panfleto#metodo",
       icon: Sparkles
     },
@@ -8717,7 +8717,7 @@ const LinksPage = () => {
       <main className="relative z-10 w-full max-w-md mx-auto px-5 pt-10 pb-8 flex flex-col items-center flex-1">
         <TeacherBrunoLogo className="h-36 sm:h-44" />
         <p className="mt-3 text-center text-sm sm:text-base text-blue-100 font-semibold leading-relaxed">
-          Inglês para crianças e adultos em Mossoró
+          Inglês para crianças em Mossoró e adultos online ou presencial
           <br />
           <span className="text-[#FFC72C] font-extrabold">13 anos nos EUA • 15 anos de sala de aula</span>
         </p>
@@ -8755,7 +8755,7 @@ const LinksPage = () => {
           Plataforma de inglês para adultos — área do aluno
         </a>
         <p className="mt-auto pt-10 text-[11px] font-bold text-blue-300/80 text-center leading-relaxed">
-          Quintal Lúdico • Spazio di Florença • Único — Mossoró/RN
+          Quintal Lúdico • Spazio di Florença • Único — Mossoró/RN · Adultos online ou presencial
           <br />
           Turmas 2027 começam 18 de janeiro
         </p>
